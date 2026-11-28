@@ -28,6 +28,12 @@ describe("makeDiscountTables", () => {
     expect(discounts.minEatingDays.notNull).toBe(false);
   });
 
+  it("has a nullable min_tiffins column", () => {
+    const { discounts } = makeDiscountTables({ organization });
+    expect(discounts.minTiffins.name).toBe("min_tiffins");
+    expect(discounts.minTiffins.notNull).toBe(false);
+  });
+
   it("keeps the percent range check and org FK", () => {
     expect(cfg.checks.map((c) => c.name)).toEqual(["discounts_percent_range"]);
     expect(cfg.foreignKeys).toHaveLength(1);

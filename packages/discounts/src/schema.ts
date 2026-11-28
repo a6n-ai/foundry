@@ -45,6 +45,8 @@ export function makeDiscountTables<
       minWeeks: integer("min_weeks"),
       // Delivery tiers: applies when the customer eats at least this many days a week; the highest tier per target wins.
       minEatingDays: integer("min_eating_days"),
+      // Count tiers: applies when the plan is at least this many tiffins; the highest tier reached wins.
+      minTiffins: integer("min_tiffins"),
       // Flat money off, for kinds an app prices per unit (e.g. a meal size's list price).
       // The additive engine reads only `percent`, so a flat row there keeps percent 0.
       amount: numeric("amount", { precision: 10, scale: 2 }),
