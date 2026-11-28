@@ -11,13 +11,15 @@ export type RouteCollabOptions = {
 
 const DOC_ID = /^[A-Za-z0-9_-]{1,64}$/
 
-/** WebSocket entry for the app's Worker. `null` when the request is not for a room. */
+/** Room entry for the app's Worker (WebSocket, or GET/POST of the Yjs state). `null` when the request is not for a room. */
 export async function routeCollabRequest(request: Request, opts: RouteCollabOptions): Promise<Response | null> {
   const url = new URL(request.url)
   const prefix = opts.prefix ?? "/collab/"
   if (!url.pathname.startsWith(prefix)) return null
   const refuse = (status: number) => new Response(null, { status })
-  if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return refuse(426)
+  // a socket, or the plain load/save that works where a proxy blocks sockets
+  const socket = request.headers.get("Upgrade")?.toLowerCase() === "websocket"
+  if (!socket && request.method !== "GET" && request.method !== "POST") return refuse(405)
   const origin = request.headers.get("Origin")
   if (origin !== null && origin !== opts.origin) return refuse(403)
   const claims = await verifyRoomToken(opts.secret, url.searchParams.get("token") ?? "")

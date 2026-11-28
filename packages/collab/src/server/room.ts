@@ -2,7 +2,7 @@ import * as decoding from "lib0/decoding"
 import type { Connection, ConnectionContext, WSMessage } from "partyserver"
 import { YServer } from "y-partyserver"
 import * as Y from "yjs"
-import { FULL_CODE, LIMITS } from "../limits"
+import { FULL_CODE, FULL_STATUS, LIMITS } from "../limits"
 import { verifyRoomToken, type RoomClaims } from "../token"
 import { RateWindow, Throttle } from "./policy"
 import { yDocText } from "./text"
@@ -117,6 +117,40 @@ export abstract class CollabRoom<E extends Cloudflare.Env = Cloudflare.Env> exte
       return conn.close(1003, "bad message")
     }
     super.handleMessage(conn, message)
+  }
+
+  /**
+   * The socket-free path: GET returns the doc's Yjs state; POST applies an update, then returns the state.
+   * Same checks as a socket: token, revoked share, expiry, read-only, size.
+   */
+  async onRequest(request: Request): Promise<Response> {
+    const now = Date.now()
+    const claims = await this.authorize(new URL(request.url).searchParams.get("token"))
+    if (!claims) return new Response(null, { status: 401 })
+    if (claims.until !== null && now > claims.until) return new Response(null, { status: 403 })
+    if (claims.share !== null && !(await this.isShareActive(this.name, claims.share, claims.until))) return new Response(null, { status: 403 })
+    if (request.method === "POST") {
+      if (!claims.edit) return new Response(null, { status: 403 })
+      const update = new Uint8Array(await request.arrayBuffer())
+      if (update.byteLength > LIMITS.messageBytes) return new Response(null, { status: 413 })
+      const key = `http:${claims.sub}`
+      if (!this.rate.hit(key, now) || !this.volume.hit(key, now, update.byteLength)) return new Response(null, { status: 429 })
+      if (!this.fits(update)) return new Response(null, { status: FULL_STATUS })
+      try {
+        // origin carries the claims like a socket's, so the edit is logged against the sender
+        Y.applyUpdate(this.document, update, { state: claims })
+      } catch (err) {
+        console.error("collab update refused", err)
+        return new Response(null, { status: 400 })
+      }
+      // no socket close will follow to save it
+      if (![...this.getConnections()].length) await this.saveLast()
+    } else if (request.method !== "GET") {
+      return new Response(null, { status: 405 })
+    }
+    return new Response(Y.encodeStateAsUpdate(this.document) as Uint8Array<ArrayBuffer>, {
+      headers: { "content-type": "application/octet-stream", "cache-control": "no-store" },
+    })
   }
 
   isReadOnly(conn: Connection): boolean {

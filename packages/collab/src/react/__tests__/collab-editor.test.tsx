@@ -16,6 +16,7 @@ vi.mock("y-partyserver/provider", async () => {
       awareness: InstanceType<typeof Awareness>
       shouldConnect = false
       synced = false
+      wsconnected = false
       private listeners = new Map<string, Set<(...args: any[]) => void>>()
       constructor(
         _host: string,
@@ -53,9 +54,25 @@ vi.mock("y-partyserver/provider", async () => {
   }
 })
 
+// the room's HTTP side: GET returns `room`, POST merges into it
+let room: Y.Doc
+const calls: { method: string; url: string }[] = []
 beforeAll(stubLayout)
-beforeEach(() => providers.splice(0))
-afterEach(cleanup)
+beforeEach(() => {
+  providers.splice(0)
+  calls.splice(0)
+  room = new Y.Doc()
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
+    const method = init.method ?? "GET"
+    calls.push({ method, url })
+    if (method === "POST") Y.applyUpdate(room, init.body as Uint8Array)
+    return new Response(Y.encodeStateAsUpdate(room) as Uint8Array<ArrayBuffer>)
+  })
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const template = meetingTemplate({ title: "Meeting with Ana", attendees: ["Ana"] })
 
@@ -77,6 +94,8 @@ function mount(props: Partial<CollabEditorProps> = {}) {
 const blocks = (root: HTMLElement) => root.querySelectorAll('[data-node-type="blockContainer"]')
 
 test("seeds only when synced and empty", async () => {
+  // no HTTP load, so only the socket's sync can seed
+  vi.stubGlobal("fetch", () => new Promise(() => {}))
   const { container } = mount()
   await waitFor(() => expect(container.querySelector('[contenteditable="true"]')).not.toBeNull())
   expect(container.textContent).not.toContain("Meeting with Ana")
@@ -167,4 +186,59 @@ test("a refused token is not reported as a connection failure", async () => {
   await waitFor(() => expect(onDenied).toHaveBeenCalled())
   act(() => providers[0].emit("connection-close", [{ code: 1006 }]))
   expect(onStatus).not.toHaveBeenCalled()
+})
+
+const paragraph = (doc: Y.Doc, words: string) => {
+  const p = new Y.XmlElement("paragraph")
+  p.insert(0, [new Y.XmlText(words)])
+  const block = new Y.XmlElement("blockContainer")
+  block.insert(0, [p])
+  const fragment = doc.getXmlFragment("document-store")
+  fragment.insert(fragment.length, [block])
+}
+
+test("seeds an empty doc once the HTTP load returns", async () => {
+  const { container } = mount({ live: false })
+  await waitFor(() => expect(blocks(container)[0]?.textContent).toBe("Meeting with Ana"))
+})
+
+test("shows the saved doc over HTTP before any socket opens", async () => {
+  paragraph(room, "Saved on my phone")
+  const { container } = mount({ template: undefined })
+  await waitFor(() => expect(container.textContent).toContain("Saved on my phone"))
+  expect(calls[0]).toEqual({ method: "GET", url: "http://localhost:3003/collab/cdc_1?token=token" })
+})
+
+test("live off never opens the socket, and edits save over HTTP", async () => {
+  paragraph(room, "Saved on my phone")
+  const onSave = vi.fn()
+  const { container } = mount({ live: false, onSave, template: undefined })
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith("saved"))
+  expect(providers[0].shouldConnect).toBe(false)
+  const doc: Y.Doc = providers[0].awareness.doc
+  act(() => paragraph(doc, "Typed on the laptop"))
+  expect(onSave).toHaveBeenLastCalledWith("unsaved")
+  await waitFor(() => expect(room.getXmlFragment("document-store").toString()).toContain("Typed on the laptop"), { timeout: 3000 })
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith("saved"))
+  expect(container.querySelector('[contenteditable="true"]')).not.toBeNull()
+})
+
+test("a save the room refuses as too large locks the editor", async () => {
+  const onSave = vi.fn()
+  const { container } = mount({ live: false, onSave, template: undefined })
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith("saved"))
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 413 }))
+  act(() => paragraph(providers[0].awareness.doc, "too much"))
+  await waitFor(() => expect(onSave).toHaveBeenLastCalledWith("full"), { timeout: 3000 })
+  await waitFor(() => expect(container.querySelector('[contenteditable="false"].bn-editor')).not.toBeNull())
+})
+
+test("while the socket is connected, edits are left to it", async () => {
+  mount({ template: undefined })
+  await waitFor(() => expect(providers[0].shouldConnect).toBe(true))
+  await waitFor(() => expect(calls).toHaveLength(1))
+  providers[0].wsconnected = true
+  act(() => paragraph(providers[0].awareness.doc, "over the socket"))
+  await new Promise((resolve) => setTimeout(resolve, 1300))
+  expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
 })

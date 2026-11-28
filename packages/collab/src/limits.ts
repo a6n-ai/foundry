@@ -20,6 +20,9 @@ export const LIMITS = {
 /** Close code for a change that would take the doc past `LIMITS.snapshotBytes`. */
 export const FULL_CODE = 4413
 
+/** HTTP status for the same refusal on a POST save. */
+export const FULL_STATUS = 413
+
 /** BlockNote's default fragment name; the editor and the server both use it. */
 export const FRAGMENT = "document-store"
 
