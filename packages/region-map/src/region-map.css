@@ -59,11 +59,11 @@
 
 .rm-legend { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: calc(100% - 24px); margin: 0; padding: 8px 12px; list-style: none; border-radius: 12px; background: var(--rm-label-bg); color: var(--rm-label); font-size: var(--text-caption); font-weight: 500; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
 .rm-legend li, .rm-legend button { display: inline-flex; align-items: center; gap: 6px; }
-.rm-legend button { padding: 2px 4px; margin: -2px -4px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rm-legend button { min-height: 24px; padding: 2px 6px; margin: -2px -6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .rm-legend button:hover { background: color-mix(in oklch, var(--rm-g) 14%, transparent); }
 .rm-legend button:focus-visible { outline: 2px solid var(--rm-label); outline-offset: 1px; }
 .rm-legend i { width: 10px; height: 10px; border-radius: 999px; background: var(--rm-g); }
-.rm-credit { position: absolute; left: 10px; bottom: 6px; z-index: 4; font-size: var(--text-caption-2); color: color-mix(in oklch, var(--rm-label) 45%, transparent); pointer-events: none; }
+.rm-credit { position: absolute; left: 10px; bottom: 6px; z-index: 4; font-size: var(--text-caption-2); color: color-mix(in oklch, var(--rm-label) 80%, transparent); pointer-events: none; }
 
 /* One group standing out (a picked zone's delivery window). */
 .rm-district[data-dim] { fill: color-mix(in oklch, var(--rm-g, var(--rm-group-0)) 10%, transparent); stroke: var(--rm-district-line); }
