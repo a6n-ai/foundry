@@ -25,4 +25,4 @@ Central discounts + coupons contract. Pure, storage-agnostic, no I/O, no clock (
 
 ## Schema (`@foundry/discounts/schema`)
 
-`makeDiscountTables({ organization, kinds? })` returns `{ discountKind, discounts }` so every app gets the same `discounts` table. Call it from the app's schema barrel and re-export, then run drizzle-kit. `kinds` defaults to `["delivery", "duration"]`; pass a longer tuple to add app kinds. Also exports `DiscountRow` / `NewDiscountRow`. Add `@foundry/discounts` and `@foundry/database` to the app's direct dependencies.
+`makeDiscountTables({ organization, kinds?, foodCategoryDefault? })` returns `{ discountKind, discounts }` so every app gets the same `discounts` table. Call it from the app's schema barrel and re-export, then run drizzle-kit. `kinds` defaults to `["delivery", "duration"]`; pass a longer tuple to add app kinds. `foodCategoryDefault` adds a NOT NULL `food_category` column with that default. Also exports `DiscountRow` / `NewDiscountRow`. Add `@foundry/discounts` and `@foundry/database` to the app's direct dependencies.

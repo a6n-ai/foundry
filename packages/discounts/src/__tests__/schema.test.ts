@@ -22,6 +22,14 @@ describe("makeDiscountTables", () => {
     expect(col("active").default).toBe(true);
   });
 
+  it("adds food_category with the app's default only when asked", () => {
+    const { discounts } = makeDiscountTables({ organization, foodCategoryDefault: "tiffin" });
+    expect(discounts.foodCategory.name).toBe("food_category");
+    expect(discounts.foodCategory.notNull).toBe(true);
+    expect(discounts.foodCategory.default).toBe("tiffin");
+    expect(cfg.columns.some((c) => c.name === "food_category")).toBe(false);
+  });
+
   it("has a nullable min_eating_days column", () => {
     const { discounts } = makeDiscountTables({ organization });
     expect(discounts.minEatingDays.name).toBe("min_eating_days");
