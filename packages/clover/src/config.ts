@@ -230,7 +230,7 @@ export function loadCloverAppCredentialsFromEnv(
 // A single explicit 2-level walk — the org hierarchy this resolves for is
 // capped at 2 levels (brand -> franchise) by assertHierarchyDepth in @foundry/auth,
 // so there is never a third level to walk to.
-// docs/superpowers/specs/2026-08-25-puchkaman-org-hierarchy-design.md
+// .agents/docs/superpowers/specs/2026-08-25-puchkaman-org-hierarchy-design.md
 export function resolveIntegrationsConfig(
   org: { integrationsConfig: unknown },
   parent: { integrationsConfig: unknown } | null,

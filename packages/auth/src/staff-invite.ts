@@ -14,7 +14,7 @@ export class StaffInviteError extends Error {}
  * there is nothing to generate, hash, or leak) and a real organization
  * invitation record. The invitee proves email ownership via sign-in OTP
  * (works against a credential-less account — see the Phase 2 decision notes
- * in docs/superpowers/plans/2026-09-23-shared-organization-foundation.md)
+ * in .agents/docs/superpowers/plans/2026-09-23-shared-organization-foundation.md)
  * then calls acceptInvitation, then sets their first password via the
  * existing /email-otp/reset-password OTP flow. Never assumes a password
  * exists at any step before that last one.

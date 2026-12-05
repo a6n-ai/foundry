@@ -13,3 +13,10 @@ node_modules/
 # wrangler local secrets
 .dev.vars
 .wrangler/
+
+# Local issue tracker and specs
+.scratch/
+
+# Docs stay local
+/docs/
+.agents/docs/
