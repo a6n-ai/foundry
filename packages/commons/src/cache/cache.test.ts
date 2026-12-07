@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { LruTier } from "./lru-tier";
 import { TieredCache } from "./tiered-cache";
 
@@ -23,6 +23,17 @@ describe("TieredCache", () => {
     expect([a, b, d]).toEqual(["v", "v", "v"]);
     expect(calls).toBe(1);
   });
+
+  it("on Workers a miss never waits on another request's load, which may never settle", async () => {
+    vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+    try {
+      const c = tc();
+      void c.getOrSet("k", () => new Promise<string>(() => {}));
+      expect(await c.getOrSet("k", async () => "mine")).toBe("mine");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }, 1000);
 
   it("evict forces recompute; evictAll clears everything", async () => {
     let calls = 0;

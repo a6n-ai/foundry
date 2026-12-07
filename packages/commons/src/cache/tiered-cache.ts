@@ -1,3 +1,4 @@
+import { isWorkers } from "../runtime/platform";
 import type { CacheEntry, CacheTier } from "./types";
 
 export interface TieredCacheOptions {
@@ -14,7 +15,7 @@ export interface TieredCacheOptions {
  * - `get` walks tiers near→far and backfills nearer tiers on a far hit.
  * - `getOrSet` is the read-through primitive (= `cacheValueOrGet`) with
  *   single-flight stampede protection: concurrent misses for the same key share
- *   one supplier call.
+ *   one supplier call. Not on Workers, where each miss loads for itself.
  * - `evict`/`evictAll` drop from every tier. (A Redis tier will additionally
  *   broadcast eviction via pub/sub so sibling instances' L1 stays coherent —
  *   that lives in the tier, not here.)
@@ -60,19 +61,20 @@ export class TieredCache {
     const hit = await this.get<T>(key);
     if (hit !== undefined) return hit.value;
 
+    const load = async () => {
+      const value = await supplier();
+      if (value != null || this.opts.negativeCache) await this.set(key, value, ttlMs);
+      return value;
+    };
+    // On Workers a load belongs to the request that started it: if that request answers first, the
+    // promise never settles, and every later miss that shared it would hang.
+    if (isWorkers()) return load();
+
     const fk = this.fullKey(key);
     const existing = this.inflight.get(fk);
     if (existing) return existing as Promise<T>;
 
-    const p = (async () => {
-      try {
-        const value = await supplier();
-        if (value != null || this.opts.negativeCache) await this.set(key, value, ttlMs);
-        return value;
-      } finally {
-        this.inflight.delete(fk);
-      }
-    })();
+    const p = load().finally(() => this.inflight.delete(fk));
     this.inflight.set(fk, p);
     return p;
   }
