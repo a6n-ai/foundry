@@ -35,5 +35,10 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
     "better-auth": "1.7.23"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
   }
 }
