@@ -52,7 +52,7 @@ const GUARDED_PATHS = new Set([
 const TEN_MIN_S = 600;
 const otpRule = { window: TEN_MIN_S, max: 5 };
 
-export function workerAuthOptions(input: WorkerAuthInput): BetterAuthOptions {
+export function workerAuthOptions(input: WorkerAuthInput) {
   const { secret, baseURL, store } = input;
   if (!secret) throw new Error("BETTER_AUTH_SECRET is missing");
   if (!baseURL) throw new Error("BETTER_AUTH_URL is missing");
@@ -149,5 +149,5 @@ export function workerAuthOptions(input: WorkerAuthInput): BetterAuthOptions {
       ...(input.plugins ?? []),
       tanstackStartCookies(),
     ],
-  };
+  } satisfies BetterAuthOptions;
 }

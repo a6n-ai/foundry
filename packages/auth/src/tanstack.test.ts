@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { workerAuthOptions, type WorkerAuthInput } from "./tanstack";
 
 const STATUS: Record<string, string> = { ok: "active", removed: "removed", "gone@x.test": "removed" };
@@ -52,11 +52,19 @@ describe("workerAuthOptions", () => {
   it("admits only active users to a session, in their newest organisation", async () => {
     const i = input();
     const { create } = workerAuthOptions(i).databaseHooks!.session!;
-    await expect(create!.before!({ userId: "removed" } as never, null as never)).rejects.toMatchObject({ status: "FORBIDDEN" });
-    await expect(create!.before!({ userId: "unknown" } as never, null as never)).rejects.toMatchObject({ status: "FORBIDDEN" });
-    expect(await create!.before!({ userId: "ok" } as never, null as never)).toMatchObject({ data: { activeOrganizationId: "org_1" } });
-    await create!.after!({ userId: "ok" } as never, null as never);
+    await expect(create!.before!({ userId: "removed" } as never)).rejects.toMatchObject({ status: "FORBIDDEN" });
+    await expect(create!.before!({ userId: "unknown" } as never)).rejects.toMatchObject({ status: "FORBIDDEN" });
+    expect(await create!.before!({ userId: "ok" } as never)).toMatchObject({ data: { activeOrganizationId: "org_1" } });
+    await create!.after!({ userId: "ok" } as never);
     expect(i.store.touchSignIn).toHaveBeenCalledWith("ok");
+  });
+
+  // Type-only: fails typecheck if the return annotation hides the plugin and additionalFields types.
+  it("keeps the inferred api and user fields", () => {
+    const auth = betterAuth(workerAuthOptions(input()));
+    expectTypeOf(auth.api.setActiveOrganization).toBeFunction();
+    expectTypeOf<(typeof auth.$Infer.Session)["user"]>().toHaveProperty("status").toEqualTypeOf<string>();
+    expectTypeOf<(typeof auth.$Infer.Session)["user"]>().toHaveProperty("passwordSet").toEqualTypeOf<boolean>();
   });
 
   it("marks the password set on reset", async () => {
