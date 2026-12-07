@@ -12,6 +12,9 @@ export type WorkerAuthStore = {
   touchSignIn(userId: string): Promise<void>;
 };
 
+// Better Auth's own union, so the app can word each mail for what the code does.
+export type OtpType = Parameters<Parameters<typeof emailOTP>[0]["sendVerificationOTP"]>[0]["type"];
+
 export type WorkerAuthInput = {
   appName: string;
   secret: string | undefined;
@@ -21,7 +24,7 @@ export type WorkerAuthInput = {
   generateId: (model: string) => string;
   ipAddressHeaders: string[];
   waitUntil: (p: Promise<unknown>) => void;
-  sendCode: (email: string, otp: string) => Promise<void>;
+  sendCode: (email: string, otp: string, type: OtpType) => Promise<void>;
   organization: Parameters<typeof organization>[0];
   plugins?: BetterAuthPlugin[];
 };
@@ -140,10 +143,10 @@ export function workerAuthOptions(input: WorkerAuthInput) {
       emailOTP({
         disableSignUp: true,
         // Resolved at send time so a missing Relay binding never breaks password sign-in.
-        sendVerificationOTP: async ({ email, otp }) => {
+        sendVerificationOTP: async ({ email, otp, type }) => {
           // Silent for removed users: no code, and no difference a caller can observe.
           if (await isRemoved(email)) return;
-          await input.sendCode(email, otp);
+          await input.sendCode(email, otp, type);
         },
       }),
       ...(input.plugins ?? []),

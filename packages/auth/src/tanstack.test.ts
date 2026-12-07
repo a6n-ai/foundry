@@ -104,6 +104,6 @@ describe("workerAuthOptions", () => {
     await send("ok@x.test");
     await Promise.all(sent);
     expect(i.store.statusByEmail).toHaveBeenCalledWith("gone@x.test");
-    expect(vi.mocked(i.sendCode).mock.calls.map(([email]) => email)).toEqual(["ok@x.test"]);
+    expect(vi.mocked(i.sendCode).mock.calls).toEqual([["ok@x.test", expect.any(String), "sign-in"]]);
   });
 });
