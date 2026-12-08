@@ -79,14 +79,12 @@ export function AppShell({
   appName,
   brand,
   nav,
-  user,
   userMenu,
   children,
 }: {
   appName: string
   brand: ReactNode
   nav: NavGroup[]
-  user: { name: string; email: string }
   userMenu: ReactNode
   children: ReactNode
 }) {
@@ -100,18 +98,12 @@ export function AppShell({
       </a>
       <SidebarProvider>
         <CloseOnNavigate />
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="sidebar">
           <SidebarHeader>{brand}</SidebarHeader>
           <SidebarContent className="overflow-x-hidden">
             <Groups nav={nav} />
           </SidebarContent>
-          <SidebarFooter>
-            <div className="grid min-w-0 px-2 text-sm group-data-[collapsible=icon]:hidden">
-              <span className="truncate font-medium">{user.name}</span>
-              <span className="truncate text-muted-foreground">{user.email}</span>
-            </div>
-            {userMenu}
-          </SidebarFooter>
+          <SidebarFooter>{userMenu}</SidebarFooter>
           <SidebarRail />
         </Sidebar>
         <SidebarInset id="console-main" tabIndex={-1} className="focus:outline-none">

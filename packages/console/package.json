@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./filters": "./src/filters.ts",
+    "./theme": "./src/theme.ts",
     "./search-param": "./src/search-param.ts",
     "./nav": "./src/nav.ts",
     "./run-action": "./src/run-action.ts",

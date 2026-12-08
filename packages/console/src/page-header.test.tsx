@@ -13,7 +13,7 @@ describe("PageHeader", () => {
   it("sets document.title", () => {
     render(
       <ConsoleRouterProvider router={createMemoryConsoleRouter()}>
-        <AppShell appName="a6n CRM" brand="Brand" nav={[]} user={{ name: "Ada", email: "ada@a6n.ai" }} userMenu={null}>
+        <AppShell appName="a6n CRM" brand="Brand" nav={[]} userMenu={null}>
           <PageHeader crumbs={[{ label: "Inquiries", to: "/inquiries" }, { label: "Acme" }]} />
         </AppShell>
       </ConsoleRouterProvider>,

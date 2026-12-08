@@ -17,7 +17,7 @@ const nav: NavGroup[] = [
 function shell(pathname: string) {
   render(
     <ConsoleRouterProvider router={createMemoryConsoleRouter({ pathname })}>
-      <AppShell appName="a6n CRM" brand="Brand" nav={nav} user={{ name: "Ada", email: "ada@a6n.ai" }} userMenu={<div />}>
+      <AppShell appName="a6n CRM" brand="Brand" nav={nav} userMenu={<div />}>
         <p>content</p>
       </AppShell>
     </ConsoleRouterProvider>,

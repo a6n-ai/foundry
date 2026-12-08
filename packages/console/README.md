@@ -1,6 +1,10 @@
 # @foundry/console
 
-Framework-neutral console UI: app shell, page header, tabs, resource table, toolbar, filters, pager, dialogs and feedback states. Built on `@foundry/ui`. It imports no router (`next/*`, `@tanstack/*` are banned by `boundary.test.ts`); routing goes through an adapter the app injects.
+Framework-neutral console UI: signed-out auth pages, app shell, organization switcher, user menu with theme choice, page header, tabs, resource table, toolbar, filters, pager, dialogs and feedback states. Built on `@foundry/ui`. It imports no router (`next/*`, `@tanstack/*` are banned by `boundary.test.ts`); routing goes through an adapter the app injects.
+
+## Theme
+
+Dark is the default. Put `<InlineScript html={themeBootScript(key)} />` in the head, add `suppressHydrationWarning` on `<html>`, and pass the same `key` to `UserMenu`.
 
 ## Adapter contract
 
