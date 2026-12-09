@@ -31,8 +31,9 @@ Consumers need the package in their CSS sources:
 
 ## TanStack adapter
 
+The app supplies `Link`, `useNavigate`, `useRouterState` and `useSearch` from its own TanStack Router setup:
+
 ```tsx
-import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router"
 import type { ConsoleRouter } from "@foundry/console/router"
 
 export const router: ConsoleRouter = {
