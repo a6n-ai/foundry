@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { clampView, frameOf, zoomAt, type Pad, type View } from "./frame";
 import { CHIP, hits, labelBox, placeLabels, type Box } from "./labels";
-export type { Box } from "./labels";
 import { projector, UNITS_PER_KM, type LatLng, type RegionBox, type XY } from "./project";
 
 export type Region = {
@@ -298,4 +297,3 @@ export function RegionLegend({ groups, active = null, onPick, className }: { gro
   );
 }
 
-export { UNITS_PER_KM };
