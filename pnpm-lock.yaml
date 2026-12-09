@@ -186,9 +186,6 @@ importers:
       '@foundry/commons':
         specifier: workspace:*
         version: link:../commons
-      '@foundry/crm':
-        specifier: workspace:*
-        version: link:../crm
       '@foundry/design-system':
         specifier: workspace:*
         version: link:../design-system

@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@foundry/commons": "workspace:*",
-    "@foundry/crm": "workspace:*",
     "@foundry/design-system": "workspace:*",
     "@foundry/ui": "workspace:*",
     "lucide-react": "^1.61.0",

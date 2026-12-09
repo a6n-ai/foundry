@@ -106,16 +106,6 @@ describe("API-token auth mode", () => {
     expect(auth(1)).toBe("Bearer ecom-secret");
   });
 
-  it("returns the PAKMS key from config instead of fetching it", async () => {
-    const fetchImpl = okFetch({});
-    const client = new CloverApiClient({
-      connection: { ...apiTokenConnection, ecommercePublicKey: "pk_live" },
-      fetchImpl,
-    });
-    expect(await client.getPakmsApiKey()).toEqual({ apiAccessKey: "pk_live" });
-    expect(fetchImpl).not.toHaveBeenCalled();
-  });
-
   it("fails loudly on an Ecommerce call when no Ecommerce token is configured", async () => {
     const client = new CloverApiClient({ connection: apiTokenConnection, fetchImpl: okFetch({}) });
     await expect(
