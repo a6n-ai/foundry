@@ -210,6 +210,8 @@ export function createAddressService(deps: AddressServiceDeps) {
       const row = await db.transaction(async (tx) => {
         await lockBook(tx, scope);
         const before = await getRow(scope, publicId, tx);
+        // Forms without a province field omit it; only an explicit null clears it.
+        if (input.province === undefined) v.province = before.province;
         const same = await findSame(scope, v, tx, before.id);
         if (same) throw new ValidationError(`This address is already saved as "${same.label}"`);
         const label = v.label ?? before.label;
