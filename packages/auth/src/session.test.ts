@@ -1,13 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createGetSession } from "./session";
 
-const headersMock = vi.hoisted(() => vi.fn(async () => new Headers()));
-vi.mock("next/headers", () => ({ headers: headersMock }));
-
-import { createGetSession, isDynamicServerError } from "./session";
-
-const make = (getSession: () => Promise<unknown>) => createGetSession({ auth: { api: { getSession } } });
-
-beforeEach(() => headersMock.mockImplementation(async () => new Headers()));
+const headers = async () => new Headers();
+const make = (getSession: () => Promise<unknown>, extra: Partial<Parameters<typeof createGetSession>[0]> = {}) =>
+  createGetSession({ auth: { api: { getSession } }, headers, ...extra });
 
 describe("createGetSession", () => {
   it("exposes publicId as the id, defaults the role, and carries the active org", async () => {
@@ -26,16 +22,21 @@ describe("createGetSession", () => {
     expect(await make(async () => null)()).toBeNull();
   });
 
-  it("treats a generic throw as unauthenticated but lets Next's dynamic-usage error through", async () => {
+  it("treats a throw as unauthenticated when there is no rethrow", async () => {
     expect(await make(async () => { throw new Error("no request"); })()).toBeNull();
-    const dyn = Object.assign(new Error("dyn"), { digest: "DYNAMIC_SERVER_USAGE" });
-    await expect(make(async () => { throw dyn; })()).rejects.toBe(dyn);
   });
-});
 
-describe("isDynamicServerError", () => {
-  it("matches the digest only", () => {
-    expect(isDynamicServerError({ digest: "DYNAMIC_SERVER_USAGE:x" })).toBe(true);
-    expect(isDynamicServerError(new Error("x"))).toBe(false);
+  it("calls rethrow with the error and lets its throw propagate", async () => {
+    const control = new Error("control flow");
+    const rethrow = vi.fn((e: unknown) => { throw e; });
+    await expect(make(async () => { throw control; }, { rethrow })()).rejects.toBe(control);
+    expect(rethrow).toHaveBeenCalledWith(control);
+  });
+
+  it("treats a rejecting headers() as unauthenticated", async () => {
+    const getSession = vi.fn(async () => ({ user: { id: "1", publicId: "usr_a" } }));
+    const s = make(getSession, { headers: async () => { throw new Error("no request"); } });
+    expect(await s()).toBeNull();
+    expect(getSession).not.toHaveBeenCalled();
   });
 });

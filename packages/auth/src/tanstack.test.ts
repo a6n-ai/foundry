@@ -31,7 +31,7 @@ describe("workerAuthOptions", () => {
   it("locks down sign-up, routes, rate limits and the cookie cache", () => {
     const o = workerAuthOptions(input());
     expect(o.emailAndPassword).toMatchObject({ enabled: true, disableSignUp: true, minPasswordLength: 12, revokeSessionsOnPasswordReset: true });
-    expect(o.plugins!.at(-1)!.id).toBe("tanstack-start-cookies");
+    expect(o.plugins!.map((p) => p.id)).not.toContain("tanstack-start-cookies");
     expect(o.disabledPaths).toEqual(expect.arrayContaining(["/organization/list-members", "/organization/invite-member", "/organization/create"]));
     expect(o.disabledPaths).not.toContain("/organization/set-active");
     expect(o.rateLimit).toMatchObject({ enabled: true, storage: "database" });
@@ -43,9 +43,9 @@ describe("workerAuthOptions", () => {
     expect(() => workerAuthOptions(input({ baseURL: undefined }))).toThrow("BETTER_AUTH_URL is missing");
   });
 
-  it("puts app plugins before the cookie plugin and forbids user-created organisations", () => {
+  it("puts app plugins last and forbids user-created organisations", () => {
     const o = workerAuthOptions(input({ plugins: [{ id: "extra" }] }));
-    expect(o.plugins!.map((p) => p.id)).toEqual(["organization", "email-otp", "extra", "tanstack-start-cookies"]);
+    expect(o.plugins!.map((p) => p.id)).toEqual(["organization", "email-otp", "extra"]);
     expect((o.plugins![0] as { options?: unknown }).options).toMatchObject({ allowUserToCreateOrganization: false });
   });
 
