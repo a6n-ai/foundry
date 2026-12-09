@@ -29,16 +29,6 @@ export function formatPhone(e164: string | null | undefined): string {
   return parsed ? parsed.formatInternational() : e164;
 }
 
-// Regional-indicator flag emoji for an E.164 phone's country (e.g. +16475334193 ->
-// "🇨🇦"). Each letter of the ISO 3166-1 alpha-2 code maps to its regional-indicator
-// codepoint (U+1F1E6 = 🇦, offset from 'A'); "" for anything unparseable so callers
-// can safely do `${phoneCountryFlag(p)} ${formatPhone(p)}`.trim() without a stray space.
-export function phoneCountryFlag(e164: string | null | undefined): string {
-  const country = e164 ? parsePhoneNumberFromString(e164)?.country : undefined;
-  if (!country) return "";
-  return [...country].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("");
-}
-
 export function tzToDefaultCountry(timezone: string): CountryCode {
   if (timezone === "Asia/Kolkata") return "IN";
   return "CA";

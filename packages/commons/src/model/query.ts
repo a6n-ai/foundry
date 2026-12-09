@@ -95,13 +95,3 @@ export function pageRows<T>(rows: readonly T[], page: Pick<PageRequest, "page" |
   const start = page.page * page.size;
   return { items: rows.slice(start, start + page.size), page: page.page, size: page.size, total: rows.length };
 }
-
-/** Filter, then sort, then page: the in-memory equivalent of a list query. */
-export function queryRows<T>(
-  rows: readonly T[],
-  q: { condition?: Condition; sort?: RowSort; page: Pick<PageRequest, "page" | "size">; fields?: QueryFields<T>; tieBreak?: string },
-): Page<T> {
-  const fields = q.fields ?? {};
-  const kept = rows.filter((r) => matches(r, q.condition, fields));
-  return pageRows(q.sort ? sortRows(kept, q.sort, fields, q.tieBreak) : kept, q.page);
-}
