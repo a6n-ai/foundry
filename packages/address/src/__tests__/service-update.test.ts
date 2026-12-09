@@ -32,6 +32,12 @@ describe("address update", () => {
     expect(writes[0].province).toBe("ON");
   });
 
+  it("drops the stored province when the postal code moves to another area", async () => {
+    const { service, writes } = setup();
+    await service.update({ userId: 1n }, "adr_home", { ...input, city: "Vancouver", postalCode: "V5K 0A1" });
+    expect(writes[0].province).toBeNull();
+  });
+
   it("clears the province when null is sent on purpose", async () => {
     const { service, writes } = setup();
     await service.update({ userId: 1n }, "adr_home", { ...input, province: null });
