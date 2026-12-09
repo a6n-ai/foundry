@@ -16,8 +16,6 @@ export type FriendsPanelProps = {
   search: (q: string) => Promise<{ rows: (FriendPerson & { relation: FriendRelation })[]; error?: string }>;
   /** `relation` is what a request turned into ("friends" when they had already asked). */
   act: (kind: FriendAct, publicId: string) => Promise<{ error?: string; relation?: FriendRelation }>;
-  /** Each app passes its own button look (HIG, brutal, CRM); defaults to theme tokens. */
-  buttonClassName?: string;
   accountHref?: string;
 };
 
@@ -85,7 +83,6 @@ export function FriendsPanel({
   inviteUrl,
   search,
   act,
-  buttonClassName,
   accountHref = "/me/account",
 }: FriendsPanelProps) {
   const router = useRouter();
@@ -96,7 +93,7 @@ export function FriendsPanel({
   const [copied, setCopied] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const seq = useRef(0);
-  const btn = buttonClassName ?? BTN;
+  const btn = BTN;
 
   useEffect(() => {
     const term = q.trim();
@@ -150,7 +147,7 @@ export function FriendsPanel({
               <button type="button" className={btn} onClick={copy}>
                 {copied ? "Copied" : "Copy link"}
               </button>
-              <button type="button" className={`${btn} ${buttonClassName ? "" : BTN_PRIMARY}`} onClick={share}>
+              <button type="button" className={`${btn} ${BTN_PRIMARY}`} onClick={share}>
                 Share
               </button>
             </div>
@@ -189,7 +186,7 @@ export function FriendsPanel({
                   <PersonRow key={r.publicId} p={r}>
                     <button
                       type="button"
-                      className={`${btn} ${a.kind && !buttonClassName ? BTN_PRIMARY : ""}`}
+                      className={`${btn} ${a.kind ? BTN_PRIMARY : ""}`}
                       disabled={!a.kind || pending}
                       onClick={() => a.kind && run(a.kind, r.publicId)}
                     >
@@ -210,7 +207,7 @@ export function FriendsPanel({
           <ul className="divide-border divide-y">
             {incoming.map((p) => (
               <PersonRow key={p.publicId} p={p}>
-                <button type="button" className={`${btn} ${buttonClassName ? "" : BTN_PRIMARY}`} disabled={pending} onClick={() => run("accept", p.publicId)}>
+                <button type="button" className={`${btn} ${BTN_PRIMARY}`} disabled={pending} onClick={() => run("accept", p.publicId)}>
                   Accept
                 </button>
                 <button type="button" className={btn} disabled={pending} onClick={() => run("decline", p.publicId)}>
