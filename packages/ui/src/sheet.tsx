@@ -67,10 +67,6 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-header" className={cn("flex flex-col gap-0.5 p-4", className)} {...props} />
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
-}
-
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SdkDrawerTitle>) {
   return <SdkDrawerTitle className={cn("font-heading text-base font-medium text-foreground", className)} {...props} />
 }
@@ -85,7 +81,6 @@ export {
   DrawerClose as SheetClose,
   SheetContent,
   SheetHeader,
-  SheetFooter,
   SheetTitle,
   SheetDescription,
 }

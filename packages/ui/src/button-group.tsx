@@ -2,7 +2,6 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { renderElement } from "@ui-sdk/react/primitive"
 
 import { cn } from "./cn"
-import { Separator } from "./separator"
 
 const buttonGroupVariants = cva(
   // Menus and popovers render in place as children; the [popover] guards keep these rules off them.
@@ -58,27 +57,8 @@ function ButtonGroupText({
   )
 }
 
-function ButtonGroupSeparator({
-  className,
-  orientation = "vertical",
-  ...props
-}: React.ComponentProps<typeof Separator>) {
-  return (
-    <Separator
-      data-slot="button-group-separator"
-      orientation={orientation}
-      className={cn(
-        "relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
 export {
   ButtonGroup,
-  ButtonGroupSeparator,
   ButtonGroupText,
   buttonGroupVariants,
 }

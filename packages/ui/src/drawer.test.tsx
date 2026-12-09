@@ -8,7 +8,6 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -52,9 +51,7 @@ function Sheet(props: Partial<React.ComponentProps<typeof Drawer>>) {
           <DrawerTitle>Create</DrawerTitle>
           <DrawerDescription>Pick one</DrawerDescription>
         </DrawerHeader>
-        <DrawerFooter>
-          <DrawerClose>Done</DrawerClose>
-        </DrawerFooter>
+        <DrawerClose>Done</DrawerClose>
       </DrawerContent>
     </Drawer>
   )

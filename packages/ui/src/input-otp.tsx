@@ -4,13 +4,11 @@ import * as React from "react"
 import {
   OTPInput,
   OTPInputGroup,
-  OTPInputSeparator,
   OTPInputSlot,
   type OTPInputPattern,
 } from "@ui-sdk/react/otp-input"
 
 import { cn } from "./cn"
-import { MinusIcon } from "lucide-react"
 
 const KEYWORDS = new Set(["digits", "letters", "alphanumeric"])
 
@@ -80,12 +78,4 @@ function InputOTPSlot({
   )
 }
 
-function InputOTPSeparator({ className, ...props }: React.ComponentProps<typeof OTPInputSeparator>) {
-  return (
-    <OTPInputSeparator className={cn("flex items-center [&_svg:not([class*='size-'])]:size-4", className)} {...props}>
-      <MinusIcon />
-    </OTPInputSeparator>
-  )
-}
-
-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }
+export { InputOTP, InputOTPGroup, InputOTPSlot }

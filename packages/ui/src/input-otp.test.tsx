@@ -3,7 +3,7 @@ import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "./input-otp"
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "./input-otp"
 
 beforeAll(() => {
   Element.prototype.getAnimations = () => []
@@ -27,7 +27,6 @@ function Code(props: Partial<React.ComponentProps<typeof InputOTP>>) {
         <InputOTPSlot index={1} />
         <InputOTPSlot index={2} />
       </InputOTPGroup>
-      <InputOTPSeparator />
       <InputOTPGroup>
         <InputOTPSlot index={3} />
         <InputOTPSlot index={4} />
@@ -51,7 +50,6 @@ describe("InputOTP", () => {
     await settle()
     expect(document.querySelector('[data-slot="otp-input"]')).not.toBeNull()
     expect(slots()).toHaveLength(6)
-    expect(document.querySelector('[data-slot="otp-input-separator"]')).not.toBeNull()
     expect(input()).toHaveAttribute("autocomplete", "one-time-code")
     expect(input()).toHaveAttribute("name", "code")
     expect(input().maxLength).toBe(6)
