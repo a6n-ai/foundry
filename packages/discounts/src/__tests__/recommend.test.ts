@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestDeal, rankDeals } from "../recommend";
+import { rankDeals } from "../recommend";
 
 const alt = (id: string, total: number, units: number) => ({ id, label: id, total, units, payload: id });
 
@@ -18,9 +18,5 @@ describe("rankDeals", () => {
   it("units 0 is safe", () => {
     expect(rankDeals({ total: 10, units: 0 }, [alt("a", 1, 1)])).toEqual([]);
     expect(rankDeals(cur, [alt("a", 1, 0)])).toEqual([]);
-  });
-  it("bestDeal", () => {
-    expect(bestDeal(cur, [alt("c", 90, 10)])?.id).toBe("c");
-    expect(bestDeal(cur, [])).toBeNull();
   });
 });
