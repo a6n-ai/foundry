@@ -21,6 +21,7 @@ const toValues = (a: SavedAddress): AddressValues => ({
   addressLine: a.addressLine,
   addressUnit: a.addressUnit ?? "",
   city: a.city,
+  province: a.province ?? "",
   postalCode: a.postalCode,
   deliveryInstructions: a.deliveryInstructions ?? "",
 });
@@ -31,6 +32,7 @@ const toInput = (label: string, v: AddressValues): AddressInput => ({
   addressLine: v.addressLine ?? "",
   addressUnit: v.addressUnit,
   city: v.city ?? "",
+  province: v.province,
   postalCode: v.postalCode ?? "",
   deliveryInstructions: v.deliveryInstructions,
 });

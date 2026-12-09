@@ -54,4 +54,12 @@ describe("CustomerAddressesCard", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
     await waitFor(() => expect(within(dialog).getByText(/You already have an address called/)).toBeTruthy());
   });
+
+  it("editing an address keeps its province, which the delivery form does not show", async () => {
+    const actions = { create: vi.fn(), update: vi.fn().mockResolvedValue(home), setDefault: vi.fn(), archive: vi.fn() };
+    render(<CustomerAddressesCard initial={[{ ...home, province: "ON" }]} actions={actions} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Home" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^save$/i }));
+    await waitFor(() => expect(actions.update).toHaveBeenCalledWith("adr_home", expect.objectContaining({ province: "ON" })));
+  });
 });
