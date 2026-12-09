@@ -3,7 +3,7 @@ import { createGetSession } from "./session";
 
 const headers = async () => new Headers();
 const make = (getSession: () => Promise<unknown>, extra: Partial<Parameters<typeof createGetSession>[0]> = {}) =>
-  createGetSession({ auth: { api: { getSession } }, headers, ...extra });
+  createGetSession({ auth: { api: { getSession } }, headers, rethrow: () => {}, ...extra });
 
 describe("createGetSession", () => {
   it("exposes publicId as the id, defaults the role, and carries the active org", async () => {
@@ -22,7 +22,7 @@ describe("createGetSession", () => {
     expect(await make(async () => null)()).toBeNull();
   });
 
-  it("treats a throw as unauthenticated when there is no rethrow", async () => {
+  it("treats a throw as unauthenticated when rethrow lets it pass", async () => {
     expect(await make(async () => { throw new Error("no request"); })()).toBeNull();
   });
 

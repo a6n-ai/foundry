@@ -15,15 +15,15 @@ export function createGetSession({ auth, headers, rethrow }: {
   auth: SessionAuth;
   /** The request's headers; throws or rejects when there is no request. */
   headers: () => Headers | Promise<Headers>;
-  /** Called with any error from headers()/getSession before it counts as "no session"; rethrow framework control flow here. */
-  rethrow?: (error: unknown) => void;
+  /** Required: called with any error from headers()/getSession before it counts as "no session". Rethrow the framework's control-flow errors here, or they are cached as "signed out". Pass `() => {}` only where there is none. */
+  rethrow: (error: unknown) => void;
 }): () => Promise<AppSession | null> {
   return cache(async (): Promise<AppSession | null> => {
     let s: { user?: unknown; session?: unknown } | null;
     try {
       s = (await auth.api.getSession({ headers: await headers() })) as typeof s;
     } catch (e) {
-      rethrow?.(e);
+      rethrow(e);
       // Genuine no-request-context (tests, scripts) → treat as unauthenticated.
       return null;
     }
