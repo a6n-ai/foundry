@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { clampView, frameOf, zoomAt, type Pad, type View } from "./frame";
 import { CHIP, hits, labelBox, placeLabels, type Box } from "./labels";
 export type { Box } from "./labels";
@@ -68,6 +68,8 @@ export function RegionMap({
   blocked?: (width: number, height: number) => Box[];
 }) {
   const box = useRef<HTMLDivElement>(null);
+  // Per instance: with one fixed id, a second map on the page is clipped by the first map's ring.
+  const clipId = `rm-ring-${useId().replace(/\W/g, "")}`;
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [near, setNear] = useState(false);
   const [hot, setHot] = useState<string | null>(null);
@@ -219,8 +221,8 @@ export function RegionMap({
           {region.outer ? (
             <>
               {/* The ring is drawn only outside the detailed box, so its coarse lines never double the fine ones. */}
-              <clipPath id="rm-ring"><path clipRule="evenodd" d={`M${ring.x} ${ring.y}h${ring.w}v${ring.h}h${-ring.w}z M0 0v${region.height}h${region.width}v${-region.height}z`} /></clipPath>
-              <g clipPath="url(#rm-ring)">
+              <clipPath id={clipId}><path clipRule="evenodd" d={`M${ring.x} ${ring.y}h${ring.w}v${ring.h}h${-ring.w}z M0 0v${region.height}h${region.width}v${-region.height}z`} /></clipPath>
+              <g clipPath={`url(#${clipId})`}>
                 <use href={`${src}#outer-water`} className="rm-water" />
                 <use href={`${src}#outer-shore`} className="rm-shore" />
                 <use href={`${src}#outer-highway`} className="rm-casing" />

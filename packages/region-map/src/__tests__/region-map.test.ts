@@ -21,6 +21,10 @@ describe("projector", () => {
 
 describe("frameOf", () => {
   const pad = { top: 36, right: 36, bottom: 36, left: 36 };
+  it("gives a finite view when there are no points", () => {
+    for (const v of [frameOf([], 390, 300, pad), frameOf([], 390, 300, pad, { bounds: { w: 1000, h: 800 } })])
+      for (const n of Object.values(v)) expect(Number.isFinite(n)).toBe(true);
+  });
   it("puts every point inside the padded box", () => {
     const pts = [{ x: 100, y: 200 }, { x: 600, y: 250 }, { x: 350, y: 500 }];
     const v = frameOf(pts, 390, 300, pad);
