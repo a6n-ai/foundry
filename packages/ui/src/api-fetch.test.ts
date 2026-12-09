@@ -36,6 +36,11 @@ describe("apiFetch", () => {
     expect(toastError).toHaveBeenCalledWith("Request failed (500)");
   });
 
+  it.each([200, 201])("returns undefined on an empty %i body", async (status) => {
+    vi.stubGlobal("fetch", vi.fn(async () => res(status)));
+    expect(await apiFetch("/api/x", { method: "POST" })).toBeUndefined();
+  });
+
   it("returns undefined on 204", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => res(204)));
     expect(await apiFetch("/api/x", { method: "POST" })).toBeUndefined();

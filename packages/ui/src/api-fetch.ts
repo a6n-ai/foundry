@@ -19,8 +19,8 @@ export async function apiFetch<T = unknown>(input: RequestInfo | URL, init?: Req
     toast.error(msg);
     throw new Error(msg);
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 // For handlers: apiFetch already toasted the failure, so the caller only needs to know the action did not complete.
