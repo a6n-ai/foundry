@@ -12,18 +12,6 @@ export function normalizeUsername(raw: string): { username: string; displayUsern
   return { username: v.toLowerCase(), displayUsername: v };
 }
 
-export function suggestUsername(
-  name: string | null | undefined,
-  rand: () => number = () => 1000 + Math.floor(Math.random() * 9000),
-): string {
-  const base = (name ?? "")
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")
-    .slice(0, 20);
-  return `${base.length >= 3 ? base : "user"}${rand()}`;
-}
-
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 /**
