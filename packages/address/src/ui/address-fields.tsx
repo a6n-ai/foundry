@@ -346,8 +346,8 @@ export function useAddressAutocomplete({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Guards a stale response (from an earlier keystroke) landing after a
-  // newer one and clobbering the dropdown with outdated suggestions.
+  // Guards a stale response (from an earlier keystroke or pick) landing after a
+  // newer one and clobbering the dropdown or the filled fields.
   const requestIdRef = useRef(0);
   const listId = `${id}-suggestions`;
   const optionId = (s: AddressSuggestion) => `${id}-option-${s.placeId}`;
@@ -361,9 +361,9 @@ export function useAddressAutocomplete({
 
   function scheduleFetch(query: string) {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    requestIdRef.current++;
     const trimmed = query.trim();
     if (!trimmed) {
-      requestIdRef.current++;
       setSuggestions([]);
       setOpen(false);
       setLoading(false);
@@ -394,7 +394,9 @@ export function useAddressAutocomplete({
 
   async function pick(suggestion: AddressSuggestion) {
     onChange(suggestion.label);
-    requestIdRef.current++;
+    // A suggest still waiting on its debounce would otherwise cancel this pick.
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const requestId = ++requestIdRef.current;
     setSuggestions([]);
     setOpen(false);
     setActiveIndex(-1);
@@ -408,6 +410,7 @@ export function useAddressAutocomplete({
       const body = (await res.json().catch(() => null)) as
         | { place?: ResolvedPlaceFields | null }
         | null;
+      if (requestId !== requestIdRef.current) return;
       if (body?.place) onResolve(body.place);
     } catch {
       // A failed resolve leaves lat/lng unset — the typed address still submits.
