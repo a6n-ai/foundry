@@ -21,8 +21,7 @@
     "@foundry/database": "workspace:*",
     "@foundry/design-system": "workspace:*",
     "@foundry/ui": "workspace:*",
-    "lucide-react": "^1.61.0",
-    "react-hook-form": "^7.90.0"
+    "lucide-react": "^1.61.0"
   },
   "peerDependencies": {
     "drizzle-orm": "^0.45.4",

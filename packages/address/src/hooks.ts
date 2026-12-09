@@ -60,20 +60,3 @@ export function useAddressBook({ initial, actions }: { initial: SavedAddress[]; 
       }),
   };
 }
-
-export type AddressPick = { kind: "saved"; publicId: string } | { kind: "new"; input: AddressInput };
-
-const EMPTY: AddressInput = { addressLine: "", city: "", postalCode: "" };
-
-export function useAddressPicker({ addresses, initial }: { addresses: SavedAddress[]; initial?: string | null }) {
-  const firstId = initial ?? addresses.find((a) => a.isDefault)?.publicId ?? addresses[0]?.publicId ?? null;
-  const [pick, setPick] = useState<AddressPick>(firstId ? { kind: "saved", publicId: firstId } : { kind: "new", input: EMPTY });
-  return {
-    pick,
-    selected: pick.kind === "saved" ? (addresses.find((a) => a.publicId === pick.publicId) ?? null) : null,
-    selectSaved: (publicId: string) => setPick({ kind: "saved", publicId }),
-    startNew: () => setPick({ kind: "new", input: EMPTY }),
-    setNewInput: (patch: Partial<AddressInput>) =>
-      setPick((p) => ({ kind: "new", input: { ...(p.kind === "new" ? p.input : EMPTY), ...patch } })),
-  };
-}
