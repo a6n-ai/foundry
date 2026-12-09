@@ -210,7 +210,11 @@ export function createAddressService(deps: AddressServiceDeps) {
       const by = await actor();
       // Geocode before the transaction, as create does: no network call while the book lock is held.
       const target = toSnapshot(v);
-      const point = locationChanged(toSnapshot(await getRow(scope, publicId)), target) ? await geocode(target) : null;
+      const first = await getRow(scope, publicId);
+      // Already at the target: reuse its point, in case another edit moves the row before the lock.
+      const point = locationChanged(toSnapshot(first), target)
+        ? await geocode(target)
+        : first.lat == null || first.lng == null ? null : { lat: Number(first.lat), lng: Number(first.lng) };
       const row = await db.transaction(async (tx) => {
         await lockBook(tx, scope);
         const before = await getRow(scope, publicId, tx);
@@ -223,7 +227,6 @@ export function createAddressService(deps: AddressServiceDeps) {
         if (label.toLowerCase() !== before.label.toLowerCase()) await assertLabelFree(scope, label, tx, before.id);
         const beforeSnap = toSnapshot(before);
         const afterSnap = toSnapshot(v);
-        // If a concurrent edit moved the row after the read above, this stores no coordinates: same as a failed lookup.
         const moved = locationChanged(beforeSnap, afterSnap);
         const [updated] = await tx
           .update(t)
