@@ -276,6 +276,35 @@ describe("reverseRedemption lock/check ordering", () => {
     expect(wheres[0].sort()).toEqual(["sourceId", "sourceType", "userId"]);
     expect(wheres[1].sort()).toEqual(["sourceId", "sourceType"]);
   });
+
+  const lapsedHold = { coins: 10, reservedUntil: 1 };
+  const args = {
+    userId: 1n,
+    orderId: 5n,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    walletLedger: {} as any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    orders: ORDERS as any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    users: USERS as any,
+  };
+
+  it("returns the coins an app re-took after the hold lapsed, not the original hold amount", async () => {
+    const calls: string[] = [];
+    const fakeTx = makeReversalFakeTx(calls, [[lapsedHold], [{ coins: 7 }], []]);
+
+    expect(await reverseRedemption(fakeTx, args)).toEqual({ coinsReturned: 7 });
+    expect(calls).toEqual(["user-lock", "order-lock", "found", "found", "not-found", "write"]);
+  });
+
+  it("returns nothing for a lapsed hold whose coins were never re-taken", async () => {
+    const calls: string[] = [];
+    // a SUM over no rows still yields one row
+    const fakeTx = makeReversalFakeTx(calls, [[lapsedHold], [{ coins: 0 }]]);
+
+    expect(await reverseRedemption(fakeTx, args)).toEqual({ coinsReturned: 0 });
+    expect(calls).not.toContain("write");
+  });
 });
 
 describe("reverseAward lock/check ordering", () => {

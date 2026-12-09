@@ -508,17 +508,31 @@ export async function reverseRedemption(
     .limit(1);
   if (!debit) return { coinsReturned: 0 };
 
+  let spent = debit.coins;
   // A hold, not a spend: nothing was ever committed, so there is nothing to
   // credit back. Expire it now instead of waiting out its TTL and return the
   // coins it was holding, so callers that mirror the coin reversal in their
   // own money ledger (puchkaman's `reverseOrderRedemption`) behave the same
-  // for a released hold as for a reversed debit. Already expired => already
-  // released: return 0 rather than letting a second call mirror it twice.
+  // for a released hold as for a reversed debit.
   if (debit.reservedUntil != null) {
     const now = Date.now();
-    if (debit.reservedUntil <= now) return { coinsReturned: 0 };
-    await tx.update(walletLedger).set({ reservedUntil: now }).where(eq(walletLedger.id, debit.id));
-    return { coinsReturned: debit.coins };
+    if (debit.reservedUntil > now) {
+      await tx.update(walletLedger).set({ reservedUntil: now }).where(eq(walletLedger.id, debit.id));
+      return { coinsReturned: debit.coins };
+    }
+    // Lapsed: the coins are already back unless the app took them again at payment
+    // time (`redemption_late`, keyed by order_id; its source_id is app-defined).
+    const [late] = await tx
+      .select({ coins: sql<number>`coalesce(sum(${walletLedger.coins}), 0)` })
+      .from(walletLedger)
+      .where(and(
+        eq(walletLedger.userId, userId),
+        eq(walletLedger.sourceType, "redemption_late"),
+        eq(walletLedger.orderId, orderId),
+      ))
+      .limit(1);
+    spent = Number(late?.coins ?? 0);
+    if (!spent) return { coinsReturned: 0 };
   }
 
   // Deliberately NOT user-scoped: a reversal recorded by anyone for this order
@@ -536,12 +550,12 @@ export async function reverseRedemption(
     direction: "credit",
     sourceType: "redemption_reversal",
     sourceId: orderId.toString(),
-    coins: debit.coins,
+    coins: spent,
     orderId,
     memo: `reverses redemption for order ${orderId}`,
   });
 
-  return { coinsReturned: debit.coins };
+  return { coinsReturned: spent };
 }
 
 /**
