@@ -24,7 +24,10 @@ async function write(deps: StripeDeps, next: StripePluginConfig) {
 
 // Writers must never replace unreadable stored settings with defaults.
 export async function readStripeConfigStrict(deps: StripeDeps): Promise<StripePluginConfig> {
-  const raw = (await deps.store.get())["stripe"];
+  return parseStrict((await deps.store.get())["stripe"]);
+}
+
+function parseStrict(raw: unknown): StripePluginConfig {
   if (raw === undefined) return stripePluginConfigSchema.parse({});
   const parsed = stripePluginConfigSchema.safeParse(raw);
   if (!parsed.success) throw new ValidationError("Stored Stripe settings are unreadable — contact an engineer before reconnecting");
@@ -150,7 +153,8 @@ export async function updateStripeSettings(
 
 // Does not clear the client cache: the key didn't change.
 export async function markStripeEvent(deps: StripeDeps, at: number): Promise<void> {
-  const prev = await readStripeConfigStrict(deps);
   const blob = await deps.store.get();
-  await deps.store.set({ ...blob, stripe: { ...prev, lastEventAt: at } });
+  parseStrict(blob["stripe"]);
+  // shortcut: a reconnect between this get and set is still lost, needs an atomic patch on IntegrationsConfigStore.
+  await deps.store.set({ ...blob, stripe: { ...(blob["stripe"] as object | undefined), lastEventAt: at } });
 }
