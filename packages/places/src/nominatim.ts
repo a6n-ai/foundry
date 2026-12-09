@@ -33,7 +33,8 @@ export function nominatimProvider(): PlaceProvider {
       try {
         res = await fetch(url, { headers: { "User-Agent": NOMINATIM_USER_AGENT } });
       } catch (e) {
-        log.error({ err: e instanceof Error ? e.message : e }, "geocode request failed");
+        // Never the message: it can repeat the customer's address.
+        log.error({ errorName: e instanceof Error ? e.name : typeof e }, "geocode request failed");
         return null;
       }
       if (!res.ok) {

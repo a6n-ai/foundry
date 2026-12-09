@@ -42,14 +42,12 @@ function toResolvedPlace(position: readonly number[] | undefined, address: Addre
 // degrade every request with nothing to notice — no throw, no failed build, the
 // AWS bill just stays at zero forever. Logging code + HTTP status is enough to
 // diagnose auth vs. throttling vs. network without changing the never-throw contract.
+// Never the message: it can repeat the customer's address.
 function logAwsError(operation: string, e: unknown) {
-  const err = e as (Partial<AwsError> & { name?: string; message?: string }) | undefined;
+  const err = e as (Partial<AwsError> & { name?: string }) | undefined;
   // "errorName" (not "name") — pino already binds "name" to the logger name above;
   // reusing the key would silently shadow it in the JSON output.
-  log.error(
-    { errorName: err instanceof AwsError ? err.code : err?.name, status: err?.status, err: err?.message ?? e },
-    `${operation} request failed`,
-  );
+  log.error({ errorName: err instanceof AwsError ? err.code : err?.name, status: err?.status }, `${operation} request failed`);
 }
 
 export function awsPlaceProvider(opts: AwsPlaceProviderOptions = {}): PlaceProvider {

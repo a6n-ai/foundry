@@ -2,6 +2,8 @@ import { createLogger } from "@foundry/commons/logger";
 import type { PlaceProvider, PlaceSuggestion, ResolvedPlace } from "./types";
 
 const log = createLogger("places-google");
+// Never the message: it can repeat the customer's address.
+const errorName = (e: unknown) => (e instanceof Error ? e.name : typeof e);
 
 const PLACES_ENDPOINT = "https://places.googleapis.com/v1/places";
 const DETAILS_FIELD_MASK = "location,formattedAddress";
@@ -28,7 +30,7 @@ async function fetchPlaceDetails(placeId: string, apiKey: string): Promise<Resol
     if (!res.ok) return null;
     return toResolved((await res.json()) as RawPlace);
   } catch (e) {
-    log.error({ err: e instanceof Error ? e.message : e }, "places details request failed");
+    log.error({ errorName: errorName(e) }, "places details request failed");
     return null;
   }
 }
@@ -48,7 +50,7 @@ async function fetchTextSearch(address: string, apiKey: string): Promise<Resolve
     const body = (await res.json()) as { places?: RawPlace[] };
     return toResolved(body.places?.[0]);
   } catch (e) {
-    log.error({ err: e instanceof Error ? e.message : e }, "places text search request failed");
+    log.error({ errorName: errorName(e) }, "places text search request failed");
     return null;
   }
 }
@@ -88,7 +90,7 @@ async function fetchAutocomplete(
     }
     return suggestions;
   } catch (e) {
-    log.error({ err: e instanceof Error ? e.message : e }, "places autocomplete request failed");
+    log.error({ errorName: errorName(e) }, "places autocomplete request failed");
     return [];
   }
 }
