@@ -25,7 +25,7 @@ const runGuard = async (opts: RouteOptions | undefined, req: Request) => {
 
 async function readObject(req: Request): Promise<Record<string, unknown>> {
   const body: unknown = await req.json().catch(() => null);
-  if (!body || typeof body !== "object") throw new ValidationError("Invalid JSON body");
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new ValidationError("Invalid JSON body");
   return body as Record<string, unknown>;
 }
 

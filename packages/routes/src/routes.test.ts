@@ -69,6 +69,7 @@ describe("factory routes", () => {
     ["collection POST", () => createCollectionRoute(service).POST(raw("{"))],
     ["query POST", () => createQueryRoute(service).POST(raw("{"))],
     ["query POST with a null body", () => createQueryRoute(service).POST(raw("null"))],
+    ["query POST with an array body", () => createQueryRoute(service).POST(raw("[]"))],
     ["resource PUT", () => createResourceRoute(service).PUT(raw("{"), ctx)],
     ["resource PATCH", () => createResourceRoute(service).PATCH(raw("{"), ctx)],
   ])("%s answers 400 to a body that is not a JSON object", async (_name, send) => {
