@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildMetaCapiBody, META_GRAPH_API_VERSION } from "../capi";
+import { describe, expect, it, vi } from "vitest";
+import { buildMetaCapiBody, META_GRAPH_API_VERSION, postMetaEvent } from "../capi";
 import { buildMetaUserData } from "../user-data";
 import { fbcFromFbclid } from "../ids";
 
@@ -95,6 +95,21 @@ describe("meta capi", () => {
     expect(ud.lead_id).toBe(1234567890123456);
     expect(ud.em).toBeTruthy();
     expect(ud.ph).toBeTruthy();
+  });
+
+  // Meta types lead_id as an integer; a 17 digit one does not survive Number().
+  it("sends a lead id above 2^53 as an exact JSON integer", async () => {
+    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) => new Response('{"events_received":1}'));
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      await postMetaEvent(
+        { pixelId: "1", token: "t", testEventCode: null },
+        { eventName: "Lead", eventId: "e1", userData: { leadId: "12345678901234567" } },
+      );
+      expect(fetchSpy.mock.calls[0]![1].body).toContain('"lead_id":12345678901234567}');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("omits empty hashed fields and invalid lead ids", () => {

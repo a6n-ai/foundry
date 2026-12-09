@@ -69,7 +69,8 @@ export async function postMetaEvent(conn: MetaConnection | null, args: SendMetaE
     const res = await fetch(`https://graph.facebook.com/${META_GRAPH_API_VERSION}/${conn.pixelId}/events`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...body, access_token: conn.token }),
+      // Unquote a lead_id too big for a JS number: Meta types it as an integer.
+      body: JSON.stringify({ ...body, access_token: conn.token }).replace(/"lead_id":"(\d{15,17})"/, '"lead_id":$1'),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const json = (await res.json().catch(() => ({}))) as { events_received?: number; error?: { message?: string } };
