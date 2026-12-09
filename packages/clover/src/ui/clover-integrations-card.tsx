@@ -1,8 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@foundry/ui/navigation";
 import { PlusIcon, SettingsIcon, Trash2Icon } from "lucide-react";
 import { toast } from "@foundry/ui/toast";
 import {
