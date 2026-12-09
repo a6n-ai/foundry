@@ -111,7 +111,8 @@ export function createAddressService(deps: AddressServiceDeps) {
   }
 
   async function lockBook(tx: AddressTx, scope: AddressScope) {
-    await tx.execute(sql`select pg_advisory_xact_lock(${scope.userId})`);
+    // Two-key form: apps take one-key locks on their own row ids, and a user id must not collide with those.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('foundry.address-book'), hashtext(${String(scope.userId)}))`);
   }
 
   async function findSame(scope: AddressScope, v: { addressLine: string; addressUnit: string | null; postalCode: string }, tx: AddressTx | Database, exceptId?: bigint) {

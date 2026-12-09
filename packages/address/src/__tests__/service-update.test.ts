@@ -1,3 +1,5 @@
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import { createAddressService } from "../service";
 
@@ -10,8 +12,11 @@ const input = { addressLine: "1 A St", city: "Toronto", postalCode: "M5V 2T6" };
 function setup(geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>) {
   const writes: Record<string, unknown>[] = [];
   const state = { inTx: false };
+  const executed: SQL[] = [];
   const tx = {
-    execute: async () => {},
+    execute: async (q: SQL) => {
+      executed.push(q);
+    },
     // awaited bare = "other rows in the book" (none); with .limit = the row being edited
     select: () => ({ from: () => ({ where: () => Object.assign(Promise.resolve([]), { limit: async () => [row] }) }) }),
     update: () => ({
@@ -33,7 +38,7 @@ function setup(geocode?: (address: string) => Promise<{ lat: number; lng: number
     },
   };
   const service = createAddressService({ db: db as never, tables: { customerAddresses: {} } as never, geocode });
-  return { service, writes, state };
+  return { service, writes, state, executed };
 }
 
 describe("address update", () => {
@@ -64,6 +69,15 @@ describe("address update", () => {
     await service.update({ userId: 1n }, "adr_home", { ...input, addressLine: "2 B St" });
     expect(calls).toEqual([false]);
     expect(writes[0]).toMatchObject({ lat: "43.500000", lng: "-79.500000", province: "ON" });
+  });
+
+  // Postgres keeps (int4, int4) locks apart from bigint locks, which apps use for their own row ids.
+  it("locks the book in the two-key space, so a user id cannot collide with an app's row-id lock", async () => {
+    const { service, executed } = setup();
+    await service.update({ userId: 3_000_000_000n }, "adr_home", input);
+    const { sql, params } = new PgDialect().sqlToQuery(executed[0]);
+    expect(sql).toBe("select pg_advisory_xact_lock(hashtext('foundry.address-book'), hashtext($1))");
+    expect(params).toEqual(["3000000000"]);
   });
 
   it("does not geocode when the location is unchanged", async () => {
