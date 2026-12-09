@@ -4,6 +4,7 @@ import { useSearchParams, usePathname } from "@foundry/ui/navigation";
 import { useListNav } from "../use-list-nav";
 import { Check, ChevronDown, X } from "lucide-react";
 import type { FacetDef, Option } from "./facet";
+import { dateParamRange } from "./date-param";
 import { Button } from "@foundry/ui/button";
 import {
   Popover, PopoverContent, PopoverTrigger,
@@ -30,8 +31,6 @@ function useParams() {
   return { params, set };
 }
 
-const num = (v: string | null) => (v ? Number(v) : undefined);
-
 export function FacetFilters({ spec }: { spec: FacetDef[] }) {
   const { params, set } = useParams();
 
@@ -49,8 +48,7 @@ export function FacetFilters({ spec }: { spec: FacetDef[] }) {
             <DateRangePicker
               key={f.field}
               label={f.label}
-              from={num(params.get("from"))}
-              to={num(params.get("to"))}
+              {...dateParamRange(params.get("from"), params.get("to"))}
               onChange={(r) =>
                 set({ from: r.from != null ? String(r.from) : null, to: r.to != null ? String(r.to) : null })
               }
