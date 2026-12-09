@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@foundry/ui/navigation";
 
 export type FriendRelation = "none" | "outgoing" | "incoming" | "friends";
 export type FriendPerson = { publicId: string; displayUsername: string | null; name: string | null; image: string | null };

@@ -5,9 +5,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { activeTabHref, RoutedTabNav } from "./routed-tab-nav"
 
 const pathname = vi.hoisted(() => ({ value: "/s/email" }))
-vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }))
-vi.mock("next/link", () => ({
-  default: ({ prefetch: _prefetch, ...props }: { prefetch?: boolean } & React.ComponentProps<"a">) => <a {...props} />,
+vi.mock("@foundry/ui/navigation", () => ({
+  usePathname: () => pathname.value,
+  Link: ({ prefetch: _prefetch, ...props }: { prefetch?: boolean } & React.ComponentProps<"a">) => <a {...props} />,
 }))
 
 const tabs = [{ href: "/s/email" }, { href: "/s/email/tracked" }, { href: "/s/email/advanced" }];

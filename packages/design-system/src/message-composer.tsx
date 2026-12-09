@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@foundry/ui/navigation";
 import { makeImageThumbnail } from "./make-image-thumbnail";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp", "image/gif"];

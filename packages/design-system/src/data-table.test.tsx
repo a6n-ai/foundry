@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { TableCell } from "@foundry/ui/table"
 import { DataTable, DataTableSkeleton } from "./data-table"
 
-vi.mock("next/navigation", () => ({
+vi.mock("@foundry/ui/navigation", () => ({
+  Link: ({ prefetch: _prefetch, ...props }: { prefetch?: boolean } & React.ComponentProps<"a">) => <a {...props} />,
   usePathname: () => "/orders",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),

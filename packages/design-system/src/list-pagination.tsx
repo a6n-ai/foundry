@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "@foundry/ui/navigation";
 import { useListNav } from "./use-list-nav";
 import { Pagination } from "./pagination";
 import { PAGE_SIZES } from "./filters/parse-filter-state";

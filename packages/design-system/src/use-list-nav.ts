@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useSyncExternalStore, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@foundry/ui/navigation";
 
 // Pagination, sort and filters each own their own transition, but the table is
 // what should look busy. A module-level count of in-flight list navigations

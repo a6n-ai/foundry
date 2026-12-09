@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@foundry/ui/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 import { cn } from "@foundry/ui/cn";
 import { Button } from "@foundry/ui/button";

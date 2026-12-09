@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Link } from "@foundry/ui/navigation";
 import { PlusIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@foundry/ui/cn";
 

@@ -4,8 +4,7 @@ import {
   Children, Fragment, isValidElement, useCallback, useEffect, useState,
   type CSSProperties, type ReactElement, type ReactNode,
 } from "react";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Link, usePathname, useRouter, useSearchParams } from "@foundry/ui/navigation";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, type LucideIcon } from "lucide-react";
 import { Button } from "@foundry/ui/button";
 import { Skeleton } from "@foundry/ui/skeleton";

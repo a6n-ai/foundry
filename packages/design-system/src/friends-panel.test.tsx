@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@foundry/ui/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { FriendsPanel, relationAction } from "./friends-panel";
 

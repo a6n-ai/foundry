@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "@foundry/ui/navigation";
 import { ToggleGroup, ToggleGroupItem } from "@foundry/ui/toggle-group";
 import { useListNav } from "../use-list-nav";
 import { SearchInput } from "../search-input";

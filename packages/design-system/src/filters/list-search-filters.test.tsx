@@ -29,7 +29,7 @@ async function typeInAddFilter(query: string) {
 
 const replace = vi.fn();
 let search = "";
-vi.mock("next/navigation", () => ({
+vi.mock("@foundry/ui/navigation", () => ({
   useRouter: () => ({ replace, push: replace }),
   usePathname: () => "/orders",
   useSearchParams: () => new URLSearchParams(search),

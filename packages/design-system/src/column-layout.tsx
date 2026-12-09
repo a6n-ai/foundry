@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@foundry/ui/navigation";
 
 const SERIAL_PX = 48;
 const ID_PX = 144;

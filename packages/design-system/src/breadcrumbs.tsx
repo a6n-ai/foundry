@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@foundry/ui/navigation";
 import {
   Breadcrumb,
   BreadcrumbItem,

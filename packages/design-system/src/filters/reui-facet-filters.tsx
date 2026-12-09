@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ComponentType } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "@foundry/ui/navigation";
 import { useListNav } from "../use-list-nav";
 import { dateParamRange } from "./date-param";
 import type { FacetDef, Option } from "./facet";

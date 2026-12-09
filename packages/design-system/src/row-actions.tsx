@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@foundry/ui/navigation";
 import { cn } from "@foundry/ui/cn";
 
 const BTN = cn(
