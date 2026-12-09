@@ -106,7 +106,7 @@ export function FriendsPanel({
     }
     const mine = ++seq.current;
     const t = setTimeout(async () => {
-      const res = await search(term);
+      const res = await search(term).catch(() => ({ rows: [], error: "Search failed. Please try again." }));
       if (mine !== seq.current) return;
       setResults(res.rows);
       setError(res.error ?? null);

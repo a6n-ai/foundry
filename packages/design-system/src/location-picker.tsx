@@ -51,14 +51,15 @@ export function LocationPicker<T extends PickableLocation>({
   const [activeCode, setActiveCode] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchLocations().then(setLocations);
+    fetchLocations().then(setLocations, (err) => console.error("LocationPicker: could not load locations", err));
     setActiveCode(readFranchiseCookie());
   }, [fetchLocations]);
 
   useEffect(() => {
     if (!locations || locations.length < 2) return;
     if (!promptEveryVisit && readFranchiseCookie()) return;
-    detectSuggestion().then((match) => {
+    // A failed guess is the same as no guess: let the visitor pick.
+    detectSuggestion().catch(() => null).then((match) => {
       if (match) {
         setSuggestion(match);
         setShowSuggestion(true);
