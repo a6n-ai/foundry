@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@foundry/ui/navigation";
 import { ScrollTextIcon } from "lucide-react";
 import { DataTable, DataTableSkeleton, ListPagination, type Column, type SortState } from "@foundry/design-system";
 import { TableCell } from "@foundry/ui/table";

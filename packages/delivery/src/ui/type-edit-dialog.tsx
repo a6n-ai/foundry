@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@foundry/ui/navigation";
 import { toast } from "@foundry/ui/toast";
 import { ResponsiveDialog } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
