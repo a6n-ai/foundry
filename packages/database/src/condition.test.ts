@@ -1,7 +1,7 @@
 import { and, between, eq, inList, ValidationError } from "@foundry/commons";
 import { bigint, integer, PgDialect, pgTable, text } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { resolveColumn, toDrizzleWhere } from "./condition";
+import { columnResolver, conditionToSql, resolveColumn, toDrizzleWhere } from "./condition";
 
 const dialect = new PgDialect();
 const render = (where: ReturnType<typeof toDrizzleWhere>) => dialect.sqlToQuery(where!);
@@ -44,5 +44,16 @@ describe("resolveColumn", () => {
       expect(e).toBeInstanceOf(ValidationError);
       expect((e as ValidationError).status).toBe(400);
     }
+  });
+});
+
+// Field names come from the request; anything that is not a column must be a 400, not a 500.
+describe("names that are object members, not columns", () => {
+  it.each(["constructor", "toString", "__proto__", "enableRLS"])("rejects %s as a filter or sort field", (field) => {
+    expect(() => resolveColumn(demo, field)).toThrow(ValidationError);
+    expect(() => toDrizzleWhere(demo, eq(field, "x"))).toThrow(ValidationError);
+  });
+  it("rejects them against a hand-built column map too", () => {
+    expect(() => conditionToSql(eq("constructor", "x"), columnResolver({ status: demo.status }))).toThrow(ValidationError);
   });
 });

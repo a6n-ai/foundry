@@ -3,6 +3,7 @@ import { ValidationError } from "@foundry/commons";
 import {
   and,
   eq,
+  getTableColumns,
   gt,
   gte,
   inArray,
@@ -15,10 +16,17 @@ import {
 } from "drizzle-orm";
 import type { AnyColumn, AnyTable, Dialect } from "./types";
 
-export function resolveColumn(table: AnyTable, field: string): AnyColumn {
-  const col = (table as unknown as Record<string, AnyColumn>)[field];
+/** Field names come from the request, so only own keys count: `constructor` is not a column. */
+function lookup(map: Record<string, AnyColumn>, field: string): AnyColumn {
+  const col = Object.hasOwn(map, field) ? map[field] : undefined;
   if (!col) throw new ValidationError(`Unknown field: ${field}`);
   return col;
+}
+
+const columnsOf = (table: AnyTable) => getTableColumns(table) as Record<string, AnyColumn>;
+
+export function resolveColumn(table: AnyTable, field: string): AnyColumn {
+  return lookup(columnsOf(table), field);
 }
 
 export type FilterResolver = (f: FilterCondition) => SQL | undefined;
@@ -44,8 +52,7 @@ export function columnResolver(
 ): FilterResolver {
   const matchLike = dialect === "pg" ? ilike : like;
   return (f) => {
-    const col = map[f.field];
-    if (!col) throw new ValidationError(`Unknown field: ${f.field}`);
+    const col = lookup(map, f.field);
     switch (f.operator) {
       case "eq":
         return eq(col, f.value);
@@ -76,6 +83,5 @@ export function toDrizzleWhere(
   condition?: Condition,
   dialect: Dialect = "pg",
 ): SQL | undefined {
-  const cols = table as unknown as Record<string, AnyColumn>;
-  return conditionToSql(condition, columnResolver(cols, dialect));
+  return conditionToSql(condition, columnResolver(columnsOf(table), dialect));
 }
