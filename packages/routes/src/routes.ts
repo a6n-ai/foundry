@@ -1,6 +1,7 @@
+import { ValidationError } from "@foundry/commons";
 import type { BaseService, UpdatableService } from "@foundry/database";
 import type { PgTable } from "drizzle-orm/pg-core";
-import { parseListParams, type Query } from "./query";
+import { boundPage, parseListParams, type Query } from "./query";
 import { toResponse } from "./error-mapper";
 import { json, noContent, problem } from "./response";
 
@@ -21,6 +22,12 @@ export interface RouteOptions {
 const runGuard = async (opts: RouteOptions | undefined, req: Request) => {
   if (opts?.guard) await opts.guard(req);
 };
+
+async function readObject(req: Request): Promise<Record<string, unknown>> {
+  const body: unknown = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") throw new ValidationError("Invalid JSON body");
+  return body as Record<string, unknown>;
+}
 
 // Wrap a hand-written route handler so thrown AppErrors (e.g. from auth guards)
 // surface as problem+json instead of an unhandled 500 — the same try/catch the
@@ -49,7 +56,7 @@ export function createCollectionRoute(service: AnyBase, opts?: RouteOptions) {
     async POST(req: Request) {
       try {
         await runGuard(opts, req);
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = await readObject(req);
         return json(await service.create(body), 201);
       } catch (e) { return toResponse(e); }
     },
@@ -61,8 +68,8 @@ export function createQueryRoute(service: AnyBase, opts?: RouteOptions) {
     async POST(req: Request) {
       try {
         await runGuard(opts, req);
-        const q = (await req.json()) as Query;
-        const page = { page: q.page ?? 0, size: q.size ?? 10, sort: q.sort };
+        const q = (await readObject(req)) as Query;
+        const page = { ...boundPage(q.page, q.size), sort: q.sort };
         return json(await service.list(q.condition, page));
       } catch (e) { return toResponse(e); }
     },
@@ -84,7 +91,7 @@ export function createResourceRoute(service: AnyUpdatable, opts?: RouteOptions) 
       try {
         await runGuard(opts, req);
         const { id } = await ctx.params;
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = await readObject(req);
         return json(await service.update(id, body));
       } catch (e) { return toResponse(e); }
     },
@@ -92,7 +99,7 @@ export function createResourceRoute(service: AnyUpdatable, opts?: RouteOptions) 
       try {
         await runGuard(opts, req);
         const { id } = await ctx.params;
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = await readObject(req);
         return json(await service.update(id, body));
       } catch (e) { return toResponse(e); }
     },

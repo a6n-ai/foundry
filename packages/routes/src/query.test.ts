@@ -9,4 +9,8 @@ describe("parseListParams", () => {
     const p = parseListParams(new URL("http://x/api/r?page=2&size=25&sort=label&dir=desc"));
     expect(p).toEqual({ page: 2, size: 25, sort: { field: "label", dir: "desc" } });
   });
+  it("bounds page and size", () => {
+    expect(parseListParams(new URL("http://x/api/r?page=-1&size=1e9"))).toMatchObject({ page: 0, size: 1000 });
+    expect(parseListParams(new URL("http://x/api/r?page=1.5&size=-5"))).toMatchObject({ page: 1, size: 1 });
+  });
 });
