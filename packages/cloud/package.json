@@ -17,19 +17,10 @@
   "devDependencies": {
     "@types/node": "^26.6.5",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5",
-    "@opennextjs/cloudflare": "1.20.13"
+    "vitest": "^5.0.5"
   },
   "dependencies": {
     "@foundry/commons": "workspace:*",
     "aws4fetch": "^1.0.20"
-  },
-  "peerDependencies": {
-    "@opennextjs/cloudflare": "^1.20.13"
-  },
-  "peerDependenciesMeta": {
-    "@opennextjs/cloudflare": {
-      "optional": true
-    }
   }
 }
