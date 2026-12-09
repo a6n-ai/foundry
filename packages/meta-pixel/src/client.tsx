@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 
 type Fbq = (cmd: "track", event: string, params?: Record<string, unknown>, opts?: { eventID?: string }) => void;
 
@@ -18,8 +17,7 @@ export function trackMeta(eventName: string, params: Record<string, unknown> = {
 }
 
 /** Client navigations don't reload the page, so PageView is sent here; the bootstrap sends the first one. */
-export function MetaPixelPageViews() {
-  const pathname = usePathname();
+export function MetaPixelPageViews({ pathname }: { pathname: string }) {
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
