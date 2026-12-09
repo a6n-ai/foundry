@@ -207,6 +207,9 @@ export function createAddressService(deps: AddressServiceDeps) {
     async update(scope: AddressScope, publicId: string, input: AddressInput): Promise<SavedAddress> {
       const v = normalizeAddressInput(input);
       const by = await actor();
+      // Geocode before the transaction, as create does: no network call while the book lock is held.
+      const target = toSnapshot(v);
+      const point = locationChanged(toSnapshot(await getRow(scope, publicId)), target) ? await geocode(target) : null;
       const row = await db.transaction(async (tx) => {
         await lockBook(tx, scope);
         const before = await getRow(scope, publicId, tx);
@@ -218,8 +221,8 @@ export function createAddressService(deps: AddressServiceDeps) {
         if (label.toLowerCase() !== before.label.toLowerCase()) await assertLabelFree(scope, label, tx, before.id);
         const beforeSnap = toSnapshot(before);
         const afterSnap = toSnapshot(v);
+        // If a concurrent edit moved the row after the read above, this stores no coordinates: same as a failed lookup.
         const moved = locationChanged(beforeSnap, afterSnap);
-        const point = moved ? await geocode(afterSnap) : null;
         const [updated] = await tx
           .update(t)
           .set({ ...v, label, ...(moved ? coords(point) : {}), updatedAt: Date.now(), updatedBy: by })
