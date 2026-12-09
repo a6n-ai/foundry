@@ -2,7 +2,6 @@ import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { organization } from "better-auth/plugins/organization";
-import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 export type WorkerAuthStore = {
   statusByEmail(email: string): Promise<string | null>;
@@ -150,7 +149,6 @@ export function workerAuthOptions(input: WorkerAuthInput) {
         },
       }),
       ...(input.plugins ?? []),
-      tanstackStartCookies(),
     ],
   } satisfies BetterAuthOptions;
 }
