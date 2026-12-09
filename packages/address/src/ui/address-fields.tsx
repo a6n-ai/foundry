@@ -245,12 +245,7 @@ function useAddressFields({
         value: values.addressLine ?? "",
         onChange: (v) => onChange({ addressLine: v }),
         onResolve: ({ lat, lng, ...structured }) => {
-          // Geocoders often know only the area (FSA "M4N") or no postal code at all;
-          // that must not wipe out a full code or any field the customer already typed.
-          const patch = Object.fromEntries(Object.entries(structured).filter(([, v]) => v?.trim())) as Partial<AddressValues>;
-          const compact = (s?: string) => (s ?? "").replace(/\s+/g, "");
-          if (patch.postalCode && compact(patch.postalCode).length < compact(values.postalCode).length) delete patch.postalCode;
-          onChange(patch);
+          onChange(autofillPatch(structured, values.postalCode));
           onResolve?.({ lat, lng });
         },
       };
@@ -270,6 +265,17 @@ function useAddressFields({
     };
   });
   return { rows, suggestUrl: resolveUrl ? (suggestUrl ?? deriveSuggestUrl(resolveUrl)) : undefined };
+}
+
+/**
+ * Geocoders often know only the area (FSA "M4N") or no postal code at all;
+ * that must not wipe out a full code or any field the customer already typed.
+ */
+export function autofillPatch(structured: Omit<ResolvedPlaceFields, "lat" | "lng">, postalCode?: string): Partial<AddressValues> {
+  const patch = Object.fromEntries(Object.entries(structured).filter(([, v]) => v?.trim())) as Partial<AddressValues>;
+  const compact = (s?: string) => (s ?? "").replace(/\s+/g, "");
+  if (patch.postalCode && compact(patch.postalCode).length < compact(postalCode).length) delete patch.postalCode;
+  return patch;
 }
 
 export function AddressFields({ className, disabled = false, postalSlot, ui, resolveUrl, ...rest }: AddressFieldsProps) {

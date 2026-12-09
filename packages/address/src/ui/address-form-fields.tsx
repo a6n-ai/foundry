@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Control, FieldPath, FieldValues } from "react-hook-form";
+import { useWatch, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 import {
   ADDRESS_FIELD_AUTOCOMPLETE,
   ADDRESS_FIELD_LABELS,
@@ -12,7 +12,7 @@ import {
   type AddressFieldKey,
   type AddressFieldPreset,
 } from "@foundry/commons";
-import { AddressLineAutocomplete, deriveSuggestUrl } from "./address-fields";
+import { AddressLineAutocomplete, autofillPatch, deriveSuggestUrl } from "./address-fields";
 import { cn } from "@foundry/ui/cn";
 import {
   FormControl,
@@ -67,6 +67,7 @@ export function AddressFormFields<T extends FieldValues>({
 }: AddressFormFieldsProps<T>) {
   const resolvedFields = resolveFields(preset, fields);
   const autocompleteEnabled = Boolean(resolveUrl);
+  const postalCode = useWatch({ control, name: "postalCode" as FieldPath<T> }) as string | undefined;
 
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2", className)}>
@@ -129,7 +130,7 @@ export function AddressFormFields<T extends FieldValues>({
                       onChange={rhfField.onChange}
                       onResolve={(place) => {
                         const { lat, lng, ...structured } = place;
-                        onAutofill?.(structured);
+                        onAutofill?.(autofillPatch(structured, postalCode));
                         if (onResolve) onResolve({ lat, lng });
                       }}
                     />
