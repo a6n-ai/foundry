@@ -1,10 +1,6 @@
 "use client"
 
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Toggle as SdkToggle } from "@ui-sdk/react/toggle"
-
-import { cn } from "./cn"
+import { cva } from "class-variance-authority"
 
 const toggleVariants = cva(
   "group/toggle inline-flex shrink-0 items-center justify-center gap-1.5 rounded-(--ui-radius-control) text-sm font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-pressed:bg-primary/6 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -29,19 +25,4 @@ const toggleVariants = cva(
   }
 )
 
-function Toggle({
-  className,
-  variant,
-  size,
-  ...props
-}: React.ComponentProps<typeof SdkToggle> &
-  VariantProps<typeof toggleVariants>) {
-  return (
-    <SdkToggle
-      className={cn(toggleVariants({ variant, size, className }))}
-      {...props}
-    />
-  )
-}
-
-export { Toggle, toggleVariants }
+export { toggleVariants }

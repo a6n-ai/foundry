@@ -86,10 +86,6 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
-}
-
 function DrawerTitle({ className, ...props }: React.ComponentProps<typeof SdkDrawerTitle>) {
   return <SdkDrawerTitle className={cn("font-medium text-foreground", className)} {...props} />
 }
@@ -105,7 +101,6 @@ export {
   DrawerClose,
   DrawerContent,
   DrawerHeader,
-  DrawerFooter,
   DrawerTitle,
   DrawerDescription,
 }

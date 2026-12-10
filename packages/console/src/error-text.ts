@@ -8,5 +8,3 @@ export function createErrorText(copy: Record<string, string>, fallback = DEFAULT
     reasonText: (code: string | null): string | null => (code ? (map.get(code) ?? fallback) : null),
   }
 }
-
-export const isNotFound = (err: unknown): boolean => err instanceof Error && err.message === "not found"

@@ -1,6 +1,13 @@
 import { AuthError } from "@foundry/commons";
 import { describe, expect, it, vi } from "vitest";
-import { createValidatedIdRoute, handler, type Validator } from "./routes";
+import {
+  createCollectionRoute,
+  createQueryRoute,
+  createResourceRoute,
+  createValidatedIdRoute,
+  handler,
+  type Validator,
+} from "./routes";
 
 const nameSchema: Validator<{ name: string }> = {
   safeParse: (input) =>
@@ -51,5 +58,27 @@ describe("createValidatedIdRoute", () => {
     const res = await POST(req({ name: "Ada" }), ctx);
     expect(fn).toHaveBeenCalledWith("lst_1", { name: "Ada" });
     expect(await res.json()).toEqual({ id: "lst_1", echoed: "Ada" });
+  });
+});
+
+describe("factory routes", () => {
+  const raw = (body: string) => new Request("http://x", { method: "POST", body });
+  const service = { list: vi.fn(async () => []), create: vi.fn(), update: vi.fn() } as never;
+
+  it.each([
+    ["collection POST", () => createCollectionRoute(service).POST(raw("{"))],
+    ["query POST", () => createQueryRoute(service).POST(raw("{"))],
+    ["query POST with a null body", () => createQueryRoute(service).POST(raw("null"))],
+    ["query POST with an array body", () => createQueryRoute(service).POST(raw("[]"))],
+    ["resource PUT", () => createResourceRoute(service).PUT(raw("{"), ctx)],
+    ["resource PATCH", () => createResourceRoute(service).PATCH(raw("{"), ctx)],
+  ])("%s answers 400 to a body that is not a JSON object", async (_name, send) => {
+    expect((await send()).status).toBe(400);
+  });
+
+  it("bounds page and size from a query body", async () => {
+    const list = vi.fn(async () => []);
+    await createQueryRoute({ list } as never).POST(req({ page: -3, size: 1e9 }));
+    expect(list).toHaveBeenCalledWith(undefined, { page: 0, size: 1000, sort: undefined });
   });
 });

@@ -1,4 +1,4 @@
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, cardVariantClass } from "./card";
+export { Card, CardContent, CardHeader, CardTitle, cardVariantClass } from "./card";
 export { PageShell } from "./page-shell";
 export { PageHeader } from "./page-header";
 export { BackButton } from "./back-button";

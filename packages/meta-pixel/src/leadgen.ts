@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createLogger } from "@foundry/commons/logger";
 import { META_GRAPH_API_VERSION } from "./capi";
 
@@ -10,6 +10,12 @@ export const META_LEAD_ID_RE = /^\d{15,17}$/;
 export function normalizeMetaLeadId(raw: string | number | null | undefined): string | null {
   const s = raw == null ? "" : String(raw).trim();
   return META_LEAD_ID_RE.test(s) ? s : null;
+}
+
+/** Constant time; hashing first gives timingSafeEqual the equal lengths it requires. */
+function sameSecret(a: string, b: string): boolean {
+  const digest = (s: string) => createHash("sha256").update(s, "utf8").digest();
+  return timingSafeEqual(digest(a), digest(b));
 }
 
 /**
@@ -24,7 +30,7 @@ export function verifyLeadgenChallenge(input: {
 }): string | null {
   if (input.mode !== "subscribe") return null;
   if (!input.challenge?.trim()) return null;
-  if (!input.expectedVerifyToken || input.verifyToken !== input.expectedVerifyToken) return null;
+  if (!input.expectedVerifyToken || !sameSecret(input.verifyToken ?? "", input.expectedVerifyToken)) return null;
   return input.challenge;
 }
 
@@ -126,9 +132,12 @@ export async function fetchMetaLead(
   if (!id || !pageAccessToken.trim()) return null;
   try {
     const url = new URL(`https://graph.facebook.com/${META_GRAPH_API_VERSION}/${id}`);
-    url.searchParams.set("access_token", pageAccessToken);
     url.searchParams.set("fields", "id,created_time,field_data");
-    const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+    // Header, not query string: proxies and access logs keep URLs.
+    const res = await fetch(url, {
+      headers: { authorization: `Bearer ${pageAccessToken.trim()}` },
+      signal: AbortSignal.timeout(8_000),
+    });
     const json = (await res.json().catch(() => ({}))) as {
       id?: string;
       created_time?: string | number;

@@ -59,7 +59,8 @@ export function buildMetaUserData(input: MetaUserDataInput): MetaUserData {
 
   // Lead Ads id is a Meta-generated integer — never hash it.
   const leadRaw = input.leadId != null ? String(input.leadId).trim() : "";
-  if (/^\d{15,17}$/.test(leadRaw)) out.lead_id = Number(leadRaw);
+  // Above 2^53 a number is rounded, so it stays a string; capi.ts writes it out as an integer.
+  if (/^\d{15,17}$/.test(leadRaw)) out.lead_id = Number.isSafeInteger(Number(leadRaw)) ? Number(leadRaw) : leadRaw;
 
   return out;
 }

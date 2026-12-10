@@ -9,7 +9,6 @@ import type { FacetDef } from "./facet";
 import { activePresetKey, applyPreset, facetFields, managedKeys, type FilterPreset } from "./presets";
 import { ReuiFacetFilters, type DateFieldProps } from "./reui-facet-filters";
 
-const DEFAULT_PINNED = 3;
 // Record a combination only once the user stops changing filters, not every intermediate pick.
 const RECORD_AFTER_MS = 2500;
 

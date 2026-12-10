@@ -9,7 +9,9 @@ export type View = { x: number; y: number; w: number; h: number; scale: number }
  * to street level; `bounds` keeps the view on the drawn region where it can.
  */
 export function frameOf(points: XY[], width: number, height: number, pad: Pad, { maxScale = 2, bounds }: { maxScale?: number; bounds?: { w: number; h: number } } = {}): View {
-  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  // Nothing to fit: show the whole region.
+  const fit = points.length ? points : [{ x: 0, y: 0 }, { x: bounds?.w ?? 0, y: bounds?.h ?? 0 }];
+  const xs = fit.map((p) => p.x), ys = fit.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const availW = Math.max(width - pad.left - pad.right, 40), availH = Math.max(height - pad.top - pad.bottom, 40);
   const scale = Math.min(maxScale, availW / Math.max(maxX - minX, 1e-6), availH / Math.max(maxY - minY, 1e-6));

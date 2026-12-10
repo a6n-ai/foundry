@@ -111,7 +111,8 @@ export function createAddressService(deps: AddressServiceDeps) {
   }
 
   async function lockBook(tx: AddressTx, scope: AddressScope) {
-    await tx.execute(sql`select pg_advisory_xact_lock(${scope.userId})`);
+    // Two-key form: apps take one-key locks on their own row ids, and a user id must not collide with those.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('foundry.address-book'), hashtext(${String(scope.userId)}))`);
   }
 
   async function findSame(scope: AddressScope, v: { addressLine: string; addressUnit: string | null; postalCode: string }, tx: AddressTx | Database, exceptId?: bigint) {
@@ -207,6 +208,13 @@ export function createAddressService(deps: AddressServiceDeps) {
     async update(scope: AddressScope, publicId: string, input: AddressInput): Promise<SavedAddress> {
       const v = normalizeAddressInput(input);
       const by = await actor();
+      // Geocode before the transaction, as create does: no network call while the book lock is held.
+      const target = toSnapshot(v);
+      const first = await getRow(scope, publicId);
+      // Already at the target: reuse its point, in case another edit moves the row before the lock.
+      const point = locationChanged(toSnapshot(first), target)
+        ? await geocode(target)
+        : first.lat == null || first.lng == null ? null : { lat: Number(first.lat), lng: Number(first.lng) };
       const row = await db.transaction(async (tx) => {
         await lockBook(tx, scope);
         const before = await getRow(scope, publicId, tx);
@@ -220,7 +228,6 @@ export function createAddressService(deps: AddressServiceDeps) {
         const beforeSnap = toSnapshot(before);
         const afterSnap = toSnapshot(v);
         const moved = locationChanged(beforeSnap, afterSnap);
-        const point = moved ? await geocode(afterSnap) : null;
         const [updated] = await tx
           .update(t)
           .set({ ...v, label, ...(moved ? coords(point) : {}), updatedAt: Date.now(), updatedBy: by })

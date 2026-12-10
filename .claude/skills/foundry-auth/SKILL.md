@@ -23,7 +23,6 @@ password/email/OTP screens.
 | `authAuditAction` | Map Better Auth paths → audit labels |
 | `hashPassword` / `verifyPassword` | Credential helpers |
 | `assertHierarchyDepth`, `resolveVisibleOrgIds` | Org tree |
-| `sendOtpEmail`, `sendWelcomeVerify`, … | Email contract (`@foundry/email`, not Relay) |
 
 App `permissions.ts` spreads `baseStatement` (Better Auth `user`/`session` plus
 CRM `settings`/`audit`) and adds app resources. `admin` plugin gets `ac` + `roles`.

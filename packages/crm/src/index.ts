@@ -28,7 +28,6 @@ export {
 } from "./wallet/wallet-ledger-table";
 export { RolePermissionGrid, type RolePermissionGridProps } from "./org-roles/role-permission-grid";
 export { OrgRoleDialog, type OrgRoleDialogProps } from "./org-roles/org-role-dialog";
-export { MemberRoleSelect, type MemberRoleSelectProps } from "./org-roles/member-role-select";
 export type { PermissionMap, ResourceLabel } from "./org-roles/permission-map";
 export {
   accessLevel,
@@ -41,4 +40,3 @@ export { AccessMatrix, type AccessMatrixProps } from "./org-access/access-matrix
 export { AccessLevelCell, type AccessLevelCellProps } from "./org-access/access-level-cell";
 export { WhoCanSearch, type WhoCanSearchProps } from "./org-access/who-can-search";
 export { RoleChips, chipState, type RoleChipsProps, type ChipContext, type ChipOp } from "./org-access/role-chips";
-export { RoleMasterDetail, type RoleMasterDetailProps } from "./org-access/role-master-detail";

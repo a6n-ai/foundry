@@ -16,7 +16,6 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -58,7 +57,6 @@ function Actions(props: ComponentProps<typeof DropdownMenu>) {
           <DropdownMenuItem>Rename</DropdownMenuItem>
           <DropdownMenuItem>
             Duplicate
-            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

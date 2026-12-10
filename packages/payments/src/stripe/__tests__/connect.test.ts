@@ -147,6 +147,23 @@ describe("corrupt stored config", () => {
   });
 });
 
+describe("markStripeEvent", () => {
+  it("changes only lastEventAt, even when a reconnect lands while it runs", async () => {
+    const fresh = { stripe: { installed: true, secretKeyHint: "new", accountId: "acct_new" }, other: 1 };
+    let reads = 0;
+    let written: unknown;
+    await markStripeEvent({
+      store: {
+        get: async () => (reads++ === 0 ? { stripe: { installed: true, secretKeyHint: "old", accountId: "acct_old" }, other: 1 } : fresh),
+        set: async (b) => { written = b; },
+      },
+      masterKey: () => mk,
+    }, 5);
+    expect(reads).toBe(1);
+    expect(written).toEqual({ stripe: { installed: true, secretKeyHint: "old", accountId: "acct_old", lastEventAt: 5 }, other: 1 });
+  });
+});
+
 describe("updateStripeSettings", () => {
   it("rejects unknown keys and NaN", async () => {
     const h = harness();

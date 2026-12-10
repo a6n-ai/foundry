@@ -25,16 +25,6 @@ export { round2 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-export function isRuleActive(
-  rule: { active: boolean; startsAt?: number | null; endsAt?: number | null },
-  now: number,
-): boolean {
-  if (!rule.active) return false;
-  if (rule.startsAt != null && now < rule.startsAt) return false;
-  if (rule.endsAt != null && now > rule.endsAt) return false;
-  return true;
-}
-
 // Largest-remainder split of targetCents over exact (fractional) cent shares: every share >= 0 and
 // the sum is exactly targetCents, unlike dumping the rounding residual on the last line.
 function allocateCents(exact: number[], targetCents: number): number[] {

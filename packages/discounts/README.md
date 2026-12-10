@@ -10,17 +10,15 @@ Central discounts + coupons contract. Pure, storage-agnostic, no I/O, no clock (
 ## API
 
 - `resolveCatalogDiscounts(rules, { subtotal, maxDiscountPct })` -> `{ lines, totalPercent, totalAmount, capped }`
-- `isRuleActive(rule, now)`
-- `resolveCart({ subtotal, rules, maxDiscountPct, coupons, couponCtx })` -> `{ catalog, coupons, subtotalAfterCatalog, totalOff, finalSubtotal }`
-- `rankDeals(current, alternatives, { limit?, minSavingPct? })`, `bestDeal(...)` - generic per-unit best-deal ranking
+- `rankDeals(current, alternatives, { limit?, minSavingPct? })` - generic per-unit best-deal ranking
 - everything from `@foundry/coupons`
 
 ## How an app adopts discounts & coupons
 
 1. Add `"@foundry/discounts": "github:a6n-ai/foundry#path:packages/discounts"` as a direct dependency.
 2. Add `@foundry/discounts` (and `@foundry/coupons`) to `transpilePackages` in `apps/<client>/next.config.ts` (see the `next-foundry-app` skill).
-3. Persist rules and coupons in the app; load them, pre-filter with `isRuleActive` / applicability, map to `DiscountRule[]` and `CouponCandidate[]`.
-4. Call `resolveCart` server-side with an injected `now`, and apply the result to the app's own order totals.
+3. Persist rules and coupons in the app; load them, pre-filter by active window / applicability, map to `DiscountRule[]` and `CouponCandidate[]`.
+4. Call `resolveCatalogDiscounts` and `resolveCoupons` server-side with an injected `now`, and apply the result to the app's own order totals.
 5. The app owns persistence, admin UI and order totals. Totals are computed server-side only; never trust client amounts.
 
 ## Schema (`@foundry/discounts/schema`)

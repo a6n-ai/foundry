@@ -5,6 +5,8 @@ describe("stripManaged", () => {
   it("removes identity and audit fields, keeps domain fields", () => {
     const out = stripManaged({
       id: "evil",
+      publicId: "evil",
+      appId: 2n,
       createdAt: new Date(),
       createdBy: "evil",
       updatedAt: new Date(),

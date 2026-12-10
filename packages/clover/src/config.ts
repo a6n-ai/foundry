@@ -150,22 +150,6 @@ export function isCloverEcommerceConfigured(conn: CloverConnection): boolean {
   return Boolean(conn.ecommercePublicKey && conn.ecommercePrivateToken);
 }
 
-/**
- * Which Clover order type a website order should carry.
- *
- * Both scheduled and instant delivery map to the same "delivery" type: the
- * distinction matters to our own scheduling, not to how Register should announce
- * and print the ticket. Returns undefined when the merchant has not chosen a
- * type, which leaves the order untyped exactly as before.
- */
-export function resolveWebOrderTypeId(
-  conn: CloverConnection,
-  fulfillment: "pickup" | "delivery_instant" | "delivery_scheduled",
-): string | undefined {
-  const types = conn.webOrderTypes ?? {};
-  return fulfillment === "pickup" ? types.pickup : types.delivery;
-}
-
 export type CloverConnectionPublic = {
   installed: boolean;
   connected: boolean;
@@ -223,27 +207,4 @@ export function loadCloverAppCredentialsFromEnv(
     region: env.CLOVER_REGION?.trim() || "na",
   });
   return parsed.success ? parsed.data : null;
-}
-
-// Resolves which integrationsConfig applies to an acting organization: its own
-// if set (has a clover connection), else its parent's, else the empty default.
-// A single explicit 2-level walk — the org hierarchy this resolves for is
-// capped at 2 levels (brand -> franchise) by assertHierarchyDepth in @foundry/auth,
-// so there is never a third level to walk to.
-// .agents/docs/superpowers/specs/2026-08-25-puchkaman-org-hierarchy-design.md
-export function resolveIntegrationsConfig(
-  org: { integrationsConfig: unknown },
-  parent: { integrationsConfig: unknown } | null,
-): IntegrationsConfig {
-  // Per-key merge, own wins: clover is franchise-scoped (own's own connection
-  // fully replaces the parent's, never merged field-by-field — a franchise
-  // with its own Clover must never see the brand's), while a global plugin
-  // like googleReviews lives on the brand and every franchise without its own
-  // key should inherit it. Gating the WHOLE object on `own.clover` (the old
-  // behavior) silently dropped any other key an org had of its own the
-  // moment it had no clover key — that's why a brand with only googleReviews
-  // configured showed as having no integrations at all.
-  const own = parseIntegrationsConfig(org.integrationsConfig);
-  const parentConfig = parent ? parseIntegrationsConfig(parent.integrationsConfig) : {};
-  return { ...parentConfig, ...own };
 }

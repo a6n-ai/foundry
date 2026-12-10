@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createErrorText, isNotFound } from "./error-text"
+import { createErrorText } from "./error-text"
 
 const { errorText, reasonText } = createErrorText({ stale: "Changed by someone else, reload" }, "Try again")
 
@@ -17,10 +17,5 @@ describe("createErrorText", () => {
 
   it("null code is null", () => {
     expect(reasonText(null)).toBeNull()
-  })
-
-  it("isNotFound", () => {
-    expect(isNotFound(new Error("not found"))).toBe(true)
-    expect(isNotFound(new Error("other"))).toBe(false)
   })
 })

@@ -12,7 +12,6 @@ import {
   MenuRadioGroup,
   MenuRadioItem as SdkMenuRadioItem,
   MenuSeparator as SdkMenuSeparator,
-  MenuShortcut as SdkMenuShortcut,
   MenuSub,
   MenuSubContent as SdkMenuSubContent,
   MenuSubTrigger as SdkMenuSubTrigger,
@@ -168,18 +167,6 @@ function MenuSeparator({ className, ...props }: React.ComponentProps<typeof SdkM
   return <SdkMenuSeparator className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />
 }
 
-function MenuShortcut({ className, ...props }: React.ComponentProps<typeof SdkMenuShortcut>) {
-  return (
-    <SdkMenuShortcut
-      className={cn(
-        "ml-auto font-(family-name:--ui-menu-shortcut-font) text-xs tracking-widest text-muted-foreground group-data-highlighted/menu-item:text-(color:--ui-select-highlight-fg)",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
 function MenuSubTrigger({
   className,
   inset,
@@ -210,7 +197,6 @@ const DropdownMenuCheckboxItem = MenuCheckboxItem
 const DropdownMenuRadioGroup = MenuRadioGroup
 const DropdownMenuRadioItem = MenuRadioItem
 const DropdownMenuSeparator = MenuSeparator
-const DropdownMenuShortcut = MenuShortcut
 const DropdownMenuSub = MenuSub
 const DropdownMenuSubTrigger = MenuSubTrigger
 const DropdownMenuSubContent = MenuSubContent
@@ -226,7 +212,6 @@ export {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
-  MenuShortcut,
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
@@ -240,7 +225,6 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,

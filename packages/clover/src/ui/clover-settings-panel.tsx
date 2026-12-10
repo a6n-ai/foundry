@@ -3,19 +3,14 @@
 import { useEffect, useState, useTransition } from "react";
 import { Link, useRouter, useSearchParams } from "@foundry/ui/navigation";
 import {
-  CheckIcon,
   KeyRoundIcon,
   LinkIcon,
-  PencilIcon,
-  PlusIcon,
   PuzzleIcon,
   RefreshCwIcon,
-  TagIcon,
   UnplugIcon,
 } from "lucide-react";
 import { toast } from "@foundry/ui/toast";
 import { SectionCard } from "@foundry/design-system";
-import { Badge } from "@foundry/ui/badge";
 import { Button } from "@foundry/ui/button";
 import { Input } from "@foundry/ui/input";
 import { Label } from "@foundry/ui/label";
@@ -26,15 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@foundry/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@foundry/ui/table";
-import { cn } from "@foundry/ui/cn";
 import { CLOVER_PLUGIN } from "../plugin";
 import type {
   CloverApiTokenConnectInput,
   CloverApiTokenConnectResult,
   CloverConnectionPublic,
 } from "../config";
-import type { CloverOrderType } from "../orders";
 
 export function CloverSettingsPanel({
   clover,
@@ -44,10 +36,6 @@ export function CloverSettingsPanel({
   onConnect,
   onDisconnect,
   onConnectApiToken,
-  orderTypes,
-  onSaveWebOrderTypes,
-  onCreateOrderType,
-  onUpdateOrderType,
 }: {
   clover: CloverConnectionPublic;
   merchantName?: string;
@@ -63,13 +51,6 @@ export function CloverSettingsPanel({
   onConnectApiToken?: (
     input: CloverApiTokenConnectInput,
   ) => Promise<CloverApiTokenConnectResult>;
-  orderTypes?: CloverOrderType[];
-  /** Persist the website-order type mapping. Omit to hide that section. */
-  onSaveWebOrderTypes?: (input: { pickup?: string; delivery?: string }) => Promise<void>;
-  /** Create a new order type on the merchant. Omit to hide the "create new" option. */
-  onCreateOrderType?: (label: string) => Promise<{ id: string; label: string }>;
-  /** Rename an order type on the merchant. Omit to hide the rename affordance. */
-  onUpdateOrderType?: (id: string, label: string) => Promise<{ id: string; label: string }>;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -147,17 +128,6 @@ export function CloverSettingsPanel({
           e instanceof Error ? e.message : "Could not connect with that API token";
         setTokenError(message);
         toast.error(message);
-      }
-    });
-
-  const saveWebOrderTypes = (input: { pickup?: string; delivery?: string }) =>
-    start(async () => {
-      try {
-        await onSaveWebOrderTypes?.(input);
-        toast.success("Website order types saved");
-        router.refresh();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Could not save order types");
       }
     });
 
@@ -278,17 +248,6 @@ export function CloverSettingsPanel({
           ) : null}
         </div>
 
-        {clover.connected && onSaveWebOrderTypes ? (
-          <WebOrderTypeFields
-            orderTypes={orderTypes ?? []}
-            initial={clover.webOrderTypes}
-            onSave={saveWebOrderTypes}
-            onCreate={onCreateOrderType}
-            onUpdate={onUpdateOrderType}
-            pending={pending}
-          />
-        ) : null}
-
         {onConnectApiToken && !clover.connected ? (
           <div className="border-t pt-4">
             {tokenFormOpen ? (
@@ -325,281 +284,6 @@ export function CloverSettingsPanel({
         ) : null}
       </div>
     </SectionCard>
-  );
-}
-
-type WebSource = "pickup" | "delivery";
-
-const SOURCE_META: Record<WebSource, { label: string; short: string }> = {
-  pickup: { label: "Website pickup", short: "Pickup" },
-  delivery: { label: "Website delivery", short: "Delivery" },
-};
-
-/**
- * Maps website fulfillment → Clover order type, as a source-tagging table
- * instead of two independent selects.
- *
- * This is what makes a website order announce itself on Register. Uber Eats and
- * DoorDash orders arrive already tagged by their own Clover integration, and that
- * tag is what drives the POS alert and the kitchen print rules; an order created
- * through the API with no type just appears silently in the Orders list.
- *
- * Each source (Pickup, Delivery) can be tagged onto exactly one order type —
- * clicking a tag on a row assigns that source there and clears it from wherever
- * it was before, so the table always shows the whole mapping at a glance rather
- * than splitting it across two dropdowns.
- */
-function WebOrderTypeFields({
-  orderTypes,
-  initial,
-  onSave,
-  onCreate,
-  onUpdate,
-  pending,
-}: {
-  orderTypes: CloverOrderType[];
-  initial: { pickup?: string; delivery?: string };
-  onSave: (input: { pickup?: string; delivery?: string }) => void;
-  onCreate?: (label: string) => Promise<{ id: string; label: string }>;
-  onUpdate?: (id: string, label: string) => Promise<{ id: string; label: string }>;
-  pending: boolean;
-}) {
-  const router = useRouter();
-  const [assignments, setAssignments] = useState(initial);
-  const [creating, setCreating] = useState(false);
-  const [creatingPending, startCreating] = useTransition();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [updatingPending, startUpdating] = useTransition();
-  const [syncing, startSync] = useTransition();
-
-  const dirty = assignments.pickup !== initial.pickup || assignments.delivery !== initial.delivery;
-
-  const toggle = (source: WebSource, typeId: string) => {
-    setAssignments((prev) => {
-      const next = { ...prev };
-      // Toggling an already-tagged row untags it; otherwise this row takes the
-      // source and any row that previously held it loses it — one owner at a time.
-      next[source] = prev[source] === typeId ? undefined : typeId;
-      return next;
-    });
-  };
-
-  const createOrderType = (label: string) => {
-    if (!onCreate) return;
-    startCreating(async () => {
-      try {
-        const created = await onCreate(label);
-        toast.success(`Created "${created.label}" on Clover`);
-        setCreating(false);
-        router.refresh();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Could not create order type");
-      }
-    });
-  };
-
-  const renameOrderType = (id: string, label: string) => {
-    if (!onUpdate) return;
-    startUpdating(async () => {
-      try {
-        const updated = await onUpdate(id, label);
-        toast.success(`Renamed to "${updated.label}"`);
-        setEditingId(null);
-        router.refresh();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Could not rename order type");
-      }
-    });
-  };
-
-  const sync = () => startSync(() => router.refresh());
-
-  return (
-    <div className="space-y-3 border-t pt-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Order types for website orders</p>
-          <p className="text-muted-foreground text-xs">
-            Tag each source onto the Clover order type it should ride in on. Register
-            announces and prints tagged orders the way it does Uber Eats and DoorDash —
-            an untagged source arrives silently in the Orders list.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="gap-1.5"
-            disabled={pending || syncing}
-            onClick={sync}
-          >
-            <RefreshCwIcon className={cn("size-3.5", syncing && "animate-spin")} />
-            Sync
-          </Button>
-          {onCreate && !creating ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              disabled={pending || creatingPending}
-              onClick={() => setCreating(true)}
-            >
-              <PlusIcon className="size-3.5" />
-              New type
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      {creating ? (
-        <form
-          className="bg-muted/30 flex items-end gap-1.5 rounded-lg border p-2.5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const name = new FormData(e.currentTarget).get("name");
-            createOrderType(String(name ?? "").trim() || "Website Order");
-          }}
-        >
-          <div className="flex-1 space-y-1">
-            <Label htmlFor="order-type-new" className="text-xs">
-              New order type name
-            </Label>
-            <Input
-              id="order-type-new"
-              name="name"
-              defaultValue="Website Order"
-              disabled={creatingPending}
-              autoFocus
-            />
-          </div>
-          <Button type="submit" size="sm" disabled={creatingPending}>
-            Create
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={creatingPending}
-            onClick={() => setCreating(false)}
-          >
-            Cancel
-          </Button>
-        </form>
-      ) : null}
-
-      {orderTypes.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-4 text-center">
-          <p className="text-muted-foreground text-xs">
-            {onCreate
-              ? 'No order types on this merchant yet — create one above to start tagging.'
-              : "No order types found on this merchant. Create them in the Clover dashboard under Setup → Order Types, then reload this page."}
-          </p>
-        </div>
-      ) : (
-        <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Order type</TableHead>
-                {(Object.keys(SOURCE_META) as WebSource[]).map((source) => (
-                  <TableHead key={source} className="text-center">
-                    {SOURCE_META[source].label}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orderTypes.map((type) => (
-                <TableRow key={type.id}>
-                  <TableCell className="font-medium">
-                    {editingId === type.id ? (
-                      <form
-                        className="flex items-center gap-1.5"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const name = new FormData(e.currentTarget).get("name");
-                          const trimmed = String(name ?? "").trim();
-                          if (trimmed && trimmed !== type.label) renameOrderType(type.id, trimmed);
-                          else setEditingId(null);
-                        }}
-                      >
-                        <Input
-                          name="name"
-                          defaultValue={type.label}
-                          disabled={updatingPending}
-                          autoFocus
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape") setEditingId(null);
-                          }}
-                          className="h-7 max-w-48"
-                        />
-                        <Button type="submit" size="icon-sm" variant="ghost" disabled={updatingPending}>
-                          <CheckIcon className="size-3.5" />
-                        </Button>
-                      </form>
-                    ) : (
-                      <div className="flex items-center gap-1.5">
-                        <span>{type.label}</span>
-                        {onUpdate ? (
-                          <button
-                            type="button"
-                            aria-label={`Rename ${type.label}`}
-                            className="text-muted-foreground hover:text-foreground transition-colors duration-150"
-                            disabled={pending}
-                            onClick={() => setEditingId(type.id)}
-                          >
-                            <PencilIcon className="size-3.5" />
-                          </button>
-                        ) : null}
-                      </div>
-                    )}
-                  </TableCell>
-                  {(Object.keys(SOURCE_META) as WebSource[]).map((source) => {
-                    const active = assignments[source] === type.id;
-                    return (
-                      <TableCell key={source} className="text-center">
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => toggle(source, type.id)}
-                          aria-pressed={active}
-                          className="inline-flex"
-                        >
-                          <Badge
-                            variant={active ? "default" : "outline"}
-                            className={cn(
-                              "cursor-pointer gap-1 px-2.5 py-1 transition-all duration-150 ease-out",
-                              active
-                                ? "shadow-sm"
-                                : "text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                            )}
-                          >
-                            {active ? (
-                              <CheckIcon className="size-3" />
-                            ) : (
-                              <TagIcon className="size-3" />
-                            )}
-                            {SOURCE_META[source].short}
-                          </Badge>
-                        </button>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <div className="flex items-center gap-2">
-            <Button type="button" size="sm" disabled={pending || !dirty} onClick={() => onSave(assignments)}>
-              Save order types
-            </Button>
-            {dirty ? <span className="text-muted-foreground text-xs">Unsaved changes</span> : null}
-          </div>
-        </>
-      )}
-    </div>
   );
 }
 

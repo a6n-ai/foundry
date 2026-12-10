@@ -7,12 +7,21 @@ export interface Query {
   condition?: Condition;
 }
 
+const MAX_PAGE_SIZE = 1000;
+
+/** Page and size come from the client: whole numbers, no negative offset, no unbounded read. */
+export function boundPage(page: unknown, size: unknown): { page: number; size: number } {
+  const whole = (v: unknown, fallback: number, min: number, max: number) => {
+    const n = Number(v ?? fallback);
+    return Number.isFinite(n) ? Math.min(Math.max(Math.trunc(n), min), max) : fallback;
+  };
+  return { page: whole(page, 0, 0, Number.MAX_SAFE_INTEGER), size: whole(size, 10, 1, MAX_PAGE_SIZE) };
+}
+
 export function parseListParams(url: URL): PageRequest {
-  const page = Number(url.searchParams.get("page") ?? "0");
-  const size = Number(url.searchParams.get("size") ?? "10");
   const sortField = url.searchParams.get("sort");
   const dir = url.searchParams.get("dir") === "desc" ? "desc" : "asc";
-  const req: PageRequest = { page: Number.isFinite(page) ? page : 0, size: Number.isFinite(size) ? size : 10 };
+  const req: PageRequest = boundPage(url.searchParams.get("page"), url.searchParams.get("size"));
   if (sortField) req.sort = { field: sortField, dir };
   return req;
 }

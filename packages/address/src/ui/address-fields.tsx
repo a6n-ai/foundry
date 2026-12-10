@@ -245,12 +245,7 @@ function useAddressFields({
         value: values.addressLine ?? "",
         onChange: (v) => onChange({ addressLine: v }),
         onResolve: ({ lat, lng, ...structured }) => {
-          // Geocoders often know only the area (FSA "M4N") or no postal code at all;
-          // that must not wipe out a full code or any field the customer already typed.
-          const patch = Object.fromEntries(Object.entries(structured).filter(([, v]) => v?.trim())) as Partial<AddressValues>;
-          const compact = (s?: string) => (s ?? "").replace(/\s+/g, "");
-          if (patch.postalCode && compact(patch.postalCode).length < compact(values.postalCode).length) delete patch.postalCode;
-          onChange(patch);
+          onChange(autofillPatch(structured, values.postalCode));
           onResolve?.({ lat, lng });
         },
       };
@@ -270,6 +265,17 @@ function useAddressFields({
     };
   });
   return { rows, suggestUrl: resolveUrl ? (suggestUrl ?? deriveSuggestUrl(resolveUrl)) : undefined };
+}
+
+/**
+ * Geocoders often know only the area (FSA "M4N") or no postal code at all;
+ * that must not wipe out a full code or any field the customer already typed.
+ */
+export function autofillPatch(structured: Omit<ResolvedPlaceFields, "lat" | "lng">, postalCode?: string): Partial<AddressValues> {
+  const patch = Object.fromEntries(Object.entries(structured).filter(([, v]) => v?.trim())) as Partial<AddressValues>;
+  const compact = (s?: string) => (s ?? "").replace(/\s+/g, "");
+  if (patch.postalCode && compact(patch.postalCode).length < compact(postalCode).length) delete patch.postalCode;
+  return patch;
 }
 
 export function AddressFields({ className, disabled = false, postalSlot, ui, resolveUrl, ...rest }: AddressFieldsProps) {
@@ -346,8 +352,8 @@ export function useAddressAutocomplete({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Guards a stale response (from an earlier keystroke) landing after a
-  // newer one and clobbering the dropdown with outdated suggestions.
+  // Guards a stale response (from an earlier keystroke or pick) landing after a
+  // newer one and clobbering the dropdown or the filled fields.
   const requestIdRef = useRef(0);
   const listId = `${id}-suggestions`;
   const optionId = (s: AddressSuggestion) => `${id}-option-${s.placeId}`;
@@ -361,9 +367,9 @@ export function useAddressAutocomplete({
 
   function scheduleFetch(query: string) {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    requestIdRef.current++;
     const trimmed = query.trim();
     if (!trimmed) {
-      requestIdRef.current++;
       setSuggestions([]);
       setOpen(false);
       setLoading(false);
@@ -394,7 +400,9 @@ export function useAddressAutocomplete({
 
   async function pick(suggestion: AddressSuggestion) {
     onChange(suggestion.label);
-    requestIdRef.current++;
+    // A suggest still waiting on its debounce would otherwise cancel this pick.
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const requestId = ++requestIdRef.current;
     setSuggestions([]);
     setOpen(false);
     setActiveIndex(-1);
@@ -408,6 +416,7 @@ export function useAddressAutocomplete({
       const body = (await res.json().catch(() => null)) as
         | { place?: ResolvedPlaceFields | null }
         | null;
+      if (requestId !== requestIdRef.current) return;
       if (body?.place) onResolve(body.place);
     } catch {
       // A failed resolve leaves lat/lng unset — the typed address still submits.
@@ -509,49 +518,5 @@ export function AddressLineField({
         </>
       }
     />
-  );
-}
-
-export function AddressLineAutocomplete({
-  id,
-  value,
-  disabled,
-  resolveUrl,
-  suggestUrl,
-  onChange,
-  onResolve,
-}: {
-  id: string;
-  value: string;
-  disabled?: boolean;
-  resolveUrl: string;
-  suggestUrl: string;
-  onChange: (value: string) => void;
-  onResolve: (place: ResolvedPlaceFields) => void;
-}) {
-  const a = useAddressAutocomplete({ id, onChange, onResolve, resolveUrl, suggestUrl });
-  return (
-    <div className="relative">
-      <Input
-        id={id}
-        autoComplete={ADDRESS_FIELD_AUTOCOMPLETE.addressLine}
-        placeholder={ADDRESS_FIELD_PLACEHOLDERS.addressLine}
-        value={value}
-        disabled={disabled}
-        role="combobox"
-        aria-expanded={a.open}
-        aria-autocomplete="list"
-        aria-controls={a.listId}
-        aria-activedescendant={a.activeId}
-        className={a.loading ? "pr-8" : undefined}
-        onChange={(e) => a.onInputChange(e.target.value)}
-        onKeyDown={a.onKeyDown}
-        onBlur={a.onBlur}
-      />
-      {a.loading ? <DefaultSpinner /> : null}
-      {a.open ? (
-        <DefaultSuggestions id={a.listId} items={a.suggestions} activeIndex={a.activeIndex} optionId={a.optionId} onPick={(x) => void a.pick(x)} />
-      ) : null}
-    </div>
   );
 }

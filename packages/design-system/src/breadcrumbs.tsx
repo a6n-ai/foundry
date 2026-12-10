@@ -18,7 +18,8 @@ export type ResolveLabel = (segment: string) => string;
 
 // publicId segments (e.g. ord_aB3…): meaningless in a breadcrumb unless an
 // override gives them a human label, so drop the raw ones from the trail.
-const isIdLike = (seg: string) => /^[a-z]{3}_[A-Za-z0-9_-]{4,}$/.test(seg);
+// The digit-or-capital requirement keeps route segments such as `api_keys`.
+const isIdLike = (seg: string) => /^[a-z]{3}_(?=.*[A-Z0-9])[A-Za-z0-9_-]{4,}$/.test(seg);
 
 export function deriveBreadcrumbs(
   pathname: string,

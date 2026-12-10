@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRuleActive, resolveCatalogDiscounts } from "../engine";
+import { resolveCatalogDiscounts } from "../engine";
 
 const r = (key: string, percent: number) => ({ key, name: key, kind: "k", percent });
 const sum = (l: { amount: number }[]) => Math.round(l.reduce((s, x) => s + x.amount, 0) * 100) / 100;
@@ -38,15 +38,6 @@ describe("resolveCatalogDiscounts", () => {
     const o = resolveCatalogDiscounts([r("a", 10)], { subtotal: 100, maxDiscountPct: 0 });
     expect(o.totalAmount).toBe(0);
     expect(o.capped).toBe(true);
-  });
-});
-
-describe("isRuleActive", () => {
-  it("checks flag and window", () => {
-    expect(isRuleActive({ active: false }, 5)).toBe(false);
-    expect(isRuleActive({ active: true, startsAt: 10 }, 5)).toBe(false);
-    expect(isRuleActive({ active: true, endsAt: 4 }, 5)).toBe(false);
-    expect(isRuleActive({ active: true, startsAt: 1, endsAt: 9 }, 5)).toBe(true);
   });
 });
 

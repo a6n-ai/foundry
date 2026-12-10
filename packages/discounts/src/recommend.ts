@@ -39,11 +39,3 @@ export function rankDeals<T>(
     .map(({ raw: _r, ...d }) => d);
   return opts.limit != null ? ranked.slice(0, opts.limit) : ranked;
 }
-
-export function bestDeal<T>(
-  current: { total: number; units: number },
-  alternatives: DealAlternative<T>[],
-  opts?: { minSavingPct?: number },
-): RankedDeal<T> | null {
-  return rankDeals(current, alternatives, { ...opts, limit: 1 })[0] ?? null;
-}

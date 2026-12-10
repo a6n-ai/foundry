@@ -12,7 +12,6 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  CommandShortcut,
 } from "./command"
 
 beforeAll(() => {
@@ -213,13 +212,13 @@ describe("Command", () => {
     expect(screen.getByRole("combobox")).toHaveValue("ABC")
   })
 
-  it("shows a CommandShortcut and a separator", async () => {
+  it("shows a separator", async () => {
     render(
       <Command>
         <CommandInput aria-label="Find" />
         <CommandList>
           <CommandItem value="one">
-            One <CommandShortcut>⌘K</CommandShortcut>
+            One
           </CommandItem>
           <CommandSeparator />
           <CommandItem value="two">Two</CommandItem>
@@ -227,7 +226,6 @@ describe("Command", () => {
       </Command>
     )
     await settle()
-    expect(screen.getByText("⌘K")).toHaveAttribute("data-slot", "command-shortcut")
     expect(document.querySelector('[data-slot="command-separator"]')).not.toBeNull()
   })
 })

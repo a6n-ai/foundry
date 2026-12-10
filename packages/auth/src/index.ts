@@ -13,16 +13,7 @@ export {
 export type { Role } from "./access";
 export { hashPassword, verifyPassword } from "./password";
 export { authAuditAction, AUTH_AUDIT_LABELS } from "./audit-events";
-export {
-  type SecurityEmailContext,
-  type OtpType,
-  type LoginInfo,
-  sendOtpEmail,
-  sendWelcomeVerify,
-  sendPasswordChanged,
-  sendNewLogin,
-  sendDeleteVerification,
-} from "./emails";
+export type { OtpType } from "./emails";
 export { assertHierarchyDepth, resolveVisibleOrgIds } from "./organization";
 export type { OrgParentRef } from "./organization";
 export { createOrganizationPlugin } from "./organization-plugin";

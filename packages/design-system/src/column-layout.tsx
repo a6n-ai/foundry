@@ -78,7 +78,7 @@ export function useColumnLayout(
   }, [signature, hasId, kindWidth, columns]);
   const storageKey = `realm.admin-table.cols:${pathname}:${signature}`;
   const [locked, setLocked] = useState<Record<string, number> | null>(null);
-  const drag = useRef<{ key: string; startX: number; startW: number; min: number; snapshot: Record<string, number> } | null>(null);
+  const drag = useRef<{ key: string; startX: number; startW: number; min: number; snapshot: Record<string, number>; widths?: Record<string, number> } | null>(null);
 
   useEffect(() => {
     try {
@@ -142,27 +142,26 @@ export function useColumnLayout(
     const d = drag.current;
     if (!d) return;
     const next = Math.max(d.min, Math.round(d.startW + (e.clientX - d.startX)));
-    setLocked({ ...d.snapshot, [d.key]: next });
+    d.widths = { ...d.snapshot, [d.key]: next };
+    setLocked(d.widths);
   }, []);
 
   const onPointerUp = useCallback((e: ReactPointerEvent) => {
     if (!drag.current) return;
+    const { widths } = drag.current;
     drag.current = null;
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
       /* already released */
     }
-    setLocked((prev) => {
-      if (prev) {
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(prev));
-        } catch {
-          /* private mode */
-        }
+    if (widths) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(widths));
+      } catch {
+        /* private mode */
       }
-      return prev;
-    });
+    }
   }, [storageKey]);
 
   const resizer = useCallback((key: string, label: string) => (

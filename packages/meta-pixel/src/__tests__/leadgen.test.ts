@@ -1,11 +1,17 @@
-import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
 import {
+  fetchMetaLead,
   normalizeMetaLeadId,
   parseLeadgenWebhook,
   verifyLeadgenChallenge,
   verifyLeadgenSignature,
 } from "../leadgen";
+
+vi.mock("node:crypto", async (load) => {
+  const real = await load<typeof import("node:crypto")>();
+  return { ...real, timingSafeEqual: vi.fn(real.timingSafeEqual) };
+});
 
 describe("meta leadgen", () => {
   it("normalizes 15–17 digit lead ids", () => {
@@ -32,6 +38,25 @@ describe("meta leadgen", () => {
         expectedVerifyToken: "secret",
       }),
     ).toBeNull();
+  });
+
+  it("compares the verify token in constant time", () => {
+    vi.mocked(timingSafeEqual).mockClear();
+    verifyLeadgenChallenge({ mode: "subscribe", verifyToken: "wrong", challenge: "1", expectedVerifyToken: "secret" });
+    expect(timingSafeEqual).toHaveBeenCalled();
+  });
+
+  it("sends the Page token in a header, never in the URL", async () => {
+    const fetchSpy = vi.fn(async (_url: URL, _init: RequestInit) => new Response('{"id":"1234567890123456"}'));
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      await fetchMetaLead("1234567890123456", "page-token");
+      const [url, init] = fetchSpy.mock.calls[0]!;
+      expect(String(url)).not.toContain("page-token");
+      expect(init.headers).toEqual({ authorization: "Bearer page-token" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("verifies X-Hub-Signature-256", () => {

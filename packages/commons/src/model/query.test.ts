@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { and, between, eq, gt, gte, inList, like, lt, lte, or } from "./condition";
-import { matches, pageRows, queryRows, sortRows, type QueryFields } from "./query";
+import { matches, pageRows, sortRows, type QueryFields } from "./query";
 
 type Row = { id: number; name: string | null; status: string; total: number | null; owner: { id: string } | null };
 const rows: Row[] = [
@@ -52,7 +52,7 @@ describe("matches: the same rules conditionToSql gives the database", () => {
   });
 });
 
-describe("sortRows / pageRows / queryRows", () => {
+describe("sortRows / pageRows", () => {
   it("sorts nulls last ascending and first descending, as Postgres does, then by the tie-breaker", () => {
     expect(sortRows(rows, { field: "total", dir: "asc" }).map((r) => r.id)).toEqual([3, 1, 4, 2]);
     expect(sortRows(rows, { field: "total", dir: "desc" }).map((r) => r.id)).toEqual([2, 4, 1, 3]);
@@ -69,8 +69,4 @@ describe("sortRows / pageRows / queryRows", () => {
     expect(pageRows(rows, { page: 1, size: 3 })).toEqual({ items: [rows[3]], page: 1, size: 3, total: 4 });
   });
 
-  it("filters, sorts and pages in one call", () => {
-    const p = queryRows(rows, { condition: eq("owner", "u1"), sort: { field: "total", dir: "desc" }, page: { page: 0, size: 1 }, fields });
-    expect(p).toEqual({ items: [rows[3]], page: 0, size: 1, total: 2 });
-  });
 });

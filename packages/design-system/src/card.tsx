@@ -2,8 +2,6 @@ import type { ComponentProps } from "react";
 import {
   Card as UiCard,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@foundry/ui/card";
@@ -25,4 +23,4 @@ export function Card({
   return <UiCard className={cn(cardVariantClass(variant), className)} {...props} />;
 }
 
-export { CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export { CardContent, CardHeader, CardTitle };
