@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@foundry/ui/toast";
 import { resolveUi, type AuthUi } from "./ui";
-import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons";
+import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
 
 type Result = { error?: unknown };
 

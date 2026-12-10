@@ -5,8 +5,8 @@ import { CalendarIcon } from "lucide-react";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { tzOffsetMinutes, zonedDateIso } from "@foundry/commons";
-import { isoToLocalDate } from "@foundry/commons/util/dates";
+import { zonedDateIso } from "@foundry/commons/util/zoned-time";
+import { isoToLocalDate, zonedDayStart } from "@foundry/commons/util/dates";
 import { cn } from "./cn";
 
 const fmt = (ms: number, timeZone: string) =>
@@ -15,12 +15,8 @@ const fmt = (ms: number, timeZone: string) =>
 // The calendar hands back browser-local Dates; only their y/m/d is the picked day.
 // Day bounds are taken in `timeZone` so a staff browser in another zone filters
 // the business day, not its own.
-export function zonedStartOfDay(y: number, m: number, d: number, timeZone: string): number {
-  const guess = Date.UTC(y, m, d);
-  const first = guess - tzOffsetMinutes(timeZone, guess) * 60000;
-  // Second pass lands on the right offset when a DST switch sits between guess and midnight.
-  return guess - tzOffsetMinutes(timeZone, first) * 60000;
-}
+export const zonedStartOfDay = (y: number, m: number, d: number, timeZone: string) =>
+  zonedDayStart(new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10), timeZone);
 
 export const zonedEndOfDay = (y: number, m: number, d: number, timeZone: string) =>
   zonedStartOfDay(y, m, d + 1, timeZone) - 1;

@@ -32,10 +32,16 @@ describe("parseFilterState", () => {
     expect(kinds).toContain("createdAt");
   });
 
-  it("clamps bad size to nearest allowed and negative page to 0", () => {
-    const s = parseFilterState(spec, { size: "9999", page: "-3" });
-    expect(s.page.size).toBe(100);
-    expect(s.page.page).toBe(0);
+  it("reads a page too large for a database offset as 0", () => {
+    for (const page of ["1e20", "99999999999999999999", "Infinity"]) {
+      expect(parseFilterState(spec, { page }).page.page).toBe(0);
+    }
+  });
+
+  it("reads an unlisted size as the default and a negative page as 0, like parsePagination", () => {
+    for (const size of ["9999", "90", "7", "abc"]) {
+      expect(parseFilterState(spec, { size, page: "-3" }).page).toEqual({ page: 0, size: DEFAULT_SIZE });
+    }
   });
 
   it("garbage date/from-after-to is handled (swap), non-numeric ignored", () => {

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@foundry/ui/toast";
-import { passwordSchema } from "@foundry/commons";
+import { passwordSchema } from "@foundry/commons/util/password";
 import { RevealToggle, resolveUi, type AuthUi } from "./ui";
 import { ForgotCurrentPassword, type ForgotCurrentPasswordProps } from "./forgot-current-password";
 

@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@foundry/ui/toast";
 import { Controller } from "react-hook-form";
-import { pinSchema } from "@foundry/commons";
+import { pinSchema } from "@foundry/commons/util/pin";
 import { RevealToggle, resolveUi, type AuthUi } from "./ui";
 import { useState } from "react";
 

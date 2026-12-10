@@ -5,7 +5,8 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@foundry/ui/toast";
-import { OTP_CODE_REGEX, OTP_LENGTH, passwordSchema } from "@foundry/commons";
+import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
+import { passwordSchema } from "@foundry/commons/util/password";
 import { ResendCode } from "./resend-code";
 import { resolveUi, type AuthUi } from "./ui";
 

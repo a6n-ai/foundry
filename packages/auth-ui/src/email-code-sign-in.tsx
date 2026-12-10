@@ -2,12 +2,12 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
-import { emailSchema } from "@foundry/commons";
+import { emailSchema } from "@foundry/commons/util/email";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { ResendCode } from "./resend-code";
 import { EmailSuggestions } from "./email-suggestions";
 import { resolveUi, type AuthUi } from "./ui";
-import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons";
+import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
 
 type Result = { error?: unknown } | null | undefined;
 type SendResult = { error?: { status?: number } | null } | null | undefined | unknown;

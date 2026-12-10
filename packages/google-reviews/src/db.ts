@@ -1,3 +1,4 @@
+import { normalizeEmail } from "@foundry/commons/util/email";
 import { eq, sql } from "drizzle-orm";
 import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
@@ -22,10 +23,6 @@ export const reviewNudges = pgTable(
   (t) => [index("review_nudges_sent_idx").on(t.sentAt)],
 );
 
-function normalize(email: string): string {
-  return email.trim().toLowerCase();
-}
-
 // Schema generic is loose (matches @foundry/database's Database type): this
 // factory only uses the core query builder, and pinning a concrete schema
 // would reject every app `db` — each app has its own schema shape.
@@ -38,7 +35,7 @@ export function drizzleReviewNudgeStore(db: Db): ReviewNudgeStore {
       const [row] = await db
         .select({ sentAt: reviewNudges.sentAt, doneAt: reviewNudges.doneAt })
         .from(reviewNudges)
-        .where(eq(reviewNudges.email, normalize(email)))
+        .where(eq(reviewNudges.email, normalizeEmail(email)))
         .limit(1);
       return row ?? undefined;
     },
@@ -49,7 +46,7 @@ export function drizzleReviewNudgeStore(db: Db): ReviewNudgeStore {
     async markSent(email: string): Promise<void> {
       await db
         .insert(reviewNudges)
-        .values({ email: normalize(email), sentAt: new Date() })
+        .values({ email: normalizeEmail(email), sentAt: new Date() })
         .onConflictDoUpdate({
           target: reviewNudges.email,
           set: { sentAt: sql`COALESCE(${reviewNudges.sentAt}, EXCLUDED.sent_at)` },
@@ -59,7 +56,7 @@ export function drizzleReviewNudgeStore(db: Db): ReviewNudgeStore {
     async markDone(email: string): Promise<void> {
       await db
         .insert(reviewNudges)
-        .values({ email: normalize(email), doneAt: new Date() })
+        .values({ email: normalizeEmail(email), doneAt: new Date() })
         .onConflictDoUpdate({
           target: reviewNudges.email,
           set: { doneAt: sql`COALESCE(${reviewNudges.doneAt}, EXCLUDED.done_at)` },
