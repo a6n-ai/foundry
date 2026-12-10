@@ -5,7 +5,7 @@ import {
   dependents,
   type PluginRegistry,
   type PluginServer,
-} from "../plugin.server";
+} from "../plugin";
 
 function fake(id: string, installed: boolean, requires?: string[]): PluginServer {
   return {

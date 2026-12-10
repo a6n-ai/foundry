@@ -238,7 +238,12 @@ test("while the socket is connected, edits are left to it", async () => {
   await waitFor(() => expect(providers[0].shouldConnect).toBe(true))
   await waitFor(() => expect(calls).toHaveLength(1))
   providers[0].wsconnected = true
-  act(() => paragraph(providers[0].awareness.doc, "over the socket"))
-  await new Promise((resolve) => setTimeout(resolve, 1300))
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+  try {
+    act(() => paragraph(providers[0].awareness.doc, "over the socket"))
+    await act(() => vi.advanceTimersByTimeAsync(1300))
+  } finally {
+    vi.useRealTimers()
+  }
   expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
 })
