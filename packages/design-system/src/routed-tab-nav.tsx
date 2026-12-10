@@ -11,9 +11,7 @@ export interface RoutedTabNavItem {
 }
 
 /**
- * The one tab bar for every multi-section page (Notifications, Organization,
- * Analytics, Wallet, Discounts, Payments, Finance, Delivery settings, ...) —
- * shadcn's Tabs primitive (@foundry/ui/tabs) with the `line` (underline)
+ * The one tab bar for every multi-section page: the Tabs primitive (@foundry/ui/tabs) with the `line`
  * variant, each trigger a real Link so every sub-section keeps its own URL.
  * Active tab derives from the pathname (longest prefix match), not local state — the
  * URL is the source of truth for which section is open.

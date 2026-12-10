@@ -24,7 +24,7 @@ function bigintReviver(_key: string, value: unknown): unknown {
 /**
  * Minimal shape of the Redis client this tier needs. Structural on purpose —
  * commons is the acyclic floor and must not import `ioredis`; the app injects
- * its shared connection (see `lib/redis.ts`). `ioredis`'s Redis satisfies this.
+ * its shared connection. `ioredis`'s Redis satisfies this.
  */
 export interface RedisLike {
   get(key: string): Promise<string | null>;

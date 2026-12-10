@@ -9,11 +9,10 @@ export interface TieredCacheOptions {
 }
 
 /**
- * Read-through cache over an ordered list of tiers — the TS analog of the
- * reference Caffeine+Redis `CacheService`.
+ * Read-through cache over an ordered list of tiers.
  *
  * - `get` walks tiers near→far and backfills nearer tiers on a far hit.
- * - `getOrSet` is the read-through primitive (= `cacheValueOrGet`) with
+ * - `getOrSet` is the read-through primitive with
  *   single-flight stampede protection: concurrent misses for the same key share
  *   one supplier call. Not on Workers, where each miss loads for itself.
  * - `evict`/`evictAll` drop from every tier. (A Redis tier will additionally

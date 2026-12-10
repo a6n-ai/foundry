@@ -4,7 +4,7 @@ export type PresentUser = { userId: string; role: RealtimeRole };
 
 // Presence = who currently holds an open SSE stream on a channel. Ref-counted by
 // userId so multiple tabs/streams for the same user don't flip offline until the
-// last one closes. Process-local (single instance).
+// last one closes. Process-local: another instance does not see these users.
 export class PresenceStore {
   private readonly channels = new Map<Channel, Map<string, { role: RealtimeRole; refs: number }>>();
 

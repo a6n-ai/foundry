@@ -98,8 +98,7 @@ export function LocationPicker<T extends PickableLocation>({
     <>
       {/* Bare `location-picker-*` class hooks below are unstyled by default (pure
           Tailwind carries the look) — an app opts in by targeting them in its own
-          global stylesheet, e.g. puchkaman's brutalist skin. Adding them here is a
-          no-op for every other app. */}
+          global stylesheet. */}
       <ResponsiveDialog
         open={showSuggestion}
         onOpenChange={setShowSuggestion}

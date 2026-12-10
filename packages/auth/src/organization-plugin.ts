@@ -13,9 +13,7 @@ export interface OrganizationPluginConfig {
   /** Drizzle `eq` — passed in rather than imported, so this package never depends on a specific drizzle-orm version resolution inside node_modules. */
   eq: (a: unknown, b: unknown) => unknown;
   /**
-   * Gate on who may create a top-level org. Defaults to "any authenticated user
-   * whose role is not Role.USER" — pass the app's own check when Role.USER isn't
-   * the right customer marker (there isn't one today, but don't assume it forever).
+   * Gate on who may create a top-level org.
    */
   allowUserToCreateOrganization: (user: { role?: string }) => boolean | Promise<boolean>;
   additionalOrganizationFields?: Record<string, { type: string; required?: boolean; input?: boolean }>;
@@ -27,9 +25,7 @@ export interface OrganizationPluginConfig {
 
 /**
  * Client hierarchy: org = brand or franchise/shop, capped at 2 levels
- * (brand -> franchise/shop). Every Realm app configures this identically today
- * (tiffin-grab, puchkaman, xplorers `lib/auth/index.ts`) — this factory is that
- * shared config, parameterized only on the app's db handle and creation gate.
+ * (brand -> franchise/shop). The app supplies its db handle and creation gate.
  */
 export function createOrganizationPlugin(config: OrganizationPluginConfig) {
   const {

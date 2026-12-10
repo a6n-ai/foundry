@@ -5,7 +5,6 @@ import type { ReviewsProvider, ReviewsSummary } from "./types";
 
 const PROVIDERS: Record<string, ReviewsProvider> = {
   places: placesProvider,
-  // "business-profile" lands with the Business Profile API grant.
 };
 
 /**

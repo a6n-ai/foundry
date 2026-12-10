@@ -5,7 +5,6 @@ import { buildMetaUserData } from "./user-data";
 
 const log = createLogger("meta-capi");
 
-/** Confirmed current stable from https://developers.facebook.com/docs/graph-api/changelog/versions/ */
 export const META_GRAPH_API_VERSION = "v27.0";
 
 const TIMEOUT_MS = 5_000;

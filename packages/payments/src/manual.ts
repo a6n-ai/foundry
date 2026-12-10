@@ -22,8 +22,7 @@ export function providerFor(method: PaymentMethodConfig): PaymentProvider {
     case "manual":
       return new ManualProvider(method.id);
     case "online":
-      // Stripe (and other online rails) plug in here later. Until then the
-      // catalog is cash (on by default) and e-Transfer — no card method tab.
+      // This factory builds manual methods only; card payments have their own flow in ./stripe.
       throw new Error("Online payment providers are not implemented yet");
     default: {
       const _exhaustive: never = method.kind;

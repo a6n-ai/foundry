@@ -4,8 +4,8 @@ import { createAuthClient } from "better-auth/react";
 import { oneTapClient } from "better-auth/client/plugins";
 
 // Google One Tap, sign-in only (server: googleOneTapPlugins). Its own client
-// because the Client ID arrives from the server as a prop: no NEXT_PUBLIC_
-// build arg to plumb through the Dockerfile. autoSelect signs a returning
+// because the Client ID arrives from the server as a prop, so it needs no
+// build-time env var. autoSelect signs a returning
 // user in without a tap; Chrome spaces those out by 10 minutes, and the app's
 // signOut must call preventGoogleAutoSignIn so sign-out never loops back in.
 export function promptGoogleOneTap(

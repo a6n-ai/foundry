@@ -15,11 +15,6 @@ export type ReviewsSummary = {
   attributionUrl: string;
 };
 
-/**
- * `places` ships now (API key, max 5 reviews, no pagination).
- * `business-profile` lands when Google grants API access; it returns every
- * review and is also the surface that supports replying.
- */
 export type ReviewsProvider = {
   id: "places" | "business-profile";
   fetchSummary(placeId: string): Promise<ReviewsSummary | null>;

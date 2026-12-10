@@ -1,12 +1,6 @@
 /**
- * A single storage tier. Tiers are ordered near→far (e.g. in-process LRU, then
- * Redis). All ops are async so a network tier (Redis) and an in-memory tier
- * (LRU) share one interface — the LRU tier just resolves immediately.
- *
- * `get` returns `undefined` on a MISS and a wrapped `CacheEntry` on a HIT. The
- * wrapper is what lets a cached `null`/`undefined` (negative cache) be a hit
- * rather than indistinguishable from a miss — mirroring the reference
- * CacheService's `CacheObject(null)`.
+ * A hit from a storage tier. `get` returns `undefined` on a miss and this wrapper on a hit, so a
+ * cached `null`/`undefined` (negative cache) is not mistaken for a miss.
  */
 export interface CacheEntry<T> {
   value: T;
