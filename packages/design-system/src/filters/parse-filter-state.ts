@@ -20,8 +20,10 @@ const num = (v: string | undefined): number | undefined => {
 
 /** `?page=&size=` read one way for every list: a bad page is 0, a size the list does not offer is the default. */
 function pageRequest(page: string | undefined, size: string | undefined, sizes: readonly number[], dflt: number): PageState {
+  const p = Math.trunc(num(page) ?? 0);
   const n = Number(size);
-  return { page: Math.max(0, Math.trunc(num(page) ?? 0)), size: sizes.includes(n) ? n : dflt };
+  // Past safe integers the offset prints as 1e+21, which the database rejects.
+  return { page: Number.isSafeInteger(p) && p > 0 ? p : 0, size: sizes.includes(n) ? n : dflt };
 }
 
 export function parseFilterState(
