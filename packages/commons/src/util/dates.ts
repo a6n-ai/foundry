@@ -1,4 +1,4 @@
-import { zonedDateIso } from "./zoned-time";
+import { tzOffsetMinutes, zonedDateIso } from "./zoned-time";
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
@@ -97,31 +97,13 @@ export const isoDateInZone = (utcMs: number, timeZone: string): string => zonedD
 
 export const todayInZone = (timeZone: string, now = Date.now()): string => zonedDateIso(now, timeZone);
 
-function zoneOffsetMs(epoch: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(epoch));
-  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  // h23 can report midnight as hour 24 on the previous calendar day.
-  const hour = get("hour") % 24;
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), hour, get("minute"), get("second"));
-  return asUtc - epoch;
-}
-
 /** Epoch ms of midnight at the start of `iso` in `timeZone`. */
 export function zonedDayStart(iso: string, timeZone: string): number {
   const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
   const utcMidnight = Date.UTC(y, m - 1, d);
-  let start = utcMidnight - zoneOffsetMs(utcMidnight, timeZone);
-  start = utcMidnight - zoneOffsetMs(start, timeZone);
-  return start;
+  const guess = utcMidnight - tzOffsetMinutes(timeZone, utcMidnight) * 60_000;
+  // Second pass lands on the right offset when a DST switch sits between guess and midnight.
+  return utcMidnight - tzOffsetMinutes(timeZone, guess) * 60_000;
 }
 
 /** Epoch ms `[start, end)` of the calendar day `iso` in `timeZone`. */
