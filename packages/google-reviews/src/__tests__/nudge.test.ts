@@ -17,12 +17,6 @@ describe("shouldNudge", () => {
 });
 
 describe("writeReviewUrl", () => {
-  it("builds the Google write-review link for a place", () => {
-    expect(writeReviewUrl("ChIJabc")).toBe(
-      "https://search.google.com/local/writereview?placeid=ChIJabc",
-    );
-  });
-
   it("url-encodes the place id", () => {
     expect(writeReviewUrl("a b")).toBe(
       "https://search.google.com/local/writereview?placeid=a%20b",

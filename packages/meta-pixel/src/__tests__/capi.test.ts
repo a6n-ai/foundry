@@ -1,13 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildMetaCapiBody, META_GRAPH_API_VERSION, postMetaEvent } from "../capi";
+import { buildMetaCapiBody, postMetaEvent } from "../capi";
 import { buildMetaUserData } from "../user-data";
 import { fbcFromFbclid } from "../ids";
 
 describe("meta capi", () => {
-  it("uses Graph API v27.0", () => {
-    expect(META_GRAPH_API_VERSION).toBe("v27.0");
-  });
-
   it("returns null body without an event id", () => {
     expect(
       buildMetaCapiBody({

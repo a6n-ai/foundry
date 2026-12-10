@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AddressFields } from "./address-fields";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("AddressFields", () => {
   it("renders a plain input with no dropdown when onResolve/resolveUrl are omitted", () => {
@@ -50,8 +53,6 @@ describe("AddressFields", () => {
     expect(onChange).toHaveBeenCalledWith({ addressLine: "123 Main St, Toronto" });
     await waitFor(() => expect(onResolve).toHaveBeenCalledWith({ lat: 43.6, lng: -79.4 }));
     expect(onChange).toHaveBeenCalledWith({ addressLine: "123 Main St", city: "Toronto" });
-
-    vi.unstubAllGlobals();
   });
 });
 
@@ -100,6 +101,5 @@ describe("AddressFields ui slots", () => {
     fireEvent.mouseDown(await screen.findByRole("option", { name: "1 Yonge St" }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith({ addressLine: "1 Yonge St" }));
     expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ postalCode: expect.anything() }));
-    vi.unstubAllGlobals();
   });
 });

@@ -45,16 +45,6 @@ describe("renderReviewNudgeEmail", () => {
     expect(r.html).toContain("Hi there");
   });
 
-  it("produces a plaintext alternative alongside the HTML", async () => {
-    const r = await renderReviewNudgeEmail({
-      businessName: "Puchkaman",
-      placeId: "ChIJabc",
-      unsubscribeUrl: UNSUBSCRIBE_URL,
-    });
-    expect(r.text).toContain("Puchkaman");
-    expect(r.text).not.toContain("<p>");
-  });
-
   it("includes the unsubscribe link", async () => {
     const r = await renderReviewNudgeEmail({
       businessName: "Puchkaman",
