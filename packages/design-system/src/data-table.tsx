@@ -96,7 +96,7 @@ function useSearchQuery(): [string, (v: string) => void] {
       const sp = new URLSearchParams(params.toString());
       if (v === "") sp.delete("q");
       else sp.set("q", v);
-      sp.delete("page"); // search change resets pagination
+      sp.delete("page");
       const qs = sp.toString();
       nav(qs ? `${pathname}?${qs}` : pathname);
     },

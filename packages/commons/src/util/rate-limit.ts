@@ -1,11 +1,6 @@
-// ponytail: in-memory per-process counter — fine for this app's single
-// instance, resets on deploy, and does NOT hold across instances if this ever
-// scales out (see better-auth's own note in lib/auth/index.ts about the same
-// tradeoff). Upgrade to better-auth's `storage: "database"` option (a
-// `rateLimit` table) if that changes. Expired entries are swept every
-// SWEEP_INTERVAL calls rather than on a timer, so the map's steady-state size
-// is bounded by distinct keys seen per sweep window, not by total keys seen
-// over the process lifetime.
+// ponytail: in-memory counter, one per process or isolate. It resets on deploy and does not hold
+// across instances; move to a shared store if a limit must. Expired entries are swept every
+// SWEEP_INTERVAL calls rather than on a timer, so the map stays bounded by the keys per window.
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 const SWEEP_INTERVAL = 500;

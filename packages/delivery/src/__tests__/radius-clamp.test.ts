@@ -12,7 +12,7 @@ const zone = (publicId: string, radiusKm: number): Zone => ({
 
 const ZONES = [zone("zon_inner", 7), zone("zon_outer", 20)];
 
-describe("clampRadiusKm (ported from puchkaman)", () => {
+describe("clampRadiusKm", () => {
   it("leaves the outermost ring free above its inner neighbour", () => {
     expect(clampRadiusKm(20, ZONES, "zon_outer")).toBe(20);
     expect(clampRadiusKm(50, ZONES, "zon_outer")).toBe(50);

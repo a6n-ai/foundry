@@ -20,7 +20,7 @@ const postal = (name: string, postalPrefixes: string[], types: DeliveryType[] = 
   name, radiusKm: null, postalPrefixes, slotWindow: "9–12", active, types, publicId: name,
 });
 
-// puchkaman's seeded shape: Inner 7km offers instant+scheduled, Outer 20km scheduled only.
+// Inner 7km offers instant+scheduled, Outer 20km scheduled only.
 const inner = circle("Inner", 7, [instant, scheduled]);
 const outer = circle("Outer", 20, [scheduled]);
 const rings = [outer, inner]; // deliberately unsorted

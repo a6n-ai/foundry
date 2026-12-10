@@ -8,9 +8,6 @@ describe("resolveAndPersist", () => {
       calls.push(input as Request);
       return Response.json({ Position: [-79.3872, 43.6853], Address: { Label: "3315 Danforth Ave, Scarborough, ON M1L 1B8, Canada" } });
     });
-    // resolveAndPersist forwards opts straight to awsPlaceProvider() — injecting
-    // fetch proves it is awsPlaceProvider(opts).resolve({ ..., persist: true }),
-    // not some other AWS/Google mix.
     const opts = {
       region: "us-east-1",
       credentials: { accessKeyId: "AKID", secretAccessKey: "s" },

@@ -8,7 +8,7 @@ interface Problem {
   status?: number;
 }
 
-// Client fetch that surfaces RFC 9457 problem+json failures as a Sonner toast.
+// Client fetch that surfaces RFC 9457 problem+json failures as a toast.
 // On !ok: reads `detail` (falls back to title, then status), toasts it, throws
 // so the caller can bail. On 204/empty: returns undefined. Otherwise parses JSON.
 export async function apiFetch<T = unknown>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {

@@ -222,7 +222,7 @@ export function ReuiFacetFilters({
       }
     }
 
-    sp.delete("page"); // any filter change resets to page 0
+    sp.delete("page");
     nav(`${pathname}?${sp.toString()}`);
   };
 

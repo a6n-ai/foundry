@@ -146,8 +146,6 @@ export function createAddressService(deps: AddressServiceDeps) {
       const same = await findSame(scope, v, opts.tx ?? db);
       if (same) return { ...toSavedAddress(same), id: same.id };
     }
-    // coords given → use them (checkout already geocoded); coords: null → store none, don't look up;
-    // omitted → geocode here.
     const point = opts.coords !== undefined ? opts.coords : await geocode(v);
     const by = await actor();
     const run = async (tx: AddressTx) => {

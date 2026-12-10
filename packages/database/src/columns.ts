@@ -9,11 +9,8 @@ export function baseColumns(prefix: string) {
   return {
     id: bigint("id", { mode: "bigint" }).primaryKey().default(sql`next_id()`),
     publicId: text("public_id").notNull().unique().$defaultFn(makePublicId(prefix)),
-    // Tenant/app scope on every row — never null. FK to app(id) enforced at the
-    // DB (a .references() here would cycle: columns -> app schema -> columns).
-    // Insert may omit it: the `current_app_id()` DB default resolves the singleton
-    // app at insert time (rebuild-safe, no hardcoded id). Multi-app later swaps the
-    // function body for session context.
+    // Tenant scope on every row. The database must define next_id() and current_app_id(). The FK
+    // to app(id) is made there too: a .references() here would cycle (columns -> app schema -> columns).
     appId: bigint("app_id", { mode: "bigint" }).notNull().default(sql`current_app_id()`),
     createdAt: bigint("created_at", { mode: "number" }).notNull().$defaultFn(() => Date.now()),
     createdBy: bigint("created_by", { mode: "bigint" }),

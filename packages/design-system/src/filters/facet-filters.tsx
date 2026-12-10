@@ -25,7 +25,7 @@ function useParams() {
       if (v == null || v === "") sp.delete(k);
       else sp.set(k, v);
     }
-    sp.delete("page"); // any filter change resets to page 0
+    sp.delete("page");
     nav(`${pathname}?${sp.toString()}`);
   };
   return { params, set };

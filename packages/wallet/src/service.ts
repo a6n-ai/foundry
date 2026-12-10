@@ -48,11 +48,8 @@ export type WalletDeps<E extends string> = {
     args: { userId: bigint; orderId: bigint; amount: string; memo: string },
   ) => Promise<void>;
   /**
-   * Optional hard cap on how many coins a wallet may hold. Checked in award()
-   * right after the existing enabled/zero-coins no-op check, before the
-   * insert — a blocked award returns false the same way those no-ops already
-   * do, so callers never see a shape change. Omit for apps with no cap
-   * (the default — award() behaves exactly as before this was added).
+   * App-specific veto, run in award() before the insert and after `maxBalance`.
+   * Returning false makes award() return false.
    */
   canAward?: (userId: bigint, coins: number) => Promise<boolean>;
   /**
@@ -253,8 +250,8 @@ async function assertNotAlreadyRedeemed(
  *
  * Why it must re-assert rather than trust a quote: `lockAndQuoteRedemption`'s
  * balance check dies with the transaction it ran in and writes nothing. On a
- * DEFERRED path (tiffin-grab e-Transfer, puchkaman's webhook-primary Clover
- * flow) the quote is taken at order creation and committed at payment
+ * DEFERRED path (for example tiffin-grab e-Transfer)
+ * the quote is taken at order creation and committed at payment
  * verification — a different transaction, minutes or days later, after which
  * the same balance may have been spent by another order. Without this
  * re-assert one balance can fund two orders. The per-order dedupe cannot
@@ -512,7 +509,7 @@ export async function reverseRedemption(
   // A hold, not a spend: nothing was ever committed, so there is nothing to
   // credit back. Expire it now instead of waiting out its TTL and return the
   // coins it was holding, so callers that mirror the coin reversal in their
-  // own money ledger (puchkaman's `reverseOrderRedemption`) behave the same
+  // own money ledger behave the same
   // for a released hold as for a reversed debit.
   if (debit.reservedUntil != null) {
     const now = Date.now();

@@ -45,8 +45,7 @@ export function createStaffInvite(deps: StaffInviteDeps) {
       // Account is real and usable, but with no member or invitation row it
       // appears on neither Members nor Invites, so there's no in-app resend.
       // Rolling back would silently discard the created account over a
-      // transient invite-send failure. Matches the current inviteUser
-      // behavior in apps/*/lib/services/users-invite.ts.
+      // transient invite-send failure.
       throw new StaffInviteError("Account created, but the invite email could not be sent. Contact the invitee directly, or ask them to check for an invite link, since resending isn't available for this account yet.");
     }
   }

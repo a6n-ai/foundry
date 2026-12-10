@@ -54,7 +54,7 @@ const detail = (i: DeliveryChargeItemResult) =>
 /**
  * Pure calculation function for delivery charges.
  * Total = Base Charge + every picked strategy + Address Tag Charge.
- * Percentage charges are computed strictly against planPrice (customer's selected plan price / tiffinSubtotal).
+ * Percentage charges are computed strictly against planPrice (the customer's selected plan price).
  */
 export function calculateDeliveryCharge(params: {
   baseCharge: number;

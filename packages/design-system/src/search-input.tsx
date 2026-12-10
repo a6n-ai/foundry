@@ -53,9 +53,6 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        // rounded-lg + border-input + ring-3 matches this app's Input/Select/Button
-        // radius and focus treatment exactly (packages/ui/src/input.tsx) — a pill
-        // shape read as a foreign component next to every other bordered control.
         "bg-background relative flex h-11 items-center rounded-lg border border-input transition-colors sm:h-9",
         focused && "border-ring ring-3 ring-ring/50",
       )}

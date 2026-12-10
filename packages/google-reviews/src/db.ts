@@ -6,8 +6,8 @@ import type { ReviewNudgeStore, ReviewNudgeState } from "./nudge";
 
 /**
  * One row per customer email, ever. Email is the key rather than a user id
- * because puchkaman orders are guest checkout — there is no user row to hang
- * this on, and email is the one identifier both apps always have.
+ * because a guest checkout has no user row to hang this on, and email is the
+ * one identifier every app has.
  *
  * Each app re-exports this from its own schema barrel so drizzle-kit generates
  * that app's migration; the table definition itself is shared.

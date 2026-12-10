@@ -7,7 +7,7 @@ export interface LruTierOptions {
 }
 
 /**
- * In-process L1 tier — the Caffeine analog. Per-instance, fast, lost on cold
+ * In-process L1 tier. Per-instance, fast, lost on cold
  * start. Pair with a Redis tier for a shared L2 that survives across instances.
  */
 export class LruTier implements CacheTier {

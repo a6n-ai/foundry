@@ -17,9 +17,8 @@ import {
  * `app_event`/`ledger_direction` enums.
  *
  * The tables cannot be shared as values: they FK to `users.id`/`orders.id` and
- * use per-app enums (tiffin-grab's `app_event` has 18 subscription events,
- * puchkaman's has 9 pickup/delivery ones — same Postgres type name, different
- * value sets). Each app calls this from its own schema barrel and re-exports,
+ * use per-app enums (each app's `app_event` has the same Postgres type name but
+ * different values). Each app calls this from its own schema barrel and re-exports,
  * so drizzle-kit generates that app's migration — the same approach
  * `makeNotificationTables` uses.
  */

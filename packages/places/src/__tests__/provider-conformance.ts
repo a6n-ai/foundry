@@ -18,10 +18,6 @@ export const UPSTREAM_SUCCESS_QUERY = "3315 Danforth Ave";
  * test double. A prior version of this suite asserted only the return value,
  * which would still pass if every provider fired a live request on empty
  * input and the double just happened to answer with no results.
- *
- * An interface with two implementations where only one is tested is
- * indirection, not an interface — this is called from both aws-provider.test.ts
- * and google-provider.test.ts.
  */
 export function runProviderConformance(
   name: string,

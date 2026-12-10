@@ -1,9 +1,8 @@
 /**
- * Pure, storage-agnostic coupon rule engine shared by tiffin-grab and puchkaman.
+ * Pure, storage-agnostic coupon rule engine.
  *
  * No I/O, no clock, no database. Callers own persistence (redemption counts,
- * code lookup, DB-specific fields like tiffin-grab's planTypes/rep_daily or
- * puchkaman's Clover-backed publicOffer) and hand this module a flat list of
+ * code lookup, any app-specific fields) and hand this module a flat list of
  * candidates plus a resolved context. `now` is always injected — never read
  * from the clock inside the engine — so callers (and tests) can pin time.
  *
@@ -70,8 +69,7 @@ export function ineligibleReason(c: CouponCandidate, ctx: CouponContext): Inelig
 
 /** Positive dollars off, rounded to cents. 0 when the candidate has no value. */
 export function couponValue(c: CouponCandidate, subtotal: number): number {
-  // Percentage wins when a candidate somehow carries both (matches puchkaman's
-  // valueOf — it's what Clover bills).
+  // Percentage wins when a candidate carries both: it is what Clover bills.
   if (c.percentOff != null && c.percentOff > 0) {
     return round2((subtotal * c.percentOff) / 100);
   }

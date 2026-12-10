@@ -37,11 +37,9 @@ function toResolvedPlace(position: readonly number[] | undefined, address: Addre
   return { lat, lng, formattedAddress: label, addressLine, city, province, postalCode };
 }
 
-// A silent catch here is a silent outage: resolvePlace() falls through to
-// Nominatim on any miss, so a bad IAM policy or wrong region would otherwise
-// degrade every request with nothing to notice — no throw, no failed build, the
-// AWS bill just stays at zero forever. Logging code + HTTP status is enough to
-// diagnose auth vs. throttling vs. network without changing the never-throw contract.
+// A silent catch here is a silent outage: every request would just look like "not found",
+// so a bad IAM policy or wrong region would go unnoticed. Code + HTTP status is enough to
+// tell auth, throttling and network apart without changing the never-throw contract.
 // Never the message: it can repeat the customer's address.
 function logAwsError(operation: string, e: unknown) {
   const err = e as (Partial<AwsError> & { name?: string }) | undefined;
@@ -98,8 +96,7 @@ export function awsPlaceProvider(opts: AwsPlaceProviderOptions = {}): PlaceProvi
     async resolve({ placeId, address, persist }) {
       if (!placeId && !address.trim()) return null;
 
-      // "Storage" is the API's actual enum value for the Stored/persistable bucket
-      // (the brief called it "Stored"; the API names it "Storage").
+      // The API's name for results we are allowed to store.
       const intendedUse = persist ? "Storage" : undefined;
       try {
         if (placeId) {

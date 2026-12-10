@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-// Pinned to maplibre-gl v5 — see zone-map.tsx for why (v6's worker loading
-// breaks under Next's bundler). Same import-by-name, same dynamic-import,
-// same styledata-not-load gating; this is a read-only sibling of that map.
 import type { MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
