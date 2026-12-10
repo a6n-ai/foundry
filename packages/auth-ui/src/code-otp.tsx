@@ -1,7 +1,7 @@
 "use client";
 
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@foundry/ui/input-otp";
-import { OTP_LENGTH } from "@foundry/commons";
+import { OTP_LENGTH } from "@foundry/commons/util/otp";
 
 type CodeOtpProps = {
   value: string;

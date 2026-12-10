@@ -5,7 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
-import { passwordSchema } from "@foundry/commons";
+import { passwordSchema } from "@foundry/commons/util/password";
 import { Button } from "@foundry/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@foundry/ui/form";
 import { Input } from "@foundry/ui/input";
@@ -13,7 +13,7 @@ import { CodeOtp } from "./code-otp";
 import { ResendCode } from "./resend-code";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { resolveUi, type AuthUi } from "./ui";
-import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons";
+import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
 
 type Result = { error?: unknown };
 

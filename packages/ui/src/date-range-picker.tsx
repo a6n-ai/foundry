@@ -5,7 +5,7 @@ import { CalendarIcon } from "lucide-react";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { zonedDateIso } from "@foundry/commons";
+import { zonedDateIso } from "@foundry/commons/util/zoned-time";
 import { isoToLocalDate, zonedDayStart } from "@foundry/commons/util/dates";
 import { cn } from "./cn";
 

@@ -11,7 +11,7 @@ import {
   type AddressFieldKey,
   type AddressFieldPreset,
   type AddressValues,
-} from "@foundry/commons";
+} from "@foundry/commons/util/address";
 import { cn } from "@foundry/ui/cn";
 import { Input } from "@foundry/ui/input";
 import { Label } from "@foundry/ui/label";
