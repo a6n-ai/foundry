@@ -18,10 +18,10 @@ const num = (v: string | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-function clampSize(v: string | undefined, sizes: readonly number[], dflt: number): number {
-  const n = num(v);
-  if (n == null) return dflt;
-  return sizes.includes(n) ? n : sizes.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+/** `?page=&size=` read one way for every list: a bad page is 0, a size the list does not offer is the default. */
+function pageRequest(page: string | undefined, size: string | undefined, sizes: readonly number[], dflt: number): PageState {
+  const n = Number(size);
+  return { page: Math.max(0, Math.trunc(num(page) ?? 0)), size: sizes.includes(n) ? n : dflt };
 }
 
 export function parseFilterState(
@@ -61,21 +61,17 @@ export function parseFilterState(
     }
   }
 
-  const page = Math.max(0, Math.trunc(num(sp.page) ?? 0));
   return {
     condition: parts.length ? and(...parts) : undefined,
-    page: { page, size: clampSize(sp.size, sizes, defaultSize) },
+    page: pageRequest(sp.page, sp.size, sizes, defaultSize),
     q,
   };
 }
 
 export type PageState = { page: number; size: number };
 
-/** `?page=&size=` from the URL: a bad page is 0, a size outside PAGE_SIZES is the default. */
 export function parsePagination(sp: { get(key: string): string | null }): PageState {
-  const page = Math.max(0, Number.parseInt(sp.get("page") ?? "0", 10) || 0);
-  const size = Number.parseInt(sp.get("size") ?? String(DEFAULT_SIZE), 10);
-  return { page, size: (PAGE_SIZES as readonly number[]).includes(size) ? size : DEFAULT_SIZE };
+  return pageRequest(sp.get("page") ?? undefined, sp.get("size") ?? undefined, PAGE_SIZES, DEFAULT_SIZE);
 }
 
 export const pageOffset = (page: number, size: number) => page * size;
