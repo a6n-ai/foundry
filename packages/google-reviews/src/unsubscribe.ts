@@ -1,9 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { normalizeEmail } from "@foundry/commons/util/email";
 import type { ReviewNudgeStore } from "./nudge";
-
-function normalize(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 /**
  * HMAC-signed, stateless unsubscribe token — no DB lookup needed to issue or
@@ -11,7 +8,7 @@ function normalize(email: string): string {
  * address exists (the response is identical either way).
  */
 export function signUnsubscribeToken(secret: string, email: string): string {
-  return createHmac("sha256", secret).update(normalize(email)).digest("hex");
+  return createHmac("sha256", secret).update(normalizeEmail(email)).digest("hex");
 }
 
 export function verifyUnsubscribeToken(secret: string, email: string, token: string): boolean {
@@ -27,7 +24,7 @@ export function verifyUnsubscribeToken(secret: string, email: string, token: str
 
 export function buildUnsubscribeUrl(baseUrl: string, secret: string, email: string): string {
   const url = new URL("/api/review-nudge/unsubscribe", baseUrl);
-  url.searchParams.set("email", normalize(email));
+  url.searchParams.set("email", normalizeEmail(email));
   url.searchParams.set("token", signUnsubscribeToken(secret, email));
   return url.toString();
 }
