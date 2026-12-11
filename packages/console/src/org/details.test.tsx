@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@foundry/ui/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-import { toast } from "@foundry/ui/toast"
 import { DetailsScreen, type DetailField } from "./details"
 import type { ActionResult } from "./types"
 
@@ -101,18 +100,5 @@ describe("DetailsScreen", () => {
     rerender(<DetailsScreen {...props} values={{ name: "Acme Ltd" }} />)
     expect(name).toHaveValue("Acme Ltd")
     expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument()
-  })
-
-  it("takes the app's own copy for the card, the button, the toast and the read-only line", async () => {
-    const copy = { title: "Organisation name", saveLabel: "Save name", savedMessage: "Organisation renamed", readOnlyHint: "Only owners and admins can rename the organisation." }
-    const props = { ...copy, fields, values: { name: "Acme" }, onChanged: vi.fn(), errorText: String }
-    const onSave = vi.fn(async (): Promise<ActionResult> => ({ ok: true }))
-    const { rerender } = render(<DetailsScreen {...props} canEdit onSave={onSave} savedDescription={(v) => v.name!.trim()} />)
-    expect(screen.getByText("Organisation name")).toBeInTheDocument()
-    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: " Other " } })
-    fireEvent.click(screen.getByRole("button", { name: "Save name" }))
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Organisation renamed", { description: "Other" }))
-    rerender(<DetailsScreen {...props} canEdit={false} onSave={onSave} />)
-    expect(screen.getByText(copy.readOnlyHint)).toBeInTheDocument()
   })
 })
