@@ -84,4 +84,21 @@ describe("ContextMenu", () => {
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" })
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   })
+
+  it("keeps focus on the same item when the parent re-renders", () => {
+    const menu = () => (
+      <ContextMenu onOpenChange={() => {}}>
+        <ContextMenuTrigger>Right click here</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Copy URL</ContextMenuItem>
+          <ContextMenuItem>Open Docs</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    )
+    const { rerender } = render(menu())
+    fireEvent.contextMenu(screen.getByText("Right click here"))
+    screen.getByRole("menuitem", { name: "Open Docs" }).focus()
+    rerender(menu())
+    expect(screen.getByRole("menuitem", { name: "Open Docs" })).toHaveFocus()
+  })
 })

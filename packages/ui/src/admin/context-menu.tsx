@@ -200,8 +200,11 @@ export function ContextMenuContent({
 
   useEffect(() => {
     if (!open) return
-    const items = contentRef.current?.querySelectorAll<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])")
-    items?.[0]?.focus()
+    contentRef.current?.querySelector<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])")?.focus()
+  }, [open, contentRef])
+
+  useEffect(() => {
+    if (!open) return
 
     function handleOutside(e: globalThis.MouseEvent) {
       if (contentRef.current && !contentRef.current.contains(e.target as Node)) {

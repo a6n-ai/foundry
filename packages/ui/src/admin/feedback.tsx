@@ -51,6 +51,7 @@ export function Feedback({
   showTopics = false,
   topics = DEFAULT_TOPICS,
   metadata,
+  dryRun = false,
   prefix,
   suffix,
   onSubmit,
@@ -96,7 +97,7 @@ export function Feedback({
     setSubmitting(true)
     setError(null)
     try {
-      await onSubmit?.({
+      if (!dryRun) await onSubmit?.({
         emotion,
         message: message.trim(),
         topic: showTopics && topic ? topic : undefined,

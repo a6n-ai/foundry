@@ -27,7 +27,7 @@ afterEach(cleanup)
 describe("Feedback", () => {
   it("opens, submits emotion, message, and metadata, and closes the panel", async () => {
     const onSubmit = vi.fn()
-    render(<Feedback label="vercel" dryRun metadata={{ userId: "user_12345" }} onSubmit={onSubmit} />)
+    render(<Feedback label="vercel" metadata={{ userId: "user_12345" }} onSubmit={onSubmit} />)
 
     fireEvent.click(screen.getByRole("button", { name: "vercel" }))
     fireEvent.click(await screen.findByRole("radio", { name: "Good" }))
