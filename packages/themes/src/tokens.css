@@ -36,13 +36,14 @@
   --text-display-hero: clamp(4rem, 2rem + 12vw, 240px); /* 64-240 */
 }
 
-/* Status colours. In @layer theme so an app's own --success or --warning always wins. */
+/* Status colours, admin pages only: customer screens keep the colours they have.
+   In @layer theme so an app's own --success or --warning always wins. */
 @layer theme {
-  :root {
+  .admin-ui, body:has(.admin-ui) {
     --success: #107d32;
     --warning: #a35200;
   }
-  .dark {
+  .dark .admin-ui, .dark body:has(.admin-ui), .admin-ui.dark {
     --success: #3fb950;
     --warning: #f5a524;
   }
