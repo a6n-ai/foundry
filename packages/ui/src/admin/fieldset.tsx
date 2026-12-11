@@ -1,3 +1,5 @@
+"use client"
+
 import { CircleAlertIcon, TriangleAlertIcon } from "lucide-react"
 import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from "react"
 
@@ -45,6 +47,7 @@ export function FieldsetSubtitle(props: ComponentProps<typeof CardDescription>) 
 }
 
 // Title and subtitle form the header; anything else is the body under its hairline.
+// shortcut: matched by element type, so a server component caller gets everything in the body; add slot parts if one needs this.
 export function FieldsetContent({ children, className, ...props }: ComponentProps<"fieldset">) {
   const items = Children.toArray(children)
   const isHeading = (child: ReactNode) => isValidElement(child) && (child.type === FieldsetTitle || child.type === FieldsetSubtitle)

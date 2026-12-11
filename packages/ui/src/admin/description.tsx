@@ -1,3 +1,5 @@
+"use client"
+
 import { InfoIcon } from "lucide-react"
 import { createContext, useContext, type ReactNode } from "react"
 

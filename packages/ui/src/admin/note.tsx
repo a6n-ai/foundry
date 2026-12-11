@@ -1,3 +1,5 @@
+"use client"
+
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from "react"
 
