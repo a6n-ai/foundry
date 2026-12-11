@@ -16,6 +16,11 @@ export function DetailsScreen({
   values,
   description,
   hint,
+  title = "Business details",
+  saveLabel = "Save",
+  savedMessage = "Details saved",
+  savedDescription,
+  readOnlyHint = "Only owners and admins can change these details.",
   canEdit,
   onSave,
   errorText,
@@ -25,6 +30,11 @@ export function DetailsScreen({
   values: Record<string, string>
   description?: string
   hint?: string
+  title?: string
+  saveLabel?: string
+  savedMessage?: string
+  savedDescription?: (v: Record<string, string>) => string
+  readOnlyHint?: string
   canEdit: boolean
   onSave: (v: Record<string, string>) => Promise<ActionResult>
 }) {
@@ -49,7 +59,7 @@ export function DetailsScreen({
     setError(null)
     setPending(true)
     try {
-      await confirmAction(() => onSave(draft), "Details saved", async () => onChanged(), errorText)
+      await confirmAction(() => onSave(draft), savedMessage, async () => onChanged(), errorText, savedDescription?.(draft))
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -60,13 +70,13 @@ export function DetailsScreen({
   return (
     <div className="px-4 pb-8">
       <SettingsCard
-        title="Business details"
+        title={title}
         description={description}
-        footer={canEdit ? (dirty ? "Unsaved changes" : hint) : "Only owners and admins can change these details."}
+        footer={canEdit ? (dirty ? "Unsaved changes" : hint) : readOnlyHint}
         action={
           canEdit ? (
             <Button type="submit" form={formId} variant="outline" disabled={pending || !ready}>
-              Save
+              {saveLabel}
             </Button>
           ) : undefined
         }

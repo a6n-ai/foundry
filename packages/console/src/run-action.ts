@@ -41,6 +41,7 @@ export async function confirmAction(
   success: string,
   invalidate: () => Promise<void>,
   errorText: (err: unknown) => string,
+  description?: string,
 ): Promise<void> {
   let code: string | null
   try {
@@ -49,6 +50,7 @@ export async function confirmAction(
     throw new Error(errorText(err), { cause: err })
   }
   if (code !== null) throw new Error(errorText(new Error(code)))
-  toast.success(success)
+  if (description) toast.success(success, { description })
+  else toast.success(success)
   await refresh(invalidate)
 }
