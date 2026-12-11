@@ -6,7 +6,9 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./applicable": "./src/applicable.ts",
+    "./columns": "./src/columns.ts"
   },
   "types": "./src/index.ts",
   "scripts": {
