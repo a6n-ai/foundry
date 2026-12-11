@@ -36,6 +36,22 @@
   --text-display-hero: clamp(4rem, 2rem + 12vw, 240px); /* 64-240 */
 }
 
+/* Status colours. In @layer theme so an app's own --success or --warning always wins. */
+@layer theme {
+  :root {
+    --success: #107d32;
+    --warning: #a35200;
+  }
+  .dark {
+    --success: #3fb950;
+    --warning: #f5a524;
+  }
+}
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
 /* Component shape tokens read by @foundry/ui. :root keeps today's look; admin takes the Vercel/Geist shape.
    Admin is opt-in: a layout adds .admin-ui. Keying on .crm-app alone also restyled apps whose customer
    and auth layouts carry a bare .crm-app. body:has() reaches content portalled to <body>. */

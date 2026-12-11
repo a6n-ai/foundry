@@ -43,6 +43,7 @@ describe("admin Tooltip", () => {
     const tip = screen.getByRole("tooltip")
     expect(tip).toHaveAttribute("data-open")
     expect(tip).toHaveAttribute("data-type", "warning")
+    expect(tip).toHaveClass("bg-(--warning,var(--foreground))")
     expect(tip).toHaveTextContent("Rate limit: 100/min")
   })
 })

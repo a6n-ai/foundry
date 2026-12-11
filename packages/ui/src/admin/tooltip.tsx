@@ -15,12 +15,12 @@ const ALIGN_MAP: Record<TooltipBoxAlign, "start" | "center" | "end"> = {
   right: "end",
 }
 
-// Monochrome/semantic mapping: `violet` uses `--primary`; success and warning have no theme token yet.
+// `violet` uses `--primary`.
 const TYPE_CLASSES: Record<TooltipType, string> = {
   default: "",
-  success: "",
+  success: "bg-(--success,var(--foreground)) text-background [&_[data-slot=tooltip-arrow]]:bg-(--success,var(--foreground))",
   error: "bg-destructive text-background [&_[data-slot=tooltip-arrow]]:bg-destructive",
-  warning: "",
+  warning: "bg-(--warning,var(--foreground)) text-background [&_[data-slot=tooltip-arrow]]:bg-(--warning,var(--foreground))",
   violet: "bg-primary text-primary-foreground [&_[data-slot=tooltip-arrow]]:bg-primary",
 }
 

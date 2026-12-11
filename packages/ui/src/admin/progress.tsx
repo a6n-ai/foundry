@@ -42,6 +42,8 @@ function resolveDynamicColor(colors: Record<number, string> | undefined, percent
   return matched
 }
 
+const typeWords: Partial<Record<ProgressType, string>> = { success: "Success", warning: "Warning", error: "Error" }
+
 export function Progress({
   value,
   max = 100,
@@ -66,6 +68,7 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={safeMax}
       aria-valuenow={clamped}
+      aria-valuetext={typeWords[type] && `${Math.round(percent)}%, ${typeWords[type]}`}
       style={{
         width: width ?? "100%",
         height,

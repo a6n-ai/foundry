@@ -1,7 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { Toaster, toast } from "../toast"
+import { Toaster as BaseToaster, toast } from "../toast"
+import { cn } from "../cn"
+
+// The type icon takes the status colour; the shared Toaster stays monochrome for customer screens.
+const ICON_TONES =
+  "[&_[data-type=success]>svg]:text-(--success,var(--foreground)) [&_[data-type=warning]>svg]:text-(--warning,var(--foreground))"
+
+export function Toaster({ className, ...props }: React.ComponentProps<typeof BaseToaster>) {
+  return <BaseToaster className={cn(ICON_TONES, className)} {...props} />
+}
 
 export type ToastMessageOptions = {
   id?: string
@@ -76,4 +85,4 @@ export function useToasts() {
   )
 }
 
-export { Toaster, toast }
+export { toast }

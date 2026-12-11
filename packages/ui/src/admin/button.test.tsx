@@ -31,10 +31,11 @@ describe("admin Button", () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
-  it("marks warning with an icon instead of a colour", () => {
+  it("marks warning with the warning colour and an icon", () => {
     render(<Button variant="warning">Pause</Button>)
     const pause = screen.getByRole("button", { name: "Pause" })
-    expect(pause).toHaveAttribute("data-variant", "outline")
+    expect(pause).toHaveClass("bg-(--warning,var(--foreground))", "text-background")
+    expect(pause).not.toHaveClass("bg-background")
     expect(pause.querySelector("svg")).not.toBeNull()
   })
 

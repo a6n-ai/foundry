@@ -20,11 +20,14 @@ const VARIANT_MAP: Record<GeistButtonVariant, { base: BaseButtonVariant; extra?:
   secondary: { base: "outline" },
   tertiary: { base: "ghost" },
   error: { base: "destructive" },
-  // No warning token yet: Button adds a warning icon instead of a colour.
-  warning: { base: "outline" },
+  warning: {
+    base: "outline",
+    extra:
+      "border-transparent bg-(--warning,var(--foreground)) text-background hover:bg-(--warning,var(--foreground))/90 hover:text-background dark:border-transparent dark:bg-(--warning,var(--foreground)) dark:hover:bg-(--warning,var(--foreground))/90",
+  },
 }
 
-function resolveVariant(variant?: ButtonVariant): { base: BaseButtonVariant } {
+function resolveVariant(variant?: ButtonVariant): { base: BaseButtonVariant; extra?: string } {
   if (!variant) return { base: "default" }
   if (variant in VARIANT_MAP) return VARIANT_MAP[variant as GeistButtonVariant]
   return { base: variant as BaseButtonVariant }
@@ -56,6 +59,7 @@ export function buttonVariants(options?: {
   const mappedSize = resolveSize(options?.size, options?.svgOnly)
   return cn(
     baseButtonVariants({ variant: mappedVariant.base, size: mappedSize }),
+    mappedVariant.extra,
     (options?.shape === "circle" || options?.shape === "rounded") && "rounded-full",
     options?.fullWidth && "w-full",
     "transition-none",
@@ -148,6 +152,7 @@ export function Button({
       onClick?.(event)
     },
     className: cn(
+      resolvedVariant.extra,
       (shape === "circle" || shape === "rounded") && "rounded-full",
       fullWidth && "w-full",
       loading && "cursor-wait opacity-75",

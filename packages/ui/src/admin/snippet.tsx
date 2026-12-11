@@ -1,7 +1,15 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon } from "lucide-react"
+import {
+  CheckIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
+  TriangleAlertIcon,
+} from "lucide-react"
 import { Button } from "../button"
 import { cn } from "../cn"
 import { CopyButton } from "./copy-button"
@@ -30,6 +38,12 @@ const typeClasses: Record<SnippetType, string> = {
     "border-(--warning,var(--foreground))/40 bg-[color-mix(in_oklch,var(--warning,var(--foreground))_10%,transparent)] text-foreground",
 }
 
+const typeStatus = {
+  success: { Icon: CircleCheckIcon, word: "Success", tone: "text-(--success,var(--foreground))" },
+  error: { Icon: CircleXIcon, word: "Error", tone: "text-destructive" },
+  warning: { Icon: TriangleAlertIcon, word: "Warning", tone: "text-(--warning,var(--foreground))" },
+}
+
 export function Snippet({
   text,
   copyText,
@@ -45,6 +59,7 @@ export function Snippet({
   const [innerCopied, setInnerCopied] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isCopied = controlledCopied ?? innerCopied
+  const status = type === "default" ? null : typeStatus[type]
 
   useEffect(() => {
     return () => {
@@ -90,6 +105,12 @@ export function Snippet({
         className
       )}
     >
+      {status ? (
+        <>
+          <status.Icon data-slot="snippet-status" aria-hidden="true" className={cn("size-4 shrink-0", !dark && status.tone)} />
+          <span className="sr-only">{status.word}: </span>
+        </>
+      ) : null}
       <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs leading-relaxed">
         {isEmptyString && placeholder ? (
           <span className={dark ? "text-background/60" : "text-muted-foreground"}>

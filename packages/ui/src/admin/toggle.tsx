@@ -10,8 +10,7 @@ export type ToggleColor = "default" | "amber" | "red"
 
 const COLOR_CLASSES: Record<ToggleColor, string> = {
   default: "data-checked:bg-primary",
-  // No warning token yet: amber is told apart by the thumb icon.
-  amber: "data-checked:bg-foreground",
+  amber: "data-checked:bg-(--warning,var(--foreground))",
   red: "data-checked:bg-destructive",
 }
 

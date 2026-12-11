@@ -62,6 +62,7 @@ describe("admin Toast (useToasts)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Success" }))
     expect((await screen.findByText("Saved")).closest("[data-slot=toast]")).toHaveAttribute("data-type", "success")
+    expect(document.querySelector('[class*="[&_[data-type=success]>svg]:text-(--success"]')).not.toBeNull()
 
     fireEvent.click(screen.getByRole("button", { name: "Error" }))
     expect((await screen.findByText("Failed")).closest("[data-slot=toast]")).toHaveAttribute("data-type", "error")

@@ -22,16 +22,15 @@ export type BadgeVariant = GeistBadgeVariant | BaseBadgeVariant
 export type BadgeSize = "sm" | "md" | "lg" | "default"
 export type BadgeContrast = "high" | "low"
 
-// Monochrome/semantic mapping. Themes define no info, success or warning token yet, so those
-// read in foreground; success and warning are told apart by an icon.
+// Monochrome except success and warning, which also carry an icon.
 const VARIANT_MAP: Record<GeistBadgeVariant, BaseBadgeVariant> = {
   gray: "neutral",
   blue: "neutral",
   purple: "brand",
-  amber: "outline",
+  amber: "warning",
   red: "danger",
   pink: "brand",
-  green: "outline",
+  green: "success",
   teal: "neutral",
   inverted: "default",
   trial: "brand",
@@ -42,7 +41,6 @@ const VARIANT_MAP: Record<GeistBadgeVariant, BaseBadgeVariant> = {
 function resolveVariant(variant: BadgeVariant = "gray", contrast: BadgeContrast = "high"): BaseBadgeVariant {
   if (variant === "inverted" && contrast === "low") return "secondary"
   if (variant in VARIANT_MAP) return VARIANT_MAP[variant as GeistBadgeVariant]
-  if (variant === "success" || variant === "warning") return "outline"
   if (variant === "info") return "neutral"
   return variant as BaseBadgeVariant
 }

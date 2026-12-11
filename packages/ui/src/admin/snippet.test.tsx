@@ -29,6 +29,14 @@ describe("Snippet", () => {
   })
 })
 
+describe("Snippet type", () => {
+  it("names the status in words and an icon, not colour alone", () => {
+    const { container } = render(<Snippet text="pnpm dev" type="warning" />)
+    expect(screen.getByText("Warning:")).toHaveClass("sr-only")
+    expect(container.querySelector('[data-slot="snippet-status"]')).toHaveAttribute("aria-hidden", "true")
+  })
+})
+
 describe("SecretValue", () => {
   it("keeps secret masked until revealed while allowing copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)

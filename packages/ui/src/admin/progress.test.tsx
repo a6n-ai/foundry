@@ -18,6 +18,11 @@ describe("Progress", () => {
     expect(indicator).toHaveClass("bg-(--success,var(--foreground))")
   })
 
+  it("says the status in words, not colour alone", () => {
+    render(<Progress aria-label="Quota" value={30} max={40} type="warning" />)
+    expect(screen.getByRole("progressbar", { name: "Quota" })).toHaveAttribute("aria-valuetext", "75%, Warning")
+  })
+
   it("applies dynamic threshold colors and renders accessible stops", () => {
     render(
       <Progress

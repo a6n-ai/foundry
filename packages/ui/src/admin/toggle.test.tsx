@@ -26,6 +26,8 @@ describe("admin Toggle (boolean switch)", () => {
     render(<Demo />)
     const sw = screen.getByRole("switch", { name: "Enable Firewall" })
     expect(sw).toHaveAttribute("aria-checked", "false")
+    expect(sw).toHaveClass("data-checked:bg-(--warning,var(--foreground))")
+    expect(sw).not.toHaveClass("data-checked:bg-primary")
     expect(screen.getByTestId("off")).toBeInTheDocument()
     fireEvent.click(sw)
     expect(sw).toHaveAttribute("aria-checked", "true")
