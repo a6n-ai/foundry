@@ -26,6 +26,13 @@ export function DetailsScreen({
 }) {
   const formId = useId()
   const [draft, setDraft] = useState(values)
+  // Take new saved values (the server tidies them). Compared by content: an app may pass a new object each render.
+  const saved = JSON.stringify(values)
+  const [seen, setSeen] = useState(saved)
+  if (seen !== saved) {
+    setSeen(saved)
+    setDraft(values)
+  }
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const dirty = fields.some((f) => (draft[f.key] ?? "").trim() !== (values[f.key] ?? ""))
@@ -49,7 +56,7 @@ export function DetailsScreen({
   return (
     <div className="px-4 pb-8">
       <SettingsCard
-        title="Details"
+        title="Business details"
         footer={canEdit ? (dirty ? "Unsaved changes" : null) : "Only owners and admins can change these details."}
         action={
           canEdit ? (

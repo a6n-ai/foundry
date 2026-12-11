@@ -74,4 +74,21 @@ describe("DetailsScreen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
     expect(save()).toBeEnabled()
   })
+
+  it("is titled Business details", () => {
+    setup()
+    expect(screen.getByText("Business details")).toBeInTheDocument()
+  })
+
+  it("keeps the draft when the same values come again, and takes new saved values", () => {
+    const props = { fields, canEdit: true, onSave: vi.fn(), onChanged: vi.fn(), errorText: String }
+    const { rerender } = render(<DetailsScreen {...props} values={{ name: "Acme" }} />)
+    const name = screen.getByRole("textbox", { name: "Name" })
+    fireEvent.change(name, { target: { value: "Acme   Ltd" } })
+    rerender(<DetailsScreen {...props} values={{ name: "Acme" }} />)
+    expect(name).toHaveValue("Acme   Ltd")
+    rerender(<DetailsScreen {...props} values={{ name: "Acme Ltd" }} />)
+    expect(name).toHaveValue("Acme Ltd")
+    expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument()
+  })
 })
