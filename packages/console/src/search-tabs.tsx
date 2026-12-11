@@ -2,6 +2,9 @@
 
 import { ConsoleLink, useConsoleRouter } from "./router"
 
+export const tabClassName =
+  "inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-muted data-[active=true]:font-medium data-[active=true]:text-foreground"
+
 export function SearchTabs({
   param,
   tabs,
@@ -28,7 +31,7 @@ export function SearchTabs({
             search={next}
             aria-current={active ? "page" : undefined}
             data-active={active}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-muted data-[active=true]:font-medium data-[active=true]:text-foreground"
+            className={tabClassName}
           >
             {tab.label}
             {tab.count != null ? <span className="text-xs tabular-nums text-muted-foreground">{tab.count}</span> : null}
