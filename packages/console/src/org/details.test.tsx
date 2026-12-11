@@ -80,6 +80,16 @@ describe("DetailsScreen", () => {
     expect(screen.getByText("Business details")).toBeInTheDocument()
   })
 
+  it("shows the app's description, and its hint until there are unsaved changes", () => {
+    const props = { fields, values: { name: "Acme" }, canEdit: true, onSave: vi.fn(), onChanged: vi.fn(), errorText: String }
+    render(<DetailsScreen {...props} description="Seen in the sidebar." hint="Keep it short." />)
+    expect(screen.getByText("Seen in the sidebar.")).toBeInTheDocument()
+    expect(screen.getByText("Keep it short.")).toBeInTheDocument()
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Other" } })
+    expect(screen.queryByText("Keep it short.")).not.toBeInTheDocument()
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument()
+  })
+
   it("keeps the draft when the same values come again, and takes new saved values", () => {
     const props = { fields, canEdit: true, onSave: vi.fn(), onChanged: vi.fn(), errorText: String }
     const { rerender } = render(<DetailsScreen {...props} values={{ name: "Acme" }} />)

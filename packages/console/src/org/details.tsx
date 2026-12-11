@@ -14,6 +14,8 @@ export type DetailField = { key: string; label: string; type?: "text" | "email" 
 export function DetailsScreen({
   fields,
   values,
+  description,
+  hint,
   canEdit,
   onSave,
   errorText,
@@ -21,6 +23,8 @@ export function DetailsScreen({
 }: Host & {
   fields: DetailField[]
   values: Record<string, string>
+  description?: string
+  hint?: string
   canEdit: boolean
   onSave: (v: Record<string, string>) => Promise<ActionResult>
 }) {
@@ -57,7 +61,8 @@ export function DetailsScreen({
     <div className="px-4 pb-8">
       <SettingsCard
         title="Business details"
-        footer={canEdit ? (dirty ? "Unsaved changes" : null) : "Only owners and admins can change these details."}
+        description={description}
+        footer={canEdit ? (dirty ? "Unsaved changes" : hint) : "Only owners and admins can change these details."}
         action={
           canEdit ? (
             <Button type="submit" form={formId} variant="outline" disabled={pending || !ready}>
