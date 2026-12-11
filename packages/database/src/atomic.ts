@@ -46,7 +46,8 @@ function guardSqlite(query: SQLWrapper): SQL {
 }
 
 /**
- * Affected-row count of one write, per driver result shape:
+ * Affected-row count of one write, per driver result shape. D1 also counts rows changed by a foreign-key
+ * cascade, so a delete from a parent table can report more than 1:
  * - pg (postgres-js): `{ count }`
  * - mysql (mysql2): `[{ affectedRows }, fields]`
  * - sqlite D1: `{ meta: { changes } }`; sqlite libsql: `{ rowsAffected }`

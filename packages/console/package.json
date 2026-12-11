@@ -11,6 +11,8 @@
     "./run-action": "./src/run-action.ts",
     "./error-text": "./src/error-text.ts",
     "./use-url-filter": "./src/use-url-filter.ts",
+    "./org/types": "./src/org/types.ts",
+    "./org/members": "./src/org/members/index.tsx",
     "./*": "./src/*.tsx"
   },
   "scripts": {

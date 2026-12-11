@@ -40,6 +40,7 @@
    Admin is opt-in: a layout adds .admin-ui. Keying on .crm-app alone also restyled apps whose customer
    and auth layouts carry a bare .crm-app. body:has() reaches content portalled to <body>. */
 :root {
+  --strong: var(--foreground);
   --ui-radius-control: var(--radius-lg);
   --ui-radius-control-sm: min(var(--radius-md), 12px);
   --ui-radius-control-xs: min(var(--radius-md), 10px);
