@@ -108,10 +108,14 @@ type ListOptions = { includeInactive?: boolean; orgId?: string | null };
 const CHARGE_TYPES: readonly DeliveryChargeType[] = ["none", "fixed", "percent"];
 const TYPE_KEY = /^[a-z][a-z0-9_]*$/;
 
-/** Rows visible to an org: its own plus shared (null) ones. No org = everything. */
+/** Rows an org may read: its own plus shared (null) ones. null = shared only; omitted = everything. */
 export function orgScope(column: AnyPgColumn, orgId?: string | null): SQL | undefined {
-  return orgId ? or(eq(column, orgId), isNull(column)) : undefined;
+  if (orgId === undefined) return undefined;
+  return orgId ? or(eq(column, orgId), isNull(column)) : isNull(column);
 }
+
+/** Rows an org may change: exactly its own. No org = the shared rows. */
+const ownedBy = (column: AnyPgColumn, orgId?: string | null) => (orgId ? eq(column, orgId) : isNull(column));
 
 export function createDeliveryService(deps: DeliveryServiceDeps) {
   const { db, tables } = deps;
@@ -127,7 +131,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
   const audit = async (entry: AuditEntry) => {
     if (deps.audit) await deps.audit(entry);
   };
-  const configFor = (orgId?: string | null) => (orgId ? eq(configs.organizationId, orgId) : isNull(configs.organizationId));
+  const configFor = (orgId?: string | null) => ownedBy(configs.organizationId, orgId);
 
   type RuleTable = DeliveryTables["deliveryStrategies"];
   const strategyTable = tables.deliveryStrategies;
@@ -164,7 +168,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
       sortOrder: r.sortOrder,
       ...(grouped ? { groupId: groupPublicId, connectionId: connectionPublicId, chargeBasis: r.chargeBasis } : {}),
     });
-    const owned = (publicId: string, orgId?: string | null) => and(eq(table.publicId, publicId), orgScope(table.organizationId, orgId));
+    const owned = (publicId: string, orgId?: string | null) => and(eq(table.publicId, publicId), ownedBy(table.organizationId, orgId));
 
     async function groupIdFor(groupPublicId: string | null | undefined, orgId?: string | null): Promise<bigint | null> {
       if (!grouped) return null;
@@ -172,7 +176,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
       const [g] = await db
         .select({ id: groups.id })
         .from(groups)
-        .where(and(eq(groups.publicId, groupPublicId), orgScope(groups.organizationId, orgId)))
+        .where(and(eq(groups.publicId, groupPublicId), orgScope(groups.organizationId, orgId ?? null)))
         .limit(1);
       if (!g) throw new ValidationError("Tag not found");
       return g.id;
@@ -282,7 +286,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
     sortOrder: g.sortOrder,
   });
   const ownedGroup = (publicId: string, orgId?: string | null) =>
-    and(eq(groups.publicId, publicId), orgScope(groups.organizationId, orgId));
+    and(eq(groups.publicId, publicId), ownedBy(groups.organizationId, orgId));
 
   const toType = (r: typeof types.$inferSelect): DeliveryType => ({
     id: r.id,
@@ -386,14 +390,14 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
         const [self] = await tx
           .select({ id: strategyTable.id, groupId: strategyTable.groupId, connectionId: strategyTable.connectionId, organizationId: strategyTable.organizationId })
           .from(strategyTable)
-          .where(and(eq(strategyTable.publicId, publicId), orgScope(strategyTable.organizationId, orgId)))
+          .where(and(eq(strategyTable.publicId, publicId), ownedBy(strategyTable.organizationId, orgId)))
           .limit(1);
         if (!self) throw new ValidationError("Delivery strategy not found");
         const targets = others.length
           ? await tx
               .select({ id: strategyTable.id, groupId: strategyTable.groupId, connectionId: strategyTable.connectionId })
               .from(strategyTable)
-              .where(and(inArray(strategyTable.publicId, others), orgScope(strategyTable.organizationId, orgId)))
+              .where(and(inArray(strategyTable.publicId, others), ownedBy(strategyTable.organizationId, orgId)))
           : [];
         if (targets.length !== others.length) throw new ValidationError("Delivery strategy not found");
         if (targets.some((t) => t.groupId !== self.groupId)) throw new ValidationError("Strategies can only connect within their own tag");
@@ -492,7 +496,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
         ? await db
             .update(zones)
             .set({ ...located, updatedAt: Date.now(), updatedBy: by })
-            .where(and(eq(zones.publicId, input.publicId), orgScope(zones.organizationId, orgId)))
+            .where(and(eq(zones.publicId, input.publicId), ownedBy(zones.organizationId, orgId)))
             .returning()
         : await db.insert(zones).values({ ...located, organizationId: orgId ?? null, createdBy: by, updatedBy: by }).returning();
       if (!row) throw new ValidationError("Zone not found");
@@ -515,7 +519,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
       const [row] = await db
         .update(zones)
         .set({ active: false, updatedAt: Date.now(), updatedBy: await actor() })
-        .where(and(eq(zones.publicId, publicId), orgScope(zones.organizationId, orgId)))
+        .where(and(eq(zones.publicId, publicId), ownedBy(zones.organizationId, orgId)))
         .returning({ id: zones.id });
       if (!row) throw new ValidationError("Zone not found");
       await audit({ entity: "delivery_zones", entityPublicId: publicId, operation: "update", changes: { active: false } });
@@ -526,14 +530,14 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
       const [zone] = await db
         .select({ id: zones.id })
         .from(zones)
-        .where(and(eq(zones.publicId, zonePublicId), orgScope(zones.organizationId, orgId)))
+        .where(and(eq(zones.publicId, zonePublicId), ownedBy(zones.organizationId, orgId)))
         .limit(1);
       if (!zone) throw new ValidationError("Zone not found");
       const typeRows = typePublicIds.length
         ? await db
             .select({ id: types.id })
             .from(types)
-            .where(and(inArray(types.publicId, typePublicIds), orgScope(types.organizationId, orgId)))
+            .where(and(inArray(types.publicId, typePublicIds), orgScope(types.organizationId, orgId ?? null)))
         : [];
       if (typeRows.length !== new Set(typePublicIds).size) throw new ValidationError("Unknown delivery type");
       const by = await actor();
@@ -576,7 +580,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
         const [row] = await db
           .update(types)
           .set({ ...values, updatedAt: Date.now(), updatedBy: by })
-          .where(and(eq(types.publicId, input.publicId), orgScope(types.organizationId, orgId)))
+          .where(and(eq(types.publicId, input.publicId), ownedBy(types.organizationId, orgId)))
           .returning();
         if (!row) throw new ValidationError("Delivery type not found");
         await audit({ entity: "delivery_types", entityPublicId: row.publicId, operation: "update", changes: values });
@@ -597,7 +601,7 @@ export function createDeliveryService(deps: DeliveryServiceDeps) {
       const [row] = await db
         .update(types)
         .set({ active: false, updatedAt: Date.now(), updatedBy: await actor() })
-        .where(and(eq(types.publicId, publicId), orgScope(types.organizationId, orgId)))
+        .where(and(eq(types.publicId, publicId), ownedBy(types.organizationId, orgId)))
         .returning({ id: types.id });
       if (!row) throw new ValidationError("Delivery type not found");
       await audit({ entity: "delivery_types", entityPublicId: publicId, operation: "update", changes: { active: false } });
