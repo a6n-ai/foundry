@@ -1,0 +1,28 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest"
+import { cleanup, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
+import { Description, DescriptionList } from "./description"
+
+afterEach(cleanup)
+
+describe("Description", () => {
+  it("renders a term and its value inside one list", () => {
+    const { container } = render(
+      <DescriptionList>
+        <Description title="Region" content="Mumbai" />
+        <Description title="Plan" content={null} />
+        <Description title="Retries" content={0} />
+      </DescriptionList>
+    )
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
+    expect([...container.querySelectorAll("dt")].map((n) => n.textContent)).toEqual(["Region", "Plan", "Retries"])
+    expect([...container.querySelectorAll("dd")].map((n) => n.textContent)).toEqual(["Mumbai", "—", "0"])
+  })
+
+  it("makes its own list when alone and offers the tooltip from a named control", () => {
+    const { container } = render(<Description title="Section Title" content="Data" tooltip="What this is." />)
+    expect(container.querySelector("dl dt")).toHaveTextContent("Section Title")
+    expect(screen.getByRole("button", { name: "About Section Title" })).toBeInTheDocument()
+  })
+})
