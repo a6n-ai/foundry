@@ -127,7 +127,6 @@ export function RolesScreen({
   canUpdate,
   canDelete,
   actions,
-  permissionCount = (n) => countOf(n, "permission"),
   errorText,
   onChanged,
 }: Host & {
@@ -138,7 +137,6 @@ export function RolesScreen({
   canUpdate: boolean
   canDelete: boolean
   actions: RoleActions
-  permissionCount?: (n: number) => string
 }) {
   const [dialog, setDialog] = useState<Mode | null>(null)
   const remove = (name: string) => void runAction(() => actions.remove(name), `Role ${name} deleted`, async () => onChanged(), errorText)
@@ -160,7 +158,7 @@ export function RolesScreen({
                   {r.builtIn ? <Badge variant="outline">Built-in</Badge> : null}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {permissionCount(r.permissions.length)} · {countOf(r.memberCount, "member")}
+                  {countOf(r.permissions.length, "permission")} · {countOf(r.memberCount, "member")}
                 </span>
               </div>
               {r.builtIn ? null : (

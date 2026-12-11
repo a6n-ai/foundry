@@ -81,10 +81,6 @@ describe("RolesScreen", () => {
     expect(screen.getByText("1 permission · 1 member")).toBeInTheDocument()
   })
 
-  it("permissionCount replaces the permission copy", () => {
-    setup({ permissionCount: (n) => `${n} permissions` })
-    expect(screen.getByText("1 permissions · 1 member")).toBeInTheDocument()
-  })
 
   it("controls the viewer lacks are absent", async () => {
     setup({ canCreate: false, canUpdate: false })
