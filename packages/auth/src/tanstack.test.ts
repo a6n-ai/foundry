@@ -38,6 +38,11 @@ describe("workerAuthOptions", () => {
     expect(o.session!.cookieCache).toEqual({ enabled: false });
   });
 
+  it("stores sign-in codes hashed", () => {
+    const otp = workerAuthOptions(input()).plugins!.find((p) => p.id === "email-otp") as { options?: unknown };
+    expect(otp.options).toMatchObject({ storeOTP: "hashed" });
+  });
+
   it("refuses to build without a secret or base URL", () => {
     expect(() => workerAuthOptions(input({ secret: undefined }))).toThrow("BETTER_AUTH_SECRET is missing");
     expect(() => workerAuthOptions(input({ baseURL: undefined }))).toThrow("BETTER_AUTH_URL is missing");

@@ -141,6 +141,8 @@ export function workerAuthOptions(input: WorkerAuthInput) {
       organization({ ...input.organization, allowUserToCreateOrganization: false }),
       emailOTP({
         disableSignUp: true,
+        // A database read must not yield a usable code.
+        storeOTP: "hashed",
         // Resolved at send time so a missing Relay binding never breaks password sign-in.
         sendVerificationOTP: async ({ email, otp, type }) => {
           // Silent for removed users: no code, and no difference a caller can observe.
