@@ -1,12 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { THEME_STORAGE_KEY } from "@foundry/themes"
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 import { cn } from "../cn"
 import { localStore } from "../safe-storage"
 import { ToggleGroup, ToggleGroupItem } from "../toggle-group"
 import { resolveTheme, type ThemePref } from "./theme"
+
+const noSubscribe = () => () => {}
 
 const isPref = (v: string | null): v is ThemePref =>
   v === "light" || v === "system" || v === "dark"
@@ -37,22 +39,25 @@ export function ThemeSwitcher({
   small = false,
   disabled = false,
   value: controlledValue,
-  defaultValue = "system",
+  defaultValue = "dark",
   onChange,
   themeKey = THEME_STORAGE_KEY,
   className,
 }: ThemeSwitcherProps) {
-  const [innerValue, setInnerValue] = useState<ThemePref>(defaultValue)
-  const theme = controlledValue ?? innerValue
+  // The server snapshot keeps hydration matching; a client-only mount reads storage on the first render.
+  const stored = useSyncExternalStore(noSubscribe, () => localStore.get(themeKey), () => null)
+  const [picked, setPicked] = useState<ThemePref | null>(null)
+  const theme = controlledValue ?? picked ?? (isPref(stored) ? stored : defaultValue)
+
+  // The boot script already themed the page, so mounting applies nothing.
+  const lastControlled = useRef(controlledValue)
+  useEffect(() => {
+    if (lastControlled.current === controlledValue) return
+    lastControlled.current = controlledValue
+    if (controlledValue) applyTheme(controlledValue)
+  }, [controlledValue])
 
   useEffect(() => {
-    if (controlledValue !== undefined) return
-    const stored = localStore.get(themeKey)
-    if (isPref(stored)) setInnerValue(stored)
-  }, [controlledValue, themeKey])
-
-  useEffect(() => {
-    applyTheme(theme)
     if (theme !== "system") return
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
     const mq = window.matchMedia("(prefers-color-scheme: dark)")
@@ -63,7 +68,7 @@ export function ThemeSwitcher({
 
   function handleValueChange(next: string) {
     if (!isPref(next)) return
-    if (controlledValue === undefined) setInnerValue(next)
+    setPicked(next)
     localStore.set(themeKey, next)
     applyTheme(next)
     onChange?.(next)

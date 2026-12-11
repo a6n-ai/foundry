@@ -81,9 +81,9 @@ export function Snippet({
   async function handleCopy() {
     if (isEmptyString && !copyText) return
     try {
-      await navigator.clipboard?.writeText(payload)
+      await navigator.clipboard.writeText(payload)
     } catch {
-      // Clipboard may be unavailable in non-secure environments.
+      return
     }
     if (controlledCopied === undefined) {
       setInnerCopied(true)

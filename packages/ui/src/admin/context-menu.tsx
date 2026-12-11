@@ -174,7 +174,7 @@ export function ContextMenuContent({
   style,
   ...props
 }: ComponentProps<"div">) {
-  const { open, position, close, contentRef } = useContextMenu()
+  const { open, position, close, triggerRef, contentRef } = useContextMenu()
   const [coords, setCoords] = useState(position)
 
   useIsomorphicLayoutEffect(() => {
@@ -208,18 +208,20 @@ export function ContextMenuContent({
         close(false)
       }
     }
+    // Window capture runs first, so a dialog underneath never sees the Escape that closes this menu.
     function handleEscape(e: globalThis.KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault()
+        e.stopPropagation()
         close(true)
       }
     }
 
     document.addEventListener("mousedown", handleOutside)
-    document.addEventListener("keydown", handleEscape)
+    window.addEventListener("keydown", handleEscape, true)
     return () => {
       document.removeEventListener("mousedown", handleOutside)
-      document.removeEventListener("keydown", handleEscape)
+      window.removeEventListener("keydown", handleEscape, true)
     }
   }, [open, close, contentRef])
 
@@ -229,6 +231,12 @@ export function ContextMenuContent({
     onKeyDown?.(e)
     const el = contentRef.current
     if (!el) return
+    if (e.key === "Tab") {
+      // Focus the trigger without cancelling, so the browser's Tab moves on from there, not from the portal.
+      triggerRef.current?.focus()
+      close(false)
+      return
+    }
     const items = Array.from(el.querySelectorAll<HTMLElement>("[role='menuitem']:not([aria-disabled='true'])"))
     if (items.length === 0) return
     const index = items.indexOf(document.activeElement as HTMLElement)
@@ -245,9 +253,6 @@ export function ContextMenuContent({
     } else if (e.key === "End") {
       e.preventDefault()
       items[items.length - 1]?.focus()
-    } else if (e.key === "Escape") {
-      e.preventDefault()
-      close(true)
     }
   }
 
@@ -301,7 +306,7 @@ export function ContextMenuItem({
   onSelect,
   className,
 }: ContextMenuItemProps) {
-  const { close } = useContextMenu()
+  const { close, triggerRef } = useContextMenu()
   const isDestructive = destructive || variant === "destructive"
 
   const itemClass = cn(
@@ -317,6 +322,8 @@ export function ContextMenuItem({
       e.preventDefault()
       return
     }
+    // Before the callbacks: a dialog they open then remembers the trigger as where to return focus.
+    if (!(e.currentTarget instanceof HTMLAnchorElement)) triggerRef.current?.focus()
     onClick?.(e)
     onSelect?.(value)
     close(false)

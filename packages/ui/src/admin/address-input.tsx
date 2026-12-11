@@ -8,6 +8,7 @@ import { cn } from "../cn"
 import { Input } from "../input"
 import { Label } from "../label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select"
+import { useIsomorphicLayoutEffect } from "../use-isomorphic-layout-effect"
 
 export interface AddressValue {
   country: string
@@ -134,6 +135,7 @@ export function AddressInput({
   const [listOpen, setListOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const searchReqId = useRef(0)
+  const pickedQuery = useRef<string | null>(null)
 
   const countryOptions = countries.includes(country) ? countries : [country, ...countries]
   const showManualFields = !provider || manualOpen || Boolean(current.line1) || hasFieldErrors(errors)
@@ -149,6 +151,12 @@ export function AddressInput({
     commit({ ...current, country, [field]: fieldValue })
   }
 
+  // What a lookup merges into once it resolves: the value and onChange of that moment, not of the click.
+  const latest = useRef({ current, country, commit })
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { current, country, commit }
+  })
+
   useEffect(() => {
     if (!provider) return
     const trimmed = query.trim()
@@ -160,6 +168,9 @@ export function AddressInput({
       setActiveIndex(-1)
       return
     }
+
+    // The query now holds the picked label; searching it would reopen the list.
+    if (query === pickedQuery.current) return
 
     const reqId = ++searchReqId.current
     setSearching(true)
@@ -196,6 +207,9 @@ export function AddressInput({
 
   async function selectSuggestion(suggestion: AddressSuggestion) {
     setListOpen(false)
+    pickedQuery.current = suggestion.label
+    searchReqId.current += 1
+    setSearching(false)
     setQuery(suggestion.label)
     setLookupError(null)
     setManualOpen(true)
@@ -204,7 +218,8 @@ export function AddressInput({
       setResolving(true)
       try {
         const details = await provider.getDetails(suggestion.id)
-        commit({ ...current, country, ...suggestion.address, ...details })
+        const now = latest.current
+        now.commit({ ...now.current, country: now.country, ...suggestion.address, ...details })
       } catch {
         setLookupError("Address details unavailable. Please complete the fields manually.")
       } finally {
@@ -279,7 +294,10 @@ export function AddressInput({
               value={query}
               disabled={disabled}
               className="pl-8 pr-8"
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                pickedQuery.current = null
+                setQuery(e.target.value)
+              }}
               onFocus={() => {
                 if (suggestions.length > 0) setListOpen(true)
               }}

@@ -31,8 +31,12 @@ export function Code({
   const lines = text !== null ? text.split("\n") : null
 
   async function handleCopy() {
-    if (text === null || !navigator.clipboard?.writeText) return
-    await navigator.clipboard.writeText(text)
+    if (text === null) return
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      return
+    }
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }

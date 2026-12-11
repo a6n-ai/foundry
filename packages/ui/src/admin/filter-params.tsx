@@ -85,6 +85,12 @@ export function encodeDateRangeValue(value: DateRangeValue | undefined): string 
   return `${value.from.toISOString()}..${value.to.toISOString()}`
 }
 
+// `new Date("YYYY-MM-DD")` is UTC midnight; a picked day means the local one.
+function parseDay(raw: string, endOfDay = false): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return new Date(raw)
+  return new Date(`${raw}T${endOfDay ? "23:59:59.999" : "00:00:00"}`)
+}
+
 export function decodeDateRangeValue(
   raw: unknown,
   presets: DateRangePreset[] = []
@@ -99,8 +105,8 @@ export function decodeDateRangeValue(
   }
   const parts = raw.split("..")
   if (parts.length !== 2) return undefined
-  const from = new Date(parts[0])
-  const to = new Date(parts[1])
+  const from = parseDay(parts[0])
+  const to = parseDay(parts[1], true)
   if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return undefined
   return { kind: "custom", from, to }
 }
@@ -180,17 +186,27 @@ export function useSearchParamState(): [URLSearchParams, (next: URLSearchParams)
   const setSearchParams = useCallback(
     (next: URLSearchParams) => {
       if (routerNavigate) {
-        const record: ConsoleSearch = {}
-        for (const key of new Set(next.keys())) {
-          const all = next.getAll(key)
-          record[key] = all.length > 1 ? all : all[0]
-        }
-        routerNavigate({ search: record, replace: true })
+        // Only changed keys are written: the rest of the search keeps its numbers, booleans and objects.
+        const changed = [...new Set([...searchParams.keys(), ...next.keys()])].filter(
+          (key) => JSON.stringify(searchParams.getAll(key)) !== JSON.stringify(next.getAll(key))
+        )
+        routerNavigate({
+          search: (prev) => {
+            const merged = { ...prev }
+            for (const key of changed) {
+              const all = next.getAll(key)
+              if (all.length === 0) delete merged[key]
+              else merged[key] = all.length > 1 ? all : all[0]
+            }
+            return merged
+          },
+          replace: true,
+        })
         return
       }
       writeStandaloneSearch(next)
     },
-    [routerNavigate]
+    [routerNavigate, searchParams]
   )
 
   return [searchParams, setSearchParams]
@@ -441,8 +457,8 @@ function FilterOptionsEditor({
                 variant="outline"
                 disabled={!customFrom || !customTo}
                 onClick={() => {
-                  const from = new Date(customFrom)
-                  const to = new Date(customTo)
+                  const from = parseDay(customFrom)
+                  const to = parseDay(customTo, true)
                   if (!Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime())) {
                     onApply({ kind: "custom", from, to })
                   }

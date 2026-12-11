@@ -40,6 +40,18 @@ describe("Combobox", () => {
     expect(input).toHaveValue("")
   })
 
+  it("shows the label when options load after the value is set", () => {
+    const ui = (loaded: boolean) => (
+      <Combobox aria-label="Search" value="b">
+        <ComboboxInput />
+        <ComboboxList>{loaded ? <ComboboxOption value="b">Two</ComboboxOption> : null}</ComboboxList>
+      </Combobox>
+    )
+    const { rerender } = render(ui(false))
+    rerender(ui(true))
+    expect(screen.getByRole("combobox", { name: "Search" })).toHaveValue("Two")
+  })
+
   it("closes the list when focus leaves", () => {
     render(
       <Combobox aria-label="Search">

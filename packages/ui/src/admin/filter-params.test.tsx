@@ -11,6 +11,8 @@ import {
   type DateRangePreset,
   type FilterParam,
 } from "./filter-params"
+import { ConsoleRouterProvider } from "./router"
+import { createMemoryConsoleRouter } from "./testing"
 
 beforeAll(() => {
   HTMLElement.prototype.showPopover = function () {}
@@ -86,6 +88,56 @@ describe("FilterParamsBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove Branch filter" }))
     await waitFor(() => {
       expect(screen.getByTestId("selected-branch")).toHaveTextContent("none")
+    })
+  })
+
+  it("with a router, writes only the changed keys and leaves other types alone", () => {
+    const search = { page: 2, archived: true, sort: { by: "name" }, deploymentBranch: "main" }
+    const router = createMemoryConsoleRouter({ search })
+    function Demo() {
+      const [, setBranch] = useFilterParam(branchFilter)
+      return <button onClick={() => setBranch("canary")}>canary</button>
+    }
+    render(
+      <ConsoleRouterProvider router={router}>
+        <Demo />
+      </ConsoleRouterProvider>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "canary" }))
+
+    const update = router.calls[0].search
+    const result = typeof update === "function" ? update({ ...search, added: 1 }) : update
+    expect(result).toEqual({ ...search, added: 1, deploymentBranch: "canary" })
+  })
+
+  it("reads a custom YYYY-MM-DD range as local days, to the end of the last one", () => {
+    const decoded = decodeDateRangeValue("2026-03-05..2026-03-07")
+    const parts = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()]
+    expect(parts(decoded!.from)).toEqual([2026, 3, 5, 0, 0])
+    expect(parts(decoded!.to)).toEqual([2026, 3, 7, 23, 59])
+  })
+
+  it("applies a typed custom range as local days", async () => {
+    const range: FilterParam = {
+      key: "Date",
+      type: "date-range",
+      presets: [],
+      persistent: true,
+      label: () => "Date",
+      encode: (v) => ({ date: encodeDateRangeValue(v) }),
+      decode: ({ date }) => decodeDateRangeValue(date),
+    }
+    render(<FilterParamsBar params={[range]} />)
+    fireEvent.click(screen.getByRole("button", { name: /Date/ }))
+    fireEvent.change(await screen.findByLabelText("From date"), { target: { value: "2026-03-05" } })
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-03-07" } })
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }))
+
+    await waitFor(() => {
+      const raw = new URLSearchParams(window.location.search).get("date")
+      const [from, to] = raw!.split("..").map((s) => new Date(s))
+      expect([from.getDate(), from.getHours()]).toEqual([5, 0])
+      expect([to.getDate(), to.getHours()]).toEqual([7, 23])
     })
   })
 

@@ -1,12 +1,26 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { CopyButton } from "./copy-button"
 
 afterEach(cleanup)
 
 describe("CopyButton", () => {
+  it.each([
+    ["rejects", { writeText: vi.fn().mockRejectedValue(new Error("denied")) }],
+    ["is missing", undefined],
+  ])("does not claim success when the clipboard %s", async (_, clipboard) => {
+    Object.assign(navigator, { clipboard })
+    const onCopy = vi.fn()
+    render(<CopyButton textToCopy="lipsum" onCopy={onCopy} />)
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+    })
+    expect(onCopy).not.toHaveBeenCalled()
+    expect(screen.queryByRole("button", { name: "Copied" })).not.toBeInTheDocument()
+  })
+
   it("copies textToCopy to clipboard, shows copied feedback, and calls onCopy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })

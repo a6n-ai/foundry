@@ -1,13 +1,14 @@
 "use client"
 
 import { FrownIcon, LaughIcon, MehIcon, SmileIcon } from "lucide-react"
-import { type FormEvent, type ReactNode, useId, useRef, useState } from "react"
+import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react"
 
 import { Button } from "../button"
 import { cn } from "../cn"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select"
 import { Textarea } from "../textarea"
+import { FormError } from "./form-error"
 
 export type FeedbackEmotion = "amazing" | "good" | "poor" | "terrible"
 
@@ -50,7 +51,6 @@ export function Feedback({
   showTopics = false,
   topics = DEFAULT_TOPICS,
   metadata,
-  dryRun = false,
   prefix,
   suffix,
   onSubmit,
@@ -62,7 +62,9 @@ export function Feedback({
   const [topic, setTopic] = useState<string>("")
   const [message, setMessage] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef<FeedbackEmotion | null>(null)
   const headingId = useId()
   const topicId = useId()
   const inputId = useId()
@@ -71,12 +73,28 @@ export function Feedback({
     setEmotion(undefined)
     setTopic("")
     setMessage("")
+    setError(null)
+  }
+
+  function pick(value: FeedbackEmotion) {
+    // Inline mode moves the radios into the form on first pick, so focus follows after the render.
+    pendingFocus.current = value
+    setEmotion(value)
+    if (type === "inline") setOpen(true)
+  }
+
+  function handleRadioKeyDown(e: KeyboardEvent, index: number) {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    pick(EMOTIONS[(index + step + EMOTIONS.length) % EMOTIONS.length].value)
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (submitting || (!message.trim() && !emotion)) return
     setSubmitting(true)
+    setError(null)
     try {
       await onSubmit?.({
         emotion,
@@ -91,8 +109,8 @@ export function Feedback({
         // Return focus to the trigger so keyboard users stay oriented after the panel closes.
         requestAnimationFrame(() => triggerRef.current?.focus())
       }
-    } catch (err) {
-      if (!dryRun) throw err
+    } catch {
+      setError("Couldn’t send feedback. Try again.")
     } finally {
       setSubmitting(false)
     }
@@ -100,22 +118,27 @@ export function Feedback({
 
   const emotionRow = (
     <div role="radiogroup" aria-label="Rating" className="flex items-center gap-1">
-      {EMOTIONS.map(({ value, label: emotionLabel, Icon }) => {
+      {EMOTIONS.map(({ value, label: emotionLabel, Icon }, index) => {
         const selected = emotion === value
         return (
           <Button
             key={value}
+            ref={(el: HTMLElement | null) => {
+              if (el && pendingFocus.current === value) {
+                pendingFocus.current = null
+                el.focus()
+              }
+            }}
             type="button"
+            tabIndex={(emotion ? selected : index === 0) ? 0 : -1}
+            onKeyDown={(e) => handleRadioKeyDown(e, index)}
             variant={selected ? "secondary" : "ghost"}
             size="icon"
             role="radio"
             aria-checked={selected}
             aria-label={emotionLabel}
             disabled={disabled}
-            onClick={() => {
-              setEmotion(value)
-              if (type === "inline") setOpen(true)
-            }}
+            onClick={() => pick(value)}
           >
             <Icon aria-hidden="true" />
           </Button>
@@ -157,6 +180,8 @@ export function Feedback({
         rows={3}
         onChange={(e) => setMessage(e.target.value)}
       />
+
+      <FormError error={error} />
 
       <div className="flex items-center justify-end gap-2">
         {type === "inline" ? (

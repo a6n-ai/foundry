@@ -6,7 +6,46 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 
 afterEach(cleanup)
 
+function open(onOpenChange?: (open: boolean) => void) {
+  render(
+    <ContextMenu onOpenChange={onOpenChange}>
+      <ContextMenuTrigger>Right click here</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>Copy URL</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+  const trigger = screen.getByText("Right click here")
+  fireEvent.contextMenu(trigger)
+  return trigger
+}
+
 describe("ContextMenu", () => {
+  it("closes on Tab and leaves focus on the trigger so Tab carries on from there", () => {
+    const trigger = open()
+    const notCancelled = fireEvent.keyDown(screen.getByRole("menuitem"), { key: "Tab" })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(notCancelled).toBe(true)
+  })
+
+  it("returns focus to the trigger after choosing a non-link item", () => {
+    const trigger = open()
+    fireEvent.click(screen.getByRole("menuitem"))
+    expect(trigger).toHaveFocus()
+  })
+
+  it("closes once on Escape and keeps the key from a dialog underneath", () => {
+    const onOpenChange = vi.fn()
+    const dialog = vi.fn()
+    open(onOpenChange)
+    document.addEventListener("keydown", dialog)
+    fireEvent.keyDown(screen.getByRole("menuitem"), { key: "Escape" })
+    document.removeEventListener("keydown", dialog)
+    expect(onOpenChange.mock.calls.filter(([next]) => next === false)).toHaveLength(1)
+    expect(dialog).not.toHaveBeenCalled()
+  })
+
   it("opens on right click, activates enabled items, respects disabled items, and closes on Escape", () => {
     const onSelect = vi.fn()
     const onDisabled = vi.fn()

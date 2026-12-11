@@ -38,9 +38,9 @@ export function CopyButton({
   async function handleCopy(event: React.MouseEvent<HTMLButtonElement>) {
     onClick?.(event)
     try {
-      await navigator.clipboard?.writeText(value)
+      await navigator.clipboard.writeText(value)
     } catch {
-      // Clipboard may be unavailable in non-secure contexts; still surface feedback for callback flow.
+      return
     }
     setCopied(true)
     onCopy?.()

@@ -140,11 +140,12 @@ export function Combobox({
     }
   }, [])
 
+  // visibleOptions: options that load after the value is set bring their labels with them.
   useEffect(() => {
     if (!isFiltering) {
       setQuery(getLabel(selectedValue))
     }
-  }, [selectedValue, isFiltering, getLabel])
+  }, [selectedValue, isFiltering, getLabel, visibleOptions])
 
   useEffect(() => {
     function handlePointerDown(e: MouseEvent) {

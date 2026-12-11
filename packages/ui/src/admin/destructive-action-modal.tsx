@@ -44,23 +44,36 @@ export function DestructiveActionModal({
   error,
 }: DestructiveActionModalProps) {
   const [typed, setTyped] = useState("")
+  const [pending, setPending] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const matches = typed === verificationPhrase
+  const matches = verificationPhrase !== "" && typed === verificationPhrase
+  const busy = loading || pending
 
   useEffect(() => {
-    if (!open) setTyped("")
+    if (open) return
+    setTyped("")
+    setFailure(null)
   }, [open])
 
-  function submitIfReady() {
-    if (!matches || loading) return
-    void onConfirm()
+  async function submitIfReady() {
+    if (!matches || busy) return
+    setPending(true)
+    setFailure(null)
+    try {
+      await onConfirm()
+    } catch (err) {
+      setFailure(err instanceof globalThis.Error && err.message ? err.message : "Something went wrong. Try again.")
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next && !loading) onCancel()
+        if (!next && !busy) onCancel()
       }}
     >
       <AlertDialogContent initialFocus={() => inputRef.current}>
@@ -72,15 +85,15 @@ export function DestructiveActionModal({
         <DestructiveConfirmationInput
           ref={inputRef}
           value={typed}
-          disabled={loading}
+          disabled={busy}
           verificationPhrase={verificationPhrase}
           verificationLabel={verificationLabel}
-          error={error}
+          error={error ?? failure}
           onChange={(e) => setTyped(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault()
-              submitIfReady()
+              void submitIfReady()
             }
           }}
         />
@@ -96,7 +109,7 @@ export function DestructiveActionModal({
           <Button
             type="button"
             variant="ghost"
-            disabled={loading}
+            disabled={busy}
             onClick={onCancel}
           >
             {cancelLabel}
@@ -104,11 +117,11 @@ export function DestructiveActionModal({
           <Button
             type="button"
             variant="destructive"
-            disabled={!matches || loading}
-            aria-busy={loading || undefined}
-            onClick={submitIfReady}
+            disabled={!matches || busy}
+            aria-busy={busy || undefined}
+            onClick={() => void submitIfReady()}
           >
-            {loading ? <Spinner size="sm" aria-hidden="true" /> : null}
+            {busy ? <Spinner size="sm" aria-hidden="true" /> : null}
             <span>{confirmLabel}</span>
           </Button>
         </AlertDialogFooter>
