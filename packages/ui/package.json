@@ -12,6 +12,15 @@
     "./use-debounced-async": "./src/use-debounced-async.ts",
     "./stale-deploy": "./src/stale-deploy.ts",
     "./api-fetch": "./src/api-fetch.ts",
+    "./admin/filters": "./src/admin/filters.ts",
+    "./admin/theme": "./src/admin/theme.ts",
+    "./admin/nav": "./src/admin/nav.ts",
+    "./admin/run-action": "./src/admin/run-action.ts",
+    "./admin/error-text": "./src/admin/error-text.ts",
+    "./admin/use-url-filter": "./src/admin/use-url-filter.ts",
+    "./admin/search-param": "./src/admin/search-param.ts",
+    "./admin/org/types": "./src/admin/org/types.ts",
+    "./admin/org/members": "./src/admin/org/members/index.tsx",
     "./*": "./src/*.tsx"
   },
   "scripts": {
