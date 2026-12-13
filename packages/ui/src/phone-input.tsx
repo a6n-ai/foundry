@@ -52,9 +52,39 @@ type CountrySelectProps = {
   options: CountrySelectOption[];
 };
 
+// What people type for these, and the main country of a shared dial code.
+const MEANT: Record<string, string> = { uk: "GB", usa: "US", "1": "US", "44": "GB", "7": "RU", "61": "AU" }
+
+// Best match first, because Enter takes the first row: name, ISO or dial code, initials ("uae"), part of the name.
+function searchCountries(options: CountrySelectOption[], query: string) {
+  const countries = options.filter((x) => x.value)
+  const q = query.trim().toLowerCase().replace(/^\+/, "")
+  if (!q) return countries
+  const rank = ({ label, value }: CountrySelectOption) => {
+    const name = label.toLowerCase()
+    const dial = String(RPNInput.getCountryCallingCode(value))
+    const words = name.split(/[\s()-]+/).filter(Boolean)
+    if (MEANT[q] === value) return -1
+    if (name.startsWith(q)) return 0
+    if (value.toLowerCase() === q || dial === q) return 1
+    if (words.map((w) => w[0]).join("").startsWith(q)) return 2
+    if (name.includes(q)) return 3
+    return dial.startsWith(q) ? 4 : null
+  }
+  return countries
+    .flatMap((option) => {
+      const score = rank(option)
+      return score === null ? [] : [{ option, score }]
+    })
+    .sort((a, b) => a.score - b.score)
+    .map((m) => m.option)
+}
+
 function CountrySelect({ disabled, value, onChange, options }: CountrySelectProps) {
+  const [query, setQuery] = React.useState("")
   return (
-    <Popover>
+    // This component outlives the popover, so the search is cleared by hand.
+    <Popover onOpenChange={(open) => !open && setQuery("")}>
       <PopoverTrigger
         disabled={disabled}
         render={<Button type="button" variant="outline" className="flex gap-1 rounded-e-none rounded-s-md px-3" />}
@@ -63,14 +93,13 @@ function CountrySelect({ disabled, value, onChange, options }: CountrySelectProp
         <ChevronsUpDown className={cn("-mr-2 size-4 opacity-50", disabled ? "hidden" : "opacity-100")} />
       </PopoverTrigger>
       <PopoverContent className="w-[300px] p-0">
-        <Command>
-          <CommandInput placeholder="Search country..." />
+        <Command shouldFilter={false}>
+          <CommandInput placeholder="Search country..." value={query} onValueChange={setQuery} />
           <CommandEmpty>No country found.</CommandEmpty>
           <CommandList>
             <ScrollArea className="h-72">
               <CommandGroup>
-                {options
-                  .filter((x) => x.value)
+                {searchCountries(options, query)
                   .map((option) => (
                     <CommandItem
                       key={option.value}
