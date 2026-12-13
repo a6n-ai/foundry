@@ -4,6 +4,7 @@ import { Button } from "../button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../dropdown-menu"
 import { MoreHorizontalIcon } from "lucide-react"
 import { ConsoleLink, type ConsoleSearch } from "./router"
+import { Tooltip } from "./tooltip"
 
 export type RowAction = {
   label: string
@@ -31,9 +32,11 @@ export function RowMenu({ actions, label }: { actions: RowAction[]; label: strin
   )
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={label} />}>
-        <MoreHorizontalIcon />
-      </DropdownMenuTrigger>
+      <Tooltip text="Actions">
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={label} />}>
+          <MoreHorizontalIcon />
+        </DropdownMenuTrigger>
+      </Tooltip>
       <DropdownMenuContent align="end">
         {normal.map(item)}
         {normal.length > 0 && destructive.length > 0 ? <DropdownMenuSeparator /> : null}
