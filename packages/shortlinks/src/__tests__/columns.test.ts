@@ -20,3 +20,10 @@ describe("code rules", () => {
     expect(assertInAppPath("/plan?a=1")).toBe("/plan?a=1");
   });
 });
+
+describe("assertInAppPath output", () => {
+  // Each of these parses as same-origin but normalises to "//evil.test", which a browser follows off the site.
+  it.each(["/.//evil.test", "/..//evil.test", "/%2e//evil.test", "/.\\/evil.test", "/a/..//evil.test"])("refuses %s", (target) => {
+    expect(() => assertInAppPath(target)).toThrow();
+  });
+});

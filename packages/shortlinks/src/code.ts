@@ -35,5 +35,8 @@ export function assertInAppPath(target: string): string {
   if (url.origin !== BASE || target.startsWith("//") || target.startsWith("/\\")) {
     throw new Error(`short link target must be an in-app path, got "${target.slice(0, 40)}"`);
   }
-  return url.pathname + url.search + url.hash;
+  const path = url.pathname + url.search + url.hash;
+  // "/.//host" passes the checks above and normalises to "//host", so the result is checked too.
+  if (path.startsWith("//")) throw new Error(`short link target must be an in-app path, got "${target.slice(0, 40)}"`);
+  return path;
 }
