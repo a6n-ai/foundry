@@ -6,6 +6,8 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./code": "./src/code.ts",
+    "./columns": "./src/columns.ts",
     "./schema": "./src/schema.ts"
   },
   "types": "./src/index.ts",
