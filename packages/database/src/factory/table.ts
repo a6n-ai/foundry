@@ -10,7 +10,8 @@ export type Predicate = { kind: "notNull"; col: AnyCol } | { kind: "sql"; fn: Sq
 export interface IndexEntry {
   type: "index" | "unique";
   name: string;
-  cols: AnyCol[];
+  /** A column, or a function building an SQL expression from the built columns (D1 and Postgres only). */
+  cols: (AnyCol | SqlFn)[];
   predicate?: Predicate;
 }
 export interface CheckEntry {
@@ -22,7 +23,7 @@ export type Extra = IndexEntry | CheckEntry;
 
 class IndexBuilder {
   constructor(private type: "index" | "unique", private name: string) {}
-  on(...cols: AnyCol[]) {
+  on(...cols: (AnyCol | SqlFn)[]) {
     return new IndexDef({ type: this.type, name: this.name, cols });
   }
 }
@@ -63,8 +64,9 @@ export function defineTable<const N extends string, C extends Record<string, Any
   const entries = (extras?.(columns) ?? []).map((e) => (e instanceof IndexDef ? e.entry : e));
   for (const e of entries) {
     if (e.type === "check") continue;
-    const cols = [...e.cols, ...(e.predicate?.kind === "notNull" ? [e.predicate.col] : [])];
-    for (const col of e.cols) {
+    const plain = e.cols.filter((x): x is AnyCol => typeof x !== "function");
+    const cols = [...plain, ...(e.predicate?.kind === "notNull" ? [e.predicate.col] : [])];
+    for (const col of plain) {
       if (col.spec.kind === "text" || col.spec.kind === "json") {
         throw new Error(`${name}.${e.name}: c.${col.spec.kind} column "${col.spec.name}" cannot be indexed (MySQL); use c.string`);
       }
