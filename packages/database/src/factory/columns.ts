@@ -1,7 +1,7 @@
 import { makePublicId } from "../ids";
 
 export type ColKind =
-  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json" | "decimal" | "alias";
+  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json" | "decimal" | "alias" | "real";
 
 export interface ColSpec {
   kind: ColKind;
@@ -79,6 +79,8 @@ export const c = {
   /** Read-only mirror of another column of the same table (D1: a virtual generated column). Never written. */
   alias: (name: string, of: string) =>
     mk<string, "alias">("alias", name, { of }).notNull() as unknown as Col<string, true, true, "alias">, // "has default": inserts leave it out
+  /** A measured float (coordinates, not money): number in the app, double precision / real / double in the database. */
+  real: (name: string) => mk<number, "real">("real", name),
   decimal: (name: string, scale: number) => mk<string, "decimal">("decimal", name, { scale }),
   base(prefix: string) {
     return {

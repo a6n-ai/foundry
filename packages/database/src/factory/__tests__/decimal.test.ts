@@ -75,3 +75,18 @@ describe("c.alias", () => {
     expect((await db.select().from(t))[0]).toEqual({ id: "thg_a", publicId: "thg_a" });
   });
 });
+
+describe("c.real", () => {
+  it("round-trips a measured number exactly and maps to the native float type", async () => {
+    const place = defineTable("place", { id: c.id("plc"), lat: c.real("lat").notNull(), lng: c.real("lng") });
+    const t = buildTables({ place }, "sqlite").place;
+    const db = drizzle({ connection: { url: ":memory:" } });
+    await db.run(sql`create table place (id text primary key, lat real not null, lng real)`);
+    await db.insert(t).values({ lat: 51.044733 });
+    const [row] = await db.select().from(t);
+    expect(row.lat).toBe(51.044733);
+    expect(row.lng).toBeNull();
+    expect(pgCfg(buildTables({ place }, "pg").place).columns.map((x) => x.getSQLType())).toEqual(["text", "double precision", "double precision"]);
+    expect(sqliteCfg(t).columns.map((x) => x.getSQLType())).toEqual(["text", "real", "real"]);
+  });
+});
