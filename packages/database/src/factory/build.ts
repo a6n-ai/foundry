@@ -170,6 +170,9 @@ export function buildTables<D extends Dialect, T extends Record<string, TableDef
   if (dialect === "mysql") {
     for (const def of Object.values(defs)) {
       for (const e of def.extras) {
+        if (e.type !== "check" && e.cols.some((x) => typeof x === "function")) {
+          throw new Error(`${def.name}.${e.name}: MySQL does not support an expression index`);
+        }
         if (e.type !== "check" && e.predicate && e.predicate.kind !== "notNull") {
           throw new Error(`${def.name}.${e.name}: MySQL supports only an IS NOT NULL partial index`);
         }
