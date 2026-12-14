@@ -6,7 +6,7 @@ import { c } from "@foundry/database/factory";
  * The store in `./db` is typed for Postgres; a D1 app writes the same two upserts with `onConflictDoUpdate`.
  */
 export const reviewNudgeColumns = () => ({
-  email: c.text("email").notNull(),
+  email: c.string("email", 255).notNull(),
   sentAt: c.timestamp("sent_at"),
   doneAt: c.timestamp("done_at"),
   createdAt: c.timestamp("created_at").notNull().$defaultFn(() => new Date()),

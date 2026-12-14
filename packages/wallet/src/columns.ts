@@ -11,8 +11,8 @@ export const walletLedgerColumns = () => ({
   direction: c.string("direction", 16).notNull(),
   /** Set on earn, null on spend. */
   eventType: c.string("event_type", 64),
-  sourceType: c.text("source_type").notNull(),
-  sourceId: c.text("source_id").notNull(),
+  sourceType: c.string("source_type", 32).notNull(),
+  sourceId: c.string("source_id", 128).notNull(),
   /** Always positive; direction gives the sign. */
   coins: c.int("coins").notNull(),
   memo: c.text("memo"),
@@ -27,6 +27,6 @@ export const eventPayoutColumns = () => ({
 });
 
 export const coinRateColumns = () => ({
-  currency: c.text("currency").notNull(),
+  currency: c.string("currency", 8).notNull(),
   valuePerCoin: c.decimal("value_per_coin", 4).notNull(),
 });

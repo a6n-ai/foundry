@@ -24,7 +24,7 @@ export const deliveryZoneColumns = () => ({
 });
 
 export const deliveryTypeColumns = () => ({
-  key: c.text("key").notNull(),
+  key: c.string("key", 64).notNull(),
   label: c.text("label").notNull(),
   description: c.text("description"),
   requiresAddress: c.bool("requires_address").notNull().default(true),
@@ -49,7 +49,7 @@ export const deliveryChargeConfigColumns = () => ({
 });
 
 const ruleColumns = () => ({
-  name: c.text("name").notNull(),
+  name: c.string("name", 120).notNull(),
   description: c.text("description"),
   chargeType: c.string("charge_type", 16).$type<DeliveryChargeType>().notNull().default("none"),
   chargeValue: c.decimal("charge_value", 2).notNull().default("0.00"),
