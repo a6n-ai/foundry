@@ -15,7 +15,7 @@ export const fileSystemColumns = () => ({
   fileType: c.string("file_type", 16).notNull().default("file"),
   size: c.time("size"),
   parentId: c.ref("parent_id"),
-  path: c.text("path").notNull().default(""),
+  path: c.string("path", 512).notNull().default(""),
 });
 
 export const filesAccessPathColumns = () => ({
@@ -29,7 +29,7 @@ export const filesAccessPathColumns = () => ({
 
 export const filesSecuredAccessKeyColumns = () => ({
   path: c.text("path").notNull(),
-  accessKey: c.text("access_key").notNull(),
+  accessKey: c.string("access_key", 128).notNull(),
   /** Epoch ms. */
   accessTill: c.time("access_till").notNull(),
   accessLimit: c.time("access_limit"),
