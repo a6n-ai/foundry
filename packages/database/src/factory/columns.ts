@@ -1,7 +1,7 @@
 import { makePublicId } from "../ids";
 
 export type ColKind =
-  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json" | "decimal";
+  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json" | "decimal" | "alias";
 
 export interface ColSpec {
   kind: ColKind;
@@ -9,6 +9,8 @@ export interface ColSpec {
   length?: number;
   /** decimal only: digits after the point. D1 stores the value times 10^scale as an integer. */
   scale?: number;
+  /** alias only: the column this one mirrors. */
+  of?: string;
   notNull: boolean;
   primaryKey: boolean;
   hasDefault: boolean;
@@ -74,6 +76,9 @@ export const c = {
   timestamp: (name: string) => mk<Date, "timestamp">("timestamp", name),
   json: <T>(name: string) => mk<T, "json">("json", name),
   /** A decimal the app reads and writes as a string ("12.50"). Postgres: numeric(12, scale). D1: integer holding value x 10^scale. */
+  /** Read-only mirror of another column of the same table (D1: a virtual generated column). Never written. */
+  alias: (name: string, of: string) =>
+    mk<string, "alias">("alias", name, { of }).notNull() as unknown as Col<string, true, true, "alias">, // "has default": inserts leave it out
   decimal: (name: string, scale: number) => mk<string, "decimal">("decimal", name, { scale }),
   base(prefix: string) {
     return {

@@ -65,3 +65,13 @@ describe("c.decimal columns", () => {
     expect(sqliteCfg(buildTables({ price }, "sqlite").price).columns.map((x) => x.getSQLType())).toEqual(["text", "integer", "integer", "integer"]);
   });
 });
+
+describe("c.alias", () => {
+  it("mirrors another column and is never written", async () => {
+    const t = buildTables({ thing: defineTable("thing", { id: c.id("thg"), publicId: c.alias("public_id", "id") }) }, "sqlite").thing;
+    const db = drizzle({ connection: { url: ":memory:" } });
+    await db.run(sql`create table thing (id text primary key, public_id text generated always as ("id") virtual)`);
+    await db.insert(t).values({ id: "thg_a" });
+    expect((await db.select().from(t))[0]).toEqual({ id: "thg_a", publicId: "thg_a" });
+  });
+});

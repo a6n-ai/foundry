@@ -10,7 +10,7 @@ import { decimalToInt, intToDecimal } from "./decimal";
 import type { AnyCol, Col, ColKind, ColSpec } from "./columns";
 import type { Extra, IndexEntry, TableDef } from "./table";
 
-type DataType<K extends ColKind> = K extends "int" | "time" | "timestamp" ? "number" : K extends "decimal" ? "string" : K extends "bool"
+type DataType<K extends ColKind> = K extends "int" | "time" | "timestamp" ? "number" : K extends "decimal" | "alias" ? "string" : K extends "bool"
   ? "boolean"
   : K extends "json" ? "json" : "string";
 
@@ -84,6 +84,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "timestamp": return sl.integer(n, { mode: "timestamp_ms" });
         case "json": return sl.text(n, { mode: "json" });
         case "decimal": return sqliteDecimal(n, s.scale!);
+        case "alias": return sl.text(n).generatedAlwaysAs(sql.raw(`"${s.of}"`), { mode: "virtual" });
         default: return sl.text(n);
       }
     case "pg":
@@ -95,6 +96,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "timestamp": return tsCol(n);
         case "json": return pg.jsonb(n);
         case "decimal": return pg.numeric(n, { precision: 12, scale: s.scale! });
+        case "alias": return pg.text(n).generatedAlwaysAs(sql.raw(`"${s.of}"`));
         default: return pg.text(n);
       }
     case "mysql":
@@ -108,6 +110,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "timestamp": return tsColMy(n);
         case "json": return my.json(n);
         case "decimal": return my.decimal(n, { precision: 12, scale: s.scale! });
+        case "alias": return my.varchar(n, { length: 32 }).generatedAlwaysAs(sql.raw(`\`${s.of}\``));
       }
   }
 }
