@@ -1,12 +1,14 @@
 import { makePublicId } from "../ids";
 
 export type ColKind =
-  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json";
+  | "id" | "ref" | "string" | "text" | "int" | "bool" | "time" | "timestamp" | "json" | "decimal";
 
 export interface ColSpec {
   kind: ColKind;
   name: string;
   length?: number;
+  /** decimal only: digits after the point. D1 stores the value times 10^scale as an integer. */
+  scale?: number;
   notNull: boolean;
   primaryKey: boolean;
   hasDefault: boolean;
@@ -71,6 +73,8 @@ export const c = {
   time: timeCol,
   timestamp: (name: string) => mk<Date, "timestamp">("timestamp", name),
   json: <T>(name: string) => mk<T, "json">("json", name),
+  /** A decimal the app reads and writes as a string ("12.50"). Postgres: numeric(12, scale). D1: integer holding value x 10^scale. */
+  decimal: (name: string, scale: number) => mk<string, "decimal">("decimal", name, { scale }),
   base(prefix: string) {
     return {
       id: c.id(prefix),
