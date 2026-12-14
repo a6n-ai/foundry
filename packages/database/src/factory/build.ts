@@ -6,10 +6,11 @@ import type { SQLiteColumn, SQLiteTableWithColumns } from "drizzle-orm/sqlite-co
 import type { PgColumn, PgTableWithColumns } from "drizzle-orm/pg-core";
 import type { MySqlColumn, MySqlTableWithColumns } from "drizzle-orm/mysql-core";
 import type { Dialect } from "../types";
+import { decimalToInt, intToDecimal } from "./decimal";
 import type { AnyCol, Col, ColKind, ColSpec } from "./columns";
 import type { Extra, IndexEntry, TableDef } from "./table";
 
-type DataType<K extends ColKind> = K extends "int" | "time" | "timestamp" ? "number" : K extends "bool"
+type DataType<K extends ColKind> = K extends "int" | "time" | "timestamp" ? "number" : K extends "decimal" ? "string" : K extends "bool"
   ? "boolean"
   : K extends "json" ? "json" : "string";
 
@@ -56,6 +57,22 @@ const tsColMy = my.customType<{ data: Date; driverData: number }>({
   fromDriver: (v) => new Date(Number(v)),
 });
 
+// One custom type per scale: drizzle hands toDriver/fromDriver no config, so the scale is closed over.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const sqliteDecimals = new Map<number, (name: string) => any>();
+function sqliteDecimal(name: string, scale: number) {
+  let make = sqliteDecimals.get(scale);
+  if (!make) {
+    make = sl.customType<{ data: string; driverData: number }>({
+      dataType: () => "integer",
+      toDriver: (v) => decimalToInt(v, scale),
+      fromDriver: (v) => intToDecimal(Number(v), scale),
+    });
+    sqliteDecimals.set(scale, make);
+  }
+  return make(name);
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function rawColumn(d: Dialect, s: ColSpec): any {
   const n = s.name;
@@ -66,6 +83,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "bool": return sl.integer(n, { mode: "boolean" });
         case "timestamp": return sl.integer(n, { mode: "timestamp_ms" });
         case "json": return sl.text(n, { mode: "json" });
+        case "decimal": return sqliteDecimal(n, s.scale!);
         default: return sl.text(n);
       }
     case "pg":
@@ -76,6 +94,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "time": return pg.bigint(n, { mode: "number" });
         case "timestamp": return tsCol(n);
         case "json": return pg.jsonb(n);
+        case "decimal": return pg.numeric(n, { precision: 12, scale: s.scale! });
         default: return pg.text(n);
       }
     case "mysql":
@@ -88,6 +107,7 @@ function rawColumn(d: Dialect, s: ColSpec): any {
         case "time": return my.bigint(n, { mode: "number" });
         case "timestamp": return tsColMy(n);
         case "json": return my.json(n);
+        case "decimal": return my.decimal(n, { precision: 12, scale: s.scale! });
       }
   }
 }
