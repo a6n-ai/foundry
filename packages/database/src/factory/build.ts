@@ -149,7 +149,10 @@ export function buildTables<D extends Dialect, T extends Record<string, TableDef
 
   const buildExtra = (t: any, tableName: string, e: Extra) => {
     if (e.type === "check") return kit.check(e.name, e.fn(t));
-    const cols = e.cols.map((col) => t[col._key!]);
+    if (dialect === "mysql" && e.cols.some((x) => typeof x === "function")) {
+      throw new Error(`${tableName}.${e.name}: MySQL does not support an expression index`);
+    }
+    const cols = e.cols.map((col) => (typeof col === "function" ? col(t) : t[col._key!]));
     let b = (e.type === "unique" ? kit.uidx : kit.idx)(e.name).on(...cols);
     const p = (e as IndexEntry).predicate;
     if (p) {
