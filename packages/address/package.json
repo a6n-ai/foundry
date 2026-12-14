@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
+    "./columns": "./src/columns.ts",
     "./service": "./src/service.ts",
     "./hooks": "./src/hooks.ts",
     "./ui": "./src/ui/index.ts"
