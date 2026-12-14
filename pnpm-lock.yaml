@@ -600,6 +600,9 @@ importers:
       '@foundry/commons':
         specifier: workspace:*
         version: link:../commons
+      '@foundry/database':
+        specifier: workspace:*
+        version: link:../database
       '@foundry/ui':
         specifier: workspace:*
         version: link:../ui
