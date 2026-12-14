@@ -11,7 +11,11 @@ const STABLE_MS = 10_000;
 const TOKEN_SKEW_MS = 30_000;
 
 export type RealtimeBootstrap = { url: string; token: string };
-export type OpenChannelOptions = { bootstrap?: RealtimeBootstrap };
+export type OpenChannelOptions = {
+  bootstrap?: RealtimeBootstrap;
+  /** Emit one `message` event on every open after the first, so the caller reloads what it missed. */
+  catchUp?: boolean;
+};
 
 type CachedCred = RealtimeBootstrap & { exp: number };
 
@@ -82,6 +86,12 @@ export function openChannel(
   let pollTimer: ReturnType<typeof setInterval> | undefined;
   let stableTimer: ReturnType<typeof setTimeout> | undefined;
   let bootstrap = opts?.bootstrap;
+  let opened = false;
+
+  const markOpen = () => {
+    if (opts?.catchUp && opened) onEvent({ type: "message", channel });
+    opened = true;
+  };
 
   const clearTransport = () => {
     clearInterval(pingTimer);
@@ -156,6 +166,7 @@ export function openChannel(
         failures = 0;
         backoff = 1_000;
       }, STABLE_MS);
+      markOpen();
     };
     socket.onmessage = (m) => {
       if (m.data === "pong") return;
@@ -167,6 +178,7 @@ export function openChannel(
 
   const openEventSource = () => {
     es = new EventSource(`/api/realtime?channel=${encodeURIComponent(channel)}`);
+    es.onopen = markOpen;
     es.onmessage = (m) => deliver(m.data);
   };
 

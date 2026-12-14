@@ -14,10 +14,11 @@ export function useChannel(
   const ref = useRef(onEvent);
   ref.current = onEvent;
   const bootstrap = opts?.bootstrap;
+  const catchUp = opts?.catchUp;
   useEffect(
-    () => (channel ? openChannel(channel, (e) => ref.current(e), bootstrap ? { bootstrap } : undefined) : undefined),
+    () => (channel ? openChannel(channel, (e) => ref.current(e), { bootstrap, catchUp }) : undefined),
     // bootstrap identity: reconnect when url/token change (shell remint).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [channel, bootstrap?.url, bootstrap?.token],
+    [channel, bootstrap?.url, bootstrap?.token, catchUp],
   );
 }

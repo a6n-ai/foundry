@@ -24,6 +24,7 @@ class FakeWS {
 class FakeES {
   static all: FakeES[] = [];
   closed = false;
+  onopen?: () => void;
   onmessage?: (m: { data: string }) => void;
   constructor(public url: string) {
     FakeES.all.push(this);
@@ -305,6 +306,80 @@ describe("openChannel", () => {
     await flush();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(FakeWS.all[0]!.url).toBe(`wss://rt.test/ws?token=${encodeURIComponent(token)}`);
+  });
+
+  it("a reconnect that opens emits exactly one message event", async () => {
+    const onEvent = vi.fn();
+    fetchMock.mockResolvedValue(ok({ url: "https://rt.test", token: fakeToken() }));
+    openChannel("c", onEvent, { catchUp: true });
+    await flush();
+    FakeWS.all[0]!.onopen!();
+    expect(onEvent).not.toHaveBeenCalled();
+    FakeWS.all[0]!.onclose!();
+    await vi.advanceTimersByTimeAsync(1_000);
+    FakeWS.all[1]!.onopen!();
+    expect(onEvent.mock.calls).toEqual([[{ type: "message", channel: "c" }]]);
+  });
+
+  it("without catchUp a reconnect emits nothing", async () => {
+    const onEvent = vi.fn();
+    fetchMock.mockResolvedValue(ok({ url: "https://rt.test", token: fakeToken() }));
+    openChannel("c", onEvent);
+    await flush();
+    FakeWS.all[0]!.onopen!();
+    FakeWS.all[0]!.onclose!();
+    await vi.advanceTimersByTimeAsync(1_000);
+    FakeWS.all[1]!.onopen!();
+    expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it("a reconnect that fails to open emits nothing", async () => {
+    const onEvent = vi.fn();
+    fetchMock.mockResolvedValue(ok({ url: "https://rt.test", token: fakeToken() }));
+    openChannel("c", onEvent, { catchUp: true });
+    await flush();
+    FakeWS.all[0]!.onopen!();
+    FakeWS.all[0]!.onclose!();
+    await vi.advanceTimersByTimeAsync(1_000);
+    FakeWS.all[1]!.onclose!();
+    expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it("an EventSource opening after a WS session emits one message", async () => {
+    const onEvent = vi.fn();
+    // Undecodable token is not cached, so the reconnect hits the token route again.
+    fetchMock.mockResolvedValueOnce(ok({ url: "https://rt.test", token: "t" })).mockResolvedValue(status(404));
+    openChannel("c", onEvent, { catchUp: true });
+    await flush();
+    FakeWS.all[0]!.onopen!();
+    FakeWS.all[0]!.onclose!();
+    await vi.advanceTimersByTimeAsync(1_000);
+    FakeES.all[0]!.onopen?.();
+    expect(onEvent.mock.calls).toEqual([[{ type: "message", channel: "c" }]]);
+  });
+
+  it("hidden then visible emits one message after the new socket opens", async () => {
+    const listeners = new Map<string, () => void>();
+    const doc = {
+      visibilityState: "visible" as DocumentVisibilityState,
+      addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+    };
+    vi.stubGlobal("document", doc);
+    fetchMock.mockResolvedValue(ok({ url: "https://rt.test", token: fakeToken() }));
+    const onEvent = vi.fn();
+    openChannel("c", onEvent, { catchUp: true });
+    await flush();
+    FakeWS.all[0]!.onopen!();
+
+    doc.visibilityState = "hidden";
+    listeners.get("visibilitychange")!();
+    doc.visibilityState = "visible";
+    listeners.get("visibilitychange")!();
+    await flush();
+    expect(onEvent).not.toHaveBeenCalled();
+    FakeWS.all[1]!.onopen!();
+    expect(onEvent.mock.calls).toEqual([[{ type: "message", channel: "c" }]]);
   });
 
   it("pauses on document hidden and reconnects on visible", async () => {
