@@ -39,6 +39,13 @@ describe("googleAccountHooks", () => {
     expect(d.setImageIfEmpty).toHaveBeenCalledWith(7n, "https://x.test/p");
   });
 
+  it("passes a text user id through when the app has no bigint ids", async () => {
+    const setImageIfEmpty = vi.fn(async (_id: string, _url: string) => {});
+    const hooks = googleAccountHooks<string>({ isEmailVerified: async () => true, setImageIfEmpty, parseId: (raw) => raw });
+    await hooks.create.before({ providerId: "google", userId: "usr_abc", idToken: token({ picture: "https://x.test/p" }) }, null);
+    expect(setImageIfEmpty).toHaveBeenCalledWith("usr_abc", "https://x.test/p");
+  });
+
   it("fails closed on an unverified account when the guard cannot run", async () => {
     await expect(googleAccountHooks(deps()).create.before({ providerId: "google", userId: "7" }, null)).rejects.toThrow(/verify your email/i);
   });
