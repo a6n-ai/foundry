@@ -45,16 +45,19 @@ const NO_TOKENS = { accessToken: null, refreshToken: null, idToken: null };
  * - Google's tokens are never stored (nothing calls a Google API); the photo is
  *   read from the ID token first and set only when the account has none.
  */
-export function googleAccountHooks(deps: {
-  isEmailVerified: (userId: bigint) => Promise<boolean>;
-  setImageIfEmpty: (userId: bigint, url: string) => Promise<void>;
+export function googleAccountHooks<Id = bigint>(deps: {
+  isEmailVerified: (userId: Id) => Promise<boolean>;
+  setImageIfEmpty: (userId: Id, url: string) => Promise<void>;
   onError?: (err: unknown, message: string) => void;
+  /** Reads the Better Auth user id. Defaults to BigInt (Postgres serial ids); a database with text ids passes `(raw) => raw`. */
+  parseId?: (raw: string) => Id;
 }) {
+  const parseId = deps.parseId ?? ((raw: string) => BigInt(raw) as Id);
   return {
     create: {
       before: async <A extends GoogleAccountFields>(acc: A, ctx: RevokeCtx | null | undefined): Promise<{ data: A } | undefined> => {
         if (acc.providerId !== "google") return;
-        const userId = BigInt(acc.userId);
+        const userId = parseId(acc.userId);
         if (ctx) await revokeUnprovenAccountAccess(ctx, String(acc.userId));
         else if (!(await deps.isEmailVerified(userId))) {
           throw new APIError("FORBIDDEN", { message: "Verify your email before connecting Google." });
