@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { normalizeE164, resolveWhatsApp, whatsappConfigSchema, whatsappHref } from "../config";
 
-const defaults = { e164: "16472449813", greeting: "Hi TiffinGrab!" };
+const defaults = { greeting: "Hi TiffinGrab!" };
 const cfg = (over: object) => whatsappConfigSchema.parse(over);
 
 describe("whatsapp config", () => {
-  it("starts uninstalled with the button on and nothing overridden", () => {
+  it("starts uninstalled with the button on and nothing set", () => {
     expect(cfg({})).toEqual({ installed: false, showButton: true, e164: null, greeting: null });
   });
   it("rejects numbers wa.me cannot open", () => {
@@ -19,19 +19,19 @@ describe("whatsapp config", () => {
 });
 
 describe("resolveWhatsApp", () => {
-  it("links to the app defaults and hides the button before the plugin is installed", () => {
-    expect(resolveWhatsApp(cfg({ e164: "14165550123", greeting: "Hello" }), defaults)).toEqual({
-      href: whatsappHref("16472449813", "Hi TiffinGrab!"),
-      showButton: false,
-    });
+  it("has no link and no button before the plugin is installed, whatever is saved", () => {
+    expect(resolveWhatsApp(cfg({ e164: "14165550123", greeting: "Hello" }), defaults)).toEqual({ href: null, showButton: false });
   });
-  it("uses the site's number and greeting once installed, and each falls back on its own", () => {
+  it("has no link and no button without a number", () => {
+    expect(resolveWhatsApp(cfg({ installed: true }), defaults)).toEqual({ href: null, showButton: false });
+  });
+  it("links to the site's number with its greeting, falling back to the default greeting only", () => {
+    expect(resolveWhatsApp(cfg({ installed: true, e164: "14165550123", greeting: "  Hello  " }), defaults).href).toBe(whatsappHref("14165550123", "Hello"));
     expect(resolveWhatsApp(cfg({ installed: true, e164: "14165550123" }), defaults).href).toBe(whatsappHref("14165550123", "Hi TiffinGrab!"));
-    expect(resolveWhatsApp(cfg({ installed: true, greeting: "  Hello  " }), defaults).href).toBe(whatsappHref("16472449813", "Hello"));
   });
-  it("shows the button only when installed and switched on", () => {
-    expect(resolveWhatsApp(cfg({ installed: true }), defaults).showButton).toBe(true);
-    expect(resolveWhatsApp(cfg({ installed: true, showButton: false }), defaults).showButton).toBe(false);
+  it("shows the button only when installed, switched on and the site has a number", () => {
+    expect(resolveWhatsApp(cfg({ installed: true, e164: "14165550123" }), defaults).showButton).toBe(true);
+    expect(resolveWhatsApp(cfg({ installed: true, e164: "14165550123", showButton: false }), defaults).showButton).toBe(false);
   });
   it("encodes the greeting", () => {
     expect(whatsappHref("1", "Hi! I'd like plans")).toBe("https://wa.me/1?text=Hi!%20I'd%20like%20plans");
