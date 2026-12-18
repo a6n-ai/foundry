@@ -112,9 +112,9 @@ export type SwitchControlProps = Omit<React.ComponentProps<typeof ToggleGroupIte
 }
 
 const CONTROL_SIZES: Record<SwitchSize, string> = {
-  small: "h-6 px-2 text-xs",
-  medium: "h-7 px-3 text-sm",
-  large: "h-8 px-3.5 text-sm",
+  small: "h-6 px-2 text-xs pointer-coarse:h-8",
+  medium: "h-7 px-3 text-sm pointer-coarse:h-9",
+  large: "h-8 px-3.5 text-sm pointer-coarse:h-10",
 }
 
 export function SwitchControl({

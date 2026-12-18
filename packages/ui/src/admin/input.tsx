@@ -11,9 +11,9 @@ import { Label } from "./label"
 export type InputSize = "small" | "medium" | "large"
 
 const SIZE_CLASSES: Record<InputSize, string> = {
-  small: "h-7 text-xs",
-  medium: "h-8 text-sm",
-  large: "h-9 text-base",
+  small: "h-7 text-xs pointer-coarse:h-10 pointer-coarse:text-base",
+  medium: "h-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base",
+  large: "h-9 text-base pointer-coarse:h-11",
 }
 
 export type InputProps = Omit<React.ComponentProps<"input">, "size" | "prefix"> & {

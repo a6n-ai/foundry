@@ -202,3 +202,9 @@
 :is(.admin-ui, body:has(.admin-ui)) :is(button, a, [role="button"], [role="row"], [role="menuitem"], tr) {
   transition-property: none;
 }
+/* Touch screens get 44px menu rows; mouse and pen keep the dense desktop rows. */
+@media (pointer: coarse) {
+  .admin-ui, body:has(.admin-ui) {
+    --ui-select-item-height: 2.75rem;
+  }
+}

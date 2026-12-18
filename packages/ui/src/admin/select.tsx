@@ -107,7 +107,7 @@ export function Select({
   }
 
   const triggerSize = size === "small" || size === "sm" ? "sm" : "default"
-  const largeClass = size === "large" ? "h-9 text-base" : undefined
+  const largeClass = size === "large" ? "h-9 pointer-coarse:h-11 text-base" : undefined
 
   const control = (
     <BaseSelect onValueChange={handleValueChange} {...props}>
