@@ -1,0 +1,9 @@
+// Tail Worker: every app Worker lists it in `tail_consumers`; each batch of trace events lands in R2 as gzipped NDJSON.
+{
+  "name": "log-sink",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [{ "binding": "LOGS", "bucket_name": "app-logs" }]
+}
