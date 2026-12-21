@@ -29,7 +29,8 @@ export default {
   async tail(events: TraceItem[], env: Env): Promise<void> {
     if (events.length === 0) return;
     const ndjson = events.map((e) => JSON.stringify(toRow(e))).join("\n") + "\n";
-    const gz = new Blob([ndjson]).stream().pipeThrough(new CompressionStream("gzip"));
+    // R2 put needs a known length, so the gzip stream is read into bytes first.
+    const gz = await new Response(new Blob([ndjson]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
     await env.LOGS.put(toKey(new Date(), crypto.randomUUID()), gz, { httpMetadata: { contentType: "application/x-ndjson", contentEncoding: "gzip" } });
   },
 } satisfies ExportedHandler<Env>;

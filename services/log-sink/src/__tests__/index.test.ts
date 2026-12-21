@@ -29,12 +29,12 @@ describe("log-sink", () => {
   });
 
   it("tail writes one gzipped NDJSON line per event, and nothing for an empty batch", async () => {
-    const puts: { key: string; body: ReadableStream }[] = [];
-    const env = { LOGS: { put: async (key: string, body: ReadableStream) => void puts.push({ key, body }) } } as unknown as { LOGS: R2Bucket };
+    const puts: { key: string; body: ArrayBuffer }[] = [];
+    const env = { LOGS: { put: async (key: string, body: ArrayBuffer) => void puts.push({ key, body }) } } as unknown as { LOGS: R2Bucket };
     await worker.tail([], env);
     expect(puts).toHaveLength(0);
     await worker.tail([item(), item({ outcome: "exception" })], env);
-    const buf = Buffer.from(await new Response(puts[0]!.body).arrayBuffer());
+    const buf = Buffer.from(puts[0]!.body);
     const lines = gunzipSync(buf).toString().trim().split("\n").map((l) => JSON.parse(l));
     expect(lines.map((l) => l.outcome)).toEqual(["ok", "exception"]);
   });
