@@ -1,12 +1,25 @@
-/* The one font setting for every Realm app. .admin-ui always gets it, even inside a page whose root overrides it.
-   Public pages and client apps inherit it from :root and override it by setting --app-font on :root or their own scope,
-   e.g. :root { --app-font: "Outfit Variable", system-ui, sans-serif; }
-   Import after "tailwindcss": @import "@foundry/themes/font.css"; Mono stays --font-mono.
-   Map it in the app with @theme inline { --font-sans: var(--app-font); --font-heading: var(--app-font); }: inline, so the
-   utilities read --app-font where they are used and .admin-ui keeps its own value. */
+/* The one font setting for every Realm app: Allo for text, headings and code.
+   Import after "tailwindcss": @import "@foundry/themes/font.css";
+   Nothing else is needed: font-sans, font-heading and font-mono all read --app-font, and .admin-ui always gets Allo.
+   Public pages and client apps override it on :root, or on their own scope, with:
+     :root { --app-font: "Outfit Variable", system-ui, sans-serif; }
+   Point --app-font back at Allo with var(--allo-font) where one screen of an overriding app should stay on Allo. */
 @import "allo-font/friendly";
 
-:root,
-.admin-ui {
-  --app-font: "Allo", system-ui, sans-serif;
+:root {
+  --allo-font: "Allo", system-ui, sans-serif;
+  --app-font: var(--allo-font);
+}
+
+/* body:has() so menus and dialogs portalled to <body> outside .admin-ui get it too. */
+.admin-ui,
+body:has(.admin-ui) {
+  --app-font: var(--allo-font);
+}
+
+/* inline: the utilities read --app-font where they are used, so an override on a nested scope reaches them. */
+@theme inline {
+  --font-sans: var(--app-font);
+  --font-heading: var(--app-font);
+  --font-mono: var(--app-font);
 }
