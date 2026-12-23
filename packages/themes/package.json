@@ -11,11 +11,18 @@
     "./tokens.css": {
       "style": "./src/tokens.css",
       "default": "./src/tokens.css"
+    },
+    "./font.css": {
+      "style": "./src/font.css",
+      "default": "./src/font.css"
     }
   },
   "types": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "allo-font": "^1.2.5"
   },
   "peerDependencies": {
     "react": "^19"

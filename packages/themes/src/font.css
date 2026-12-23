@@ -1,0 +1,13 @@
+/* The one font setting for every Realm app. Admin uses --app-font as is. Public pages and client apps inherit it
+   and override it by setting --app-font on their own scope, e.g. .public { --app-font: "Outfit Variable", system-ui, sans-serif; }
+   Import after "tailwindcss": @import "@foundry/themes/font.css"; Mono stays --font-mono. */
+@import "allo-font/friendly";
+
+:root {
+  --app-font: "Allo", system-ui, sans-serif;
+}
+
+@theme static {
+  --font-sans: var(--app-font);
+  --font-heading: var(--app-font);
+}
