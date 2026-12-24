@@ -138,3 +138,22 @@ describe("TeamsScreen", () => {
     expect(screen.queryByRole("menuitem", { name: "Delete team" })).not.toBeInTheDocument()
   })
 })
+
+describe("TeamsScreen locked team", () => {
+  it("has no actions menu and says why", () => {
+    render(
+      <TeamsScreen
+        teams={[...teams, { id: "t2", name: "Drivers", members: [], locked: true }]}
+        people={people}
+        canCreate
+        canDelete
+        actions={{ create: ok, rename: ok, remove: ok, addMember: ok, removeMember: ok }}
+        errorText={errorText}
+        onChanged={() => {}}
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Actions for Kitchen" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Actions for Drivers" })).toBeNull()
+    expect(screen.getByText("Managed by roles")).toBeInTheDocument()
+  })
+})

@@ -130,3 +130,21 @@ describe("RolesScreen", () => {
     expect(onChanged).not.toHaveBeenCalled()
   })
 })
+
+describe("RolesScreen read-only view", () => {
+  it("lists each role's action labels by group", () => {
+    setup({
+      showPermissions: true,
+      groups: [{ resource: "stop", label: "Stops", actions: [{ permission: "stop:read", label: "See stops" }, { permission: "stop:create", label: "Add stops" }] }],
+      roles: [{ name: "driver", builtIn: true, permissions: ["stop:read"], memberCount: 0 }],
+    })
+    expect(screen.getByText("Stops: See stops")).toBeInTheDocument()
+    expect(screen.queryByText(/Add stops/)).toBeNull()
+  })
+
+  it("replaces the description and footer", () => {
+    setup({ description: "What each role can do in this workspace.", footer: "Change it under Members." })
+    expect(screen.getByText("What each role can do in this workspace.")).toBeInTheDocument()
+    expect(screen.getByText("Change it under Members.")).toBeInTheDocument()
+  })
+})

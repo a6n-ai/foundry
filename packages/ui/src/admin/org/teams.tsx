@@ -147,14 +147,18 @@ export function TeamsScreen({
                     {t.members.length === 0 ? "No members" : t.members.map((m) => m.name).join(", ")}
                   </span>
                 </div>
-                <RowMenu
-                  label={`Actions for ${t.name}`}
-                  actions={[
-                    { label: "Manage members", onSelect: () => setEditing(t) },
-                    { label: "Rename team", onSelect: () => setNaming(t) },
-                    { label: "Delete team", destructive: true, hidden: !canDelete, onSelect: () => remove(t) },
-                  ]}
-                />
+                {t.locked ? (
+                  <span className="text-sm text-muted-foreground">Managed by roles</span>
+                ) : (
+                  <RowMenu
+                    label={`Actions for ${t.name}`}
+                    actions={[
+                      { label: "Manage members", onSelect: () => setEditing(t) },
+                      { label: "Rename team", onSelect: () => setNaming(t) },
+                      { label: "Delete team", destructive: true, hidden: !canDelete, onSelect: () => remove(t) },
+                    ]}
+                  />
+                )}
               </li>
             ))}
           </ul>

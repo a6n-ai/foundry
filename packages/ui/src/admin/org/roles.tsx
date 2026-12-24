@@ -129,7 +129,13 @@ export function RolesScreen({
   actions,
   errorText,
   onChanged,
+  showPermissions = false,
+  description = "What each role can do in this organisation. Owner, Admin and Member are built in; create your own for anything else.",
+  footer = "People get a role when they are invited, and an admin can change it on Members.",
 }: Host & {
+  showPermissions?: boolean
+  description?: string
+  footer?: string
   roles: RoleRow[]
   groups: PermissionGroup[]
   mine: string[]
@@ -145,8 +151,8 @@ export function RolesScreen({
     <div className="px-4 pb-8">
       <SettingsCard
         title="Roles"
-        description="What each role can do in this organisation. Owner, Admin and Member are built in; create your own for anything else."
-        footer="People get a role when they are invited, and an admin can change it on Members."
+        description={description}
+        footer={footer}
         action={canCreate ? <Button onClick={() => setDialog({ kind: "create" })}>Create role</Button> : undefined}
       >
         <ul className="grid divide-y">
@@ -160,6 +166,16 @@ export function RolesScreen({
                 <span className="text-sm text-muted-foreground">
                   {countOf(r.permissions.length, "permission")} · {countOf(r.memberCount, "member")}
                 </span>
+                {showPermissions
+                  ? groups.map((g) => {
+                      const held = g.actions.filter((a) => r.permissions.includes(a.permission))
+                      return held.length ? (
+                        <span key={g.resource} className="text-sm">
+                          {`${g.label}: ${held.map((a) => a.label).join(", ")}`}
+                        </span>
+                      ) : null
+                    })
+                  : null}
               </div>
               {r.builtIn ? null : (
                 <RowMenu
