@@ -235,3 +235,35 @@ it("two invite forms on one page share no id, and every label points at its own 
   expect(new Set(targets).size).toBe(4)
   for (const target of targets) expect(ids).toContain(target)
 })
+
+describe("MembersScreen for apps with their own rules", () => {
+  it("shows a row that is not manageable as text with no Remove", () => {
+    setup({ manageable: (m) => m.id !== "u2", members: [members[0]!, row("u2", "Bo", { role: "owner" })] })
+    expect(screen.queryByRole("combobox", { name: "Role for Bo" })).toBeNull()
+    expect(screen.queryByRole("button", { name: /actions for bo/i })).toBeNull()
+    expect(screen.getByText("Owner")).toBeInTheDocument()
+  })
+
+  it("drops the Invite and Last sign-in headers when columns are off", () => {
+    setup({ columns: { invite: false, lastSignIn: false } })
+    expect(screen.queryByRole("columnheader", { name: "Invite" })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name: "Last sign-in" })).toBeNull()
+    expect(screen.getByRole("columnheader", { name: "Status" })).toBeInTheDocument()
+  })
+
+  it("sends an empty name and shows the app's footer when askName is off", async () => {
+    const { actions } = setup({ askName: false, inviteFooter: "Ask an owner to change roles." })
+    expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull()
+    expect(screen.getByText("Ask an owner to change roles.")).toBeInTheDocument()
+    type("Email", "cy@x.io")
+    fireEvent.click(screen.getByRole("button", { name: "Invite" }))
+    await waitFor(() => expect(actions.invite).toHaveBeenCalledWith({ email: "cy@x.io", name: "", role: "member" }))
+  })
+
+  it("preselects defaultRole", async () => {
+    const { actions } = setup({ askName: false, defaultRole: "admin" })
+    type("Email", "cy@x.io")
+    fireEvent.click(screen.getByRole("button", { name: "Invite" }))
+    await waitFor(() => expect(actions.invite).toHaveBeenCalledWith({ email: "cy@x.io", name: "", role: "admin" }))
+  })
+})

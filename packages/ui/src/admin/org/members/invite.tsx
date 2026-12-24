@@ -22,15 +22,32 @@ export async function copyLink(link: string) {
 
 export type Invite = (i: { email: string; name: string; role: string }) => Promise<InviteResult>
 
-type InviteProps = Host & { roles: RoleOption[]; invite: Invite }
+export type InviteOptions = {
+  /** Off for apps that take the name from the person's account; `invite` then gets "". */
+  askName?: boolean
+  defaultRole?: string
+  inviteFooter?: string
+}
+
+type InviteProps = Host & InviteOptions & { roles: RoleOption[]; invite: Invite }
 
 type Result = { sent: boolean; inviteLink: string; email: string; reason?: string }
 
 // `inline` renders the form as the members page card: fields in one row, Invite in the card footer.
-export function InviteForm({ done, roles, invite, errorText, onChanged, inline = false }: InviteProps & { done: () => void; inline?: boolean }) {
+export function InviteForm({
+  done,
+  roles,
+  invite,
+  errorText,
+  onChanged,
+  inline = false,
+  askName = true,
+  defaultRole,
+  inviteFooter = "Roles decide what each person can do. Edit them in Roles.",
+}: InviteProps & { done: () => void; inline?: boolean }) {
   const [email, setEmail] = useState("")
   const [name, setName] = useState("")
-  const [role, setRole] = useState(roles.find((r) => r.name === "member")?.name ?? roles[0]?.name ?? "member")
+  const [role, setRole] = useState(defaultRole ?? roles.find((r) => r.name === "member")?.name ?? roles[0]?.name ?? "member")
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
@@ -75,21 +92,23 @@ export function InviteForm({ done, roles, invite, errorText, onChanged, inline =
   }
 
   const form = (
-    <form id={formId} onSubmit={submit} className={inline ? "grid gap-3 sm:grid-cols-[1fr_1fr_auto]" : "grid gap-4"}>
+    <form id={formId} onSubmit={submit} className={inline ? `grid gap-3 ${askName ? "sm:grid-cols-[1fr_1fr_auto]" : "sm:grid-cols-[1fr_auto]"}` : "grid gap-4"}>
       <div className="grid gap-2">
         <Label htmlFor={`${formId}-email`}>Email</Label>
         <Input id={`${formId}-email`} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${formId}-name`}>Name</Label>
-        <Input id={`${formId}-name`} required value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
+      {askName ? (
+        <div className="grid gap-2">
+          <Label htmlFor={`${formId}-name`}>Name</Label>
+          <Input id={`${formId}-name`} required value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <Label>Role</Label>
         <RoleSelect value={role} roles={roles} onChange={setRole} label="Role" />
       </div>
       {inline ? null : <Button type="submit" disabled={pending}>Send invite</Button>}
-      <div className={inline ? "sm:col-span-3" : undefined}>
+      <div className={inline ? "sm:col-span-full" : undefined}>
         <FormError error={error} />
       </div>
     </form>
@@ -99,7 +118,7 @@ export function InviteForm({ done, roles, invite, errorText, onChanged, inline =
     <SettingsCard
       title="Invite Team Members"
       description="They get an email to set a password."
-      footer="Roles decide what each person can do. Edit them in Roles."
+      footer={inviteFooter}
       action={
         <Button type="submit" form={formId} disabled={pending}>
           Invite

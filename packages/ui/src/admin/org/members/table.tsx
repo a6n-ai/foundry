@@ -43,7 +43,9 @@ function InviteStatusBadge({ hasInvite, status }: { hasInvite: boolean; status: 
   )
 }
 
-const columns = <M extends MemberRow>(statuses: Record<string, InviteStatus>, role: (m: M) => ReactNode, extra: Column<M>[]): Column<M>[] => [
+type Shown = { invite?: boolean; lastSignIn?: boolean }
+
+const columns = <M extends MemberRow>(statuses: Record<string, InviteStatus>, role: (m: M) => ReactNode, extra: Column<M>[], shown: Shown = {}): Column<M>[] => [
   {
     header: "Member",
     cell: (m) => (
@@ -69,8 +71,12 @@ const columns = <M extends MemberRow>(statuses: Record<string, InviteStatus>, ro
         <Badge variant="neutral">Removed</Badge>
       ),
   },
-  { header: "Invite", secondary: true, cell: (m) => <InviteStatusBadge hasInvite={m.latestInvite !== null} status={statuses[m.id]} /> },
-  { header: "Last sign-in", secondary: true, cell: (m) => (m.lastSignIn === null ? "—" : <LocalTime at={m.lastSignIn} />) },
+  ...(shown.invite === false
+    ? []
+    : [{ header: "Invite", secondary: true, cell: (m: M) => <InviteStatusBadge hasInvite={m.latestInvite !== null} status={statuses[m.id]} /> }]),
+  ...(shown.lastSignIn === false
+    ? []
+    : [{ header: "Last sign-in", secondary: true, cell: (m: M) => (m.lastSignIn === null ? "—" : <LocalTime at={m.lastSignIn} />) }]),
 ]
 
 export type TeamTableProps<M extends MemberRow> = Host & {
@@ -81,7 +87,7 @@ export type TeamTableProps<M extends MemberRow> = Host & {
   canChangeRoles: boolean
   canRemove: boolean
   actions: {
-    resend(id: string): Promise<InviteResult>
+    resend?(id: string): Promise<InviteResult>
     remove(id: string): Promise<ActionResult>
     changeRole(id: string, role: string): Promise<ActionResult>
   }
@@ -89,6 +95,9 @@ export type TeamTableProps<M extends MemberRow> = Host & {
   rowActions?: (m: M) => RowAction[]
   emptyDescription?: string
   removeDescription?: (m: M) => string
+  /** Who may have their role changed or be removed. Everyone by default. */
+  manageable?: (m: M) => boolean
+  columns?: Shown
 }
 
 export function TeamTable<M extends MemberRow>({
@@ -103,6 +112,8 @@ export function TeamTable<M extends MemberRow>({
   rowActions,
   emptyDescription = "Invite someone above to add them to the team.",
   removeDescription = (m) => `${m.email} loses staff access now. Their account stays, as a customer account.`,
+  manageable = () => true,
+  columns: shown,
   errorText,
   onChanged,
   filtered,
@@ -112,7 +123,7 @@ export function TeamTable<M extends MemberRow>({
 
   async function resend(m: M) {
     try {
-      const res = await actions.resend(m.id)
+      const res = await actions.resend!(m.id)
       if (!res.ok) return void toast.error(errorText(new Error(res.code)))
       if (res.sent) toast.success("Invite sent")
       else toast.error(res.reason ? errorText(new Error(res.reason)) : "The invite could not be sent. Copy the link and send it another way.")
@@ -128,7 +139,7 @@ export function TeamTable<M extends MemberRow>({
   }
 
   const roleCell = (m: M) =>
-    canChangeRoles && m.status === "active" ? (
+    canChangeRoles && m.status === "active" && manageable(m) ? (
       <RoleSelect value={m.role} roles={roles} onChange={(r) => changeRole(m, r)} label={`Role for ${m.name}`} />
     ) : (
       <Badge variant="outline">{roleLabel(m.role)}</Badge>
@@ -137,10 +148,10 @@ export function TeamTable<M extends MemberRow>({
   const menu = (m: M): RowAction[] => {
     const active = m.status === "active"
     return [
-      { label: "Resend invite", onSelect: () => void resend(m), hidden: !active || m.passwordSet },
+      { label: "Resend invite", onSelect: () => void resend(m), hidden: !actions.resend || !active || m.passwordSet },
       { label: "Copy link", onSelect: () => void copyLink(m.inviteLink!), hidden: !m.inviteLink },
       ...(rowActions?.(m) ?? []),
-      { label: "Remove", destructive: true, onSelect: () => setRemoving(m), hidden: !canRemove || !active || m.id === selfId },
+      { label: "Remove", destructive: true, onSelect: () => setRemoving(m), hidden: !canRemove || !active || m.id === selfId || !manageable(m) },
     ]
   }
 
@@ -149,7 +160,7 @@ export function TeamTable<M extends MemberRow>({
       <Panel>
         <ResourceTable
           label="Members"
-          columns={columns(statuses, roleCell, extraColumns)}
+          columns={columns(statuses, roleCell, extraColumns, shown)}
           rows={members}
           rowKey={(m) => m.id}
           rowLabel={(m) => m.name}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { SearchInput, Toolbar } from "../../toolbar"
 import { FilterBar, filterMembers, memberFacets, type MemberSearch } from "./filters"
-import { type Invite, InviteForm } from "./invite"
+import { type Invite, InviteForm, type InviteOptions } from "./invite"
 import type { MemberRow } from "../types"
 import { TeamTable, type TeamTableProps } from "./table"
 
@@ -41,8 +41,11 @@ export function MembersScreen<M extends MemberRow>({
   onSearch,
   actions,
   members,
+  askName,
+  defaultRole,
+  inviteFooter,
   ...table
-}: Omit<TeamTableProps<M>, "actions"> & {
+}: Omit<TeamTableProps<M>, "actions"> & InviteOptions & {
   search: MemberSearch
   onSearch: (next: MemberSearch) => void
   actions: TeamTableProps<M>["actions"] & { invite: Invite }
@@ -52,7 +55,7 @@ export function MembersScreen<M extends MemberRow>({
   const { roles, errorText, onChanged } = table
   return (
     <div className="grid min-w-0 content-start gap-6 px-4 pb-8">
-      <InviteForm key={round} inline roles={roles} invite={actions.invite} errorText={errorText} onChanged={onChanged} done={() => setRound(round + 1)} />
+      <InviteForm key={round} inline roles={roles} invite={actions.invite} errorText={errorText} onChanged={onChanged} done={() => setRound(round + 1)} askName={askName} defaultRole={defaultRole} inviteFooter={inviteFooter} />
       <section aria-label="Members" className="grid [&>div:first-child]:px-0 [&_[data-slot=card-content]]:mx-0 [&_[data-slot=card-content]]:mb-0">
         <Toolbar
           search={<SearchInput value={q} onChange={setQ} placeholder="Search name or email" />}
