@@ -19,7 +19,7 @@ export function PageHeader({
   actions?: ReactNode
   description?: string
 }) {
-  const { appName } = useConsoleShell()
+  const { appName, scope } = useConsoleShell()
   const last = crumbs.length - 1
   const title = crumbs[last]?.label
 
@@ -32,11 +32,20 @@ export function PageHeader({
       <header className="border-b">
         <div className="flex h-14 items-center gap-2 px-3">
           <SidebarTrigger size="icon" className="md:hidden" />
-          <Breadcrumb>
+          {/* A phone has room for the scope and the page; the sections between are in the sidebar. */}
+          <Breadcrumb className={scope ? "max-sm:[&_li:not(:first-child):not(:last-child)]:hidden" : undefined}>
             <BreadcrumbList>
+              {scope ? (
+                <>
+                  <BreadcrumbItem>
+                    <span>{scope}</span>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                </>
+              ) : null}
               {crumbs.map((crumb, i) => (
                 <Fragment key={i}>
-                  {i > 0 ? <BreadcrumbSeparator /> : null}
+                  {i > 0 ? <BreadcrumbSeparator>{scope ? "/" : undefined}</BreadcrumbSeparator> : null}
                   <BreadcrumbItem>
                     {i < last && crumb.to ? (
                       <BreadcrumbLink render={<ConsoleLink to={crumb.to} search={crumb.search} />}>{crumb.label}</BreadcrumbLink>

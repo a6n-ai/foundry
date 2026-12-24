@@ -2,10 +2,11 @@
 
 import { Avatar, AvatarFallback } from "../avatar"
 import { Badge } from "../badge"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../dropdown-menu"
 import { initials } from "../initials"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../sidebar"
 import { Check, ChevronsUpDown } from "lucide-react"
+import type { ReactNode } from "react"
 
 /** The sidebar's head: the organization in view and the others the person belongs to. */
 export function OrgSwitcher({
@@ -13,11 +14,14 @@ export function OrgSwitcher({
   organizations,
   role,
   onSelect,
+  children,
 }: {
   activeId?: string
   organizations: { id: string; name: string }[]
   role?: string
   onSelect: (id: string) => void
+  /** The app's own items, under the list. */
+  children?: ReactNode
 }) {
   const name = organizations.find((o) => o.id === activeId)?.name
   return (
@@ -45,6 +49,8 @@ export function OrgSwitcher({
                 {o.id === activeId ? <Check className="ml-auto" /> : null}
               </DropdownMenuItem>
             ))}
+            {children ? <DropdownMenuSeparator /> : null}
+            {children}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
