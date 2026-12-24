@@ -33,7 +33,7 @@ export function PageHeader({
         <div className="flex h-14 items-center gap-2 px-3">
           <SidebarTrigger size="icon" className="md:hidden" />
           {/* A phone has room for the scope and the page; the sections between are in the sidebar. */}
-          <Breadcrumb className={scope ? "max-sm:[&_li:not(:first-child):not(:last-child)]:hidden" : undefined}>
+          <Breadcrumb className={scope ? "max-sm:[&_li:not(:first-child):not(:nth-last-child(-n+2))]:hidden" : undefined}>
             <BreadcrumbList>
               {scope ? (
                 <>
