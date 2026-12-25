@@ -38,3 +38,13 @@ test("dark destructive button text reaches 4.5:1 on its tint and hover", () => {
   for (const surface of ["background", "card", "muted"])
     for (const tint of [0.2, 0.3]) expect(contrast(text, mix(red, rgb(token(dark, surface)!), tint))).toBeGreaterThanOrEqual(4.5)
 })
+
+test("control borders reach 3:1 in both modes", () => {
+  for (const block of [light, dark])
+    for (const surface of ["background", "card", "muted"]) {
+      const edge = rgb(token(block, "control-border")!)
+      const ratio = contrast(edge, rgb(token(block, surface)!))
+      // contrast() takes the lighter colour first; a dark border on a light surface gives the inverse.
+      expect(Math.max(ratio, 1 / ratio)).toBeGreaterThanOrEqual(3)
+    }
+})

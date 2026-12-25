@@ -70,7 +70,7 @@ export function Input({
             align="inline-start"
             className={cn(
               "h-full py-0 text-xs",
-              prefixStyling ? "border-r border-input bg-muted/50 px-2.5" : "px-2"
+              prefixStyling ? "border-r border-(--control-border,var(--input)) bg-muted/50 px-2.5" : "px-2"
             )}
           >
             {prefix}
@@ -92,7 +92,7 @@ export function Input({
             align="inline-end"
             className={cn(
               "h-full py-0 text-xs",
-              suffixStyling ? "border-l border-input bg-muted/50 px-2.5" : "px-2"
+              suffixStyling ? "border-l border-(--control-border,var(--input)) bg-muted/50 px-2.5" : "px-2"
             )}
           >
             {suffix}

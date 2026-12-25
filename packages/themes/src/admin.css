@@ -82,6 +82,7 @@
   --destructive: #d93036;
   --border: #ebebeb;
   --input: #ebebeb;
+  --control-border: #8a8a8a;
   --ring: #006bff;
   --chart-1: #171717;
   --chart-2: #666666;
@@ -143,6 +144,7 @@
   --destructive: #ff6166;
   --border: #2e2e2e;
   --input: #2e2e2e;
+  --control-border: #666666;
   --ring: #52a8ff;
   --chart-1: #ededed;
   --chart-2: #a1a1a1;
