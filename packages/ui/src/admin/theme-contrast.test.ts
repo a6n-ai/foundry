@@ -30,3 +30,11 @@ test("light destructive button and badge text reach 4.5:1 on their tints and hov
     for (const tint of [0.1, 0.14, 0.2])
       for (const black of shares) expect(contrast(mix(red, rgb(token(light, surface)!), tint), mix([0, 0, 0], red, black))).toBeGreaterThanOrEqual(4.5)
 })
+
+test("dark destructive button text reaches 4.5:1 on its tint and hover", () => {
+  const white = Number(/dark:text-\[color-mix\(in_srgb,var\(--destructive\),white_(\d+)%\)\]/.exec(button)?.[1]) / 100
+  const red = rgb(token(dark, "destructive")!)
+  const text = mix([255, 255, 255], red, white)
+  for (const surface of ["background", "card", "muted"])
+    for (const tint of [0.2, 0.3]) expect(contrast(text, mix(red, rgb(token(dark, surface)!), tint))).toBeGreaterThanOrEqual(4.5)
+})
