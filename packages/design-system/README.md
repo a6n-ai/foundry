@@ -1,6 +1,6 @@
 # a6n.ai design language
 
-Version 1, updated 2026-12-26. Owner: Iris. Source: foundry at commit `e865132`.
+Version 1.1, updated 2026-12-26. Owner: Iris. Source: foundry at commit `e865132`.
 
 Every value here is copied from code, with the file named. If this page and the code disagree, the code is right: tell Iris. Text marked **Proposed** is a recommendation, not yet in code.
 
@@ -351,7 +351,7 @@ Admin badges are one pill shape: 20px tall (18px for `sm`), 11px text, weight 50
 
 **List.** `Toolbar` with search, then filters, then the primary action last. Pressing `/` focuses search. The table sits below, then the pager. Filters live in the URL so a view can be shared. Changing a filter returns to page one.
 
-**Table.** Numbers align right with `tabular-nums`. Mark less important columns `secondary`; they hide on phones. If a row opens something, the whole row is the link and it highlights on hover. Rows that do not open do not highlight.
+**Table.** Numbers align right with `tabular-nums`. Mark less important columns `secondary`; they hide on phones. If a row opens something, the whole row is the link and it highlights on hover. Rows that do not open do not highlight. **Proposed:** status and row actions are always visible without sideways scrolling, at every width. If they do not fit, cut the long text column first, then hide `secondary` columns. Never hide the action.
 
 **Create or edit.** `ResponsiveDialog`: a dialog on desktop and a drawer from the top on phones. In the design-system version, customer task sheets can pass `direction="bottom"`.
 
@@ -373,7 +373,9 @@ Admin badges are one pill shape: 20px tall (18px for `sm`), 11px text, weight 50
 
 **Loading.** Use a skeleton with the same shape as the real content, so nothing jumps. Compose the shared skeletons. Do not draw a new one for each page.
 
-**Empty.** An icon, a title, one line of help and, if there is something to do, one action.
+**Empty.** An icon, a title, one line of help and, if there is something to do, one action. **Proposed:** when the toolbar already shows the primary action, leave the button out of the empty state. Say "match" only when a search or filter is on.
+
+**Global create menu.** **Proposed:** a menu such as Relay's "Add New" may stay in the top bar on every page. It uses the outline style and does not count as the page's primary action.
 
 **Accessibility, every screen.** A visible focus ring. An `aria-label` on every icon-only button. Real `button` and `a` elements. 44px touch targets for main actions. `role="alert"` for errors. Colour never on its own.
 
@@ -425,11 +427,11 @@ Until a gap is fixed, follow the "For now" column.
 | G4 | The page title differs: `text-3xl` in the admin kit, `text-2xl` growing to `title-1` in design-system | the two `page-header.tsx` files | Use the header of the package you are in |
 | G5 | Design-system components use classes that foundry never defines. `font-pixel-circle`, `hover-lift`, `icon-pop` and `nums` are styled only in Tiffin Grab; `card-glow` only in Tiffin Grab and Xplorers; `text-ok` and `text-bad` need app tokens | `stat-card.tsx`, `card.tsx`, `page-header.tsx` in design-system | Check these components in your app before relying on them |
 | G6 | Fonts differ. Foundry says Allo; Caravan's admin uses Geist and does not import `font.css`; Relay's docs site also uses Geist | `caravan/apps/caravan/src/styles.css:2-13` | New work uses Allo |
-| G7 | Default theme differs. The kit README says dark; `@foundry/themes` follows the system setting | `ui/src/admin/README.md`, `themes/src/theme-init-script.ts` | Use one theme script per app, never both |
+| G7 | Default theme differs. The kit README says dark; `@foundry/themes` follows the system setting | `ui/src/admin/README.md`, `themes/src/theme-init-script.ts` | Use one theme script per app, never both. **Proposed:** admin opens dark, which Relay already does; customer pages follow the system setting |
 | G8 | Two typed-confirmation dialogs behave differently. `ConfirmDialog` focuses Cancel and adds "…" while working; `DestructiveActionModal` focuses the text box and shows a spinner | `confirm-dialog.tsx:97`, `destructive-action-modal.tsx:79` | Use `ConfirmDialog` with `typed` |
 | G9 | "Admin is monochrome", but the settings directory uses raw red, orange, green, sky and blue icon tiles | `ui/src/admin/settings-directory.tsx` | Do not copy that pattern |
 | G10 | The drawer backdrop is fixed at 50% black instead of using `--ui-modal-backdrop` | `ui/src/drawer.tsx:38` | Accept it |
-| G11 | In dark mode with the admin palette, destructive button text is 4.33:1 on hover, and 4.44:1 at rest on a `muted` surface, under 4.5:1. The `input` border is 1.19:1 against white, under the 3:1 asked of control outlines. Light destructive buttons are fixed (5.83:1, and 5.00:1 on hover), and so are light destructive badges | worked out from `ui/src/button.tsx` and the 3.2 values | In dark mode, keep destructive buttons off `muted` surfaces |
+| G11 | In dark mode with the admin palette, destructive button text is 4.33:1 on hover, and 4.44:1 at rest on a `muted` surface, under 4.5:1. The `input` border is 1.19:1 against white, under the 3:1 asked of control outlines. Theo's Relay audit confirmed the border on screen. Light destructive buttons are fixed (5.83:1, and 5.00:1 on hover), and so are light destructive badges | worked out from `ui/src/button.tsx` and the 3.2 values | In dark mode, keep destructive buttons off `muted` surfaces |
 | G12 | Copy is mixed: "organisation" and "organization"; "Invite Team Members" and "Invite a team member"; "Could not" and "Couldn't"; "..." and "…" | `ui/src/admin/org/*`, `ui/src/admin/address-input.tsx:293`, `crm/src/user-invite-dialog.tsx:50` | Follow section 6 |
 | G13 | Eight shared places show whatever message an error carries, so raw server text can reach people. The three wallet forms are fixed | `ui/src/file-upload.tsx:382`, `ui/src/admin/confirm-dialog.tsx:90`, `destructive-action-modal.tsx:66`, `design-system/src/message-composer.tsx:83`, `crm/src/user-invite-dialog.tsx:50`, `org-access/role-chips.tsx:53`, `org-roles/org-role-dialog.tsx:59`, `auth-ui/src/resend-code.tsx:45` | Follow `crm/src/wallet/error-text.ts`. Pass these parts only errors written for people |
 | G14 | Parts with the same name have different props. `EmptyState` takes `title` and `description` in the kit but one `message` in design-system. `PageHeader`, `ResponsiveDialog` and `SearchInput` also exist twice | `ui/src/admin/`, `design-system/src/` | Match the package the rest of that screen uses; do not mix the two on one page |
@@ -441,20 +443,19 @@ In the order I would do them. Parts already done are marked.
 
 1. **Delete the app copies of the admin palette** and import `@foundry/themes/admin.css`. Shipping the file is done. Closes G1, and G2 for admin.
 2. **Move Caravan and the rest of Realm to `@foundry/ui/admin`**, then delete `packages/console`. Closes G15.
-3. **Fix the remaining contrast**: mix 25% white into dark destructive button text, and decide on a stronger `input` border. Light mode text is done. Closes G11.
+3. **Fix the remaining contrast**: mix 25% white into dark destructive button text, and add a `--control-border` token for the edge of inputs, selects, checkboxes and radios: `#8a8a8a` in light and `#666666` in dark, at least 3.03:1 on `background`, `card` and `muted`. Do not darken `--input` itself: it also fills switches and dark fields. Light mode text is done. Closes G11.
 4. **Hide raw errors in the eight places in G13**, using the wallet pattern, and make the shared copy consistent. Closes G12 and G13.
 5. **Move `nums`, `card-glow`, `hover-lift`, `icon-pop` and the pixel font into foundry**, or drop them from shared components. Closes G5.
 6. **Make one typed-confirmation dialog**, keeping `ConfirmDialog`. Closes G8.
 7. **Replace off-scale text sizes** and agree one page title size. Closes G3 and G4.
 8. **Use `--ui-modal-backdrop` in the drawer, and neutral tiles in the settings directory.** Closes G9 and G10.
-9. **Choose one default theme.** Closes G7.
+9. **Set the default theme** to dark for admin and system for customer pages, and replace the app copies of the theme script with the kit's `themeBootScript`. Closes G7.
 10. **Rename or merge the duplicate design-system parts.** Closes G14.
 11. **Move Caravan to Allo**, or record Geist as a deliberate exception. Closes G6.
 
 ## 10. Not covered yet
 
-- Theo's product audits. None were available when v1 was written.
-- Checks on running screens. v1 comes from reading code only.
+- Running screens other than the Relay console. Theo audited that one: the Relay console audit, 2026-12-26. The rest of this page comes from reading code.
 - Marketing sites, email, charts and illustration.
 - Rays, which has no code link to foundry.
 
