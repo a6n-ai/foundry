@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
-import { errorText } from "./error-text";
+import { errorText as defaultErrorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { NumberField } from "./fields";
@@ -10,9 +10,12 @@ import { NumberField } from "./fields";
 export function WalletCapForm({
   current,
   onSave,
+  errorText = defaultErrorText,
 }: {
   current: number | null;
   onSave: (input: { maxWalletBalance: number | null }) => Promise<void>;
+  /** Copy for a failed save. The default shows only errors marked as user-facing. */
+  errorText?: (err: unknown) => string;
 }) {
   const [pending, start] = React.useTransition();
   const [cap, setCap] = React.useState(current !== null ? String(current) : "");

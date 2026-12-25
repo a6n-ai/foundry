@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
-import { errorText } from "./error-text";
+import { errorText as defaultErrorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { Label } from "@foundry/ui/label";
@@ -26,10 +26,13 @@ type SavePayout = (input: { event: string; enabled: boolean; coins: number }) =>
 export function EventPayoutGrid({
   rows,
   onSave,
+  errorText = defaultErrorText,
   emptyMessage = "No events to configure.",
 }: {
   rows: PayoutRowInput[];
   onSave: SavePayout;
+  /** Copy for a failed save. The default shows only errors marked as user-facing. */
+  errorText?: (err: unknown) => string;
   emptyMessage?: string;
 }) {
   return (
@@ -39,7 +42,7 @@ export function EventPayoutGrid({
       ) : (
         <div className="grid gap-3">
           {rows.map((row) => (
-            <PayoutRowItem key={row.event} row={row} onSave={onSave} />
+            <PayoutRowItem key={row.event} row={row} onSave={onSave} errorText={errorText} />
           ))}
         </div>
       )}
@@ -74,7 +77,7 @@ function PayoutRowShell({
   );
 }
 
-function PayoutRowItem({ row, onSave }: { row: PayoutRowInput; onSave: SavePayout }) {
+function PayoutRowItem({ row, onSave, errorText }: { row: PayoutRowInput; onSave: SavePayout; errorText: (err: unknown) => string }) {
   const [pending, start] = React.useTransition();
   const [enabled, setEnabled] = React.useState(row.enabled);
   const [coins, setCoins] = React.useState(String(row.coins));

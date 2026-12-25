@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
-import { errorText } from "./error-text";
+import { errorText as defaultErrorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { Label } from "@foundry/ui/label";
@@ -12,10 +12,13 @@ export function CoinRateForm({
   currency,
   current,
   onSave,
+  errorText = defaultErrorText,
 }: {
   currency: string;
   current: { valuePerCoin: string } | null;
   onSave: (input: { currency: string; valuePerCoin: number }) => Promise<void>;
+  /** Copy for a failed save. The default shows only errors marked as user-facing. */
+  errorText?: (err: unknown) => string;
 }) {
   const [pending, start] = React.useTransition();
   const [valuePerCoin, setValuePerCoin] = React.useState(current ? String(Number(current.valuePerCoin)) : "0.1");

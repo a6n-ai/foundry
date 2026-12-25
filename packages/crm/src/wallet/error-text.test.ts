@@ -13,3 +13,10 @@ test("never shows a raw or server error", () => {
   expect(errorText(Object.assign(new Error("boom"), { status: 500 }))).toBe("Couldn't save. Try again.");
   expect(errorText("nope")).toBe("Couldn't save. Try again.");
 });
+
+test("shows session and permission copy, not an empty message", () => {
+  expect(errorText(Object.assign(new Error("Session expired. Please log in again."), { status: 401 }))).toBe(
+    "Session expired. Please log in again.",
+  );
+  expect(errorText(Object.assign(new Error(""), { status: 400 }))).toBe("Couldn't save. Try again.");
+});
