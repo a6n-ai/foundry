@@ -52,7 +52,7 @@ describe("Badge is one pill with tone variants", () => {
       </>
     )
     expect(screen.getByText("d")).toHaveClass("bg-primary", "text-primary-foreground")
-    expect(screen.getByText("e")).toHaveClass("bg-destructive/10", "text-destructive")
+    expect(screen.getByText("e")).toHaveClass("bg-destructive/10", "dark:text-destructive")
   })
 
   it("the border width comes from the admin token and the legacy border stays for customers", () => {

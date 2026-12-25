@@ -23,7 +23,7 @@ const badgeVariants = cva(
       variant: {
         default: `bg-primary text-primary-foreground [a]:hover:bg-primary/80 ${badgeTone.brand}`,
         secondary: `bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 ${badgeTone.neutral}`,
-        destructive: `bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20 ${badgeTone.danger}`,
+        destructive: `bg-destructive/10 text-[color-mix(in_srgb,var(--destructive),black_20%)] dark:text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20 ${badgeTone.danger}`,
         outline: `border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground ${badgeTone.neutral}`,
         ghost: `hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50 ${badgeTone.neutral}`,
         link: "text-primary underline-offset-4 hover:underline",
@@ -31,7 +31,7 @@ const badgeVariants = cva(
         info: `${badgeTone.info} ${subtle}`,
         success: `${badgeTone.success} ${subtle}`,
         warning: `${badgeTone.warning} ${subtle}`,
-        danger: `${badgeTone.danger} ${subtle}`,
+        danger: `${badgeTone.danger} ${subtle} text-[color-mix(in_srgb,var(--destructive),black_20%)] dark:text-(color:--ui-badge-tone)`,
         brand: `${badgeTone.brand} ${subtle}`,
       },
       size: {

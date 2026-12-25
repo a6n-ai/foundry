@@ -3,6 +3,7 @@ import { expect, test } from "vitest"
 
 const css = readFileSync(new URL("../../../themes/src/admin.css", import.meta.url), "utf8")
 const button = readFileSync(new URL("../button.tsx", import.meta.url), "utf8")
+const badge = readFileSync(new URL("../badge.tsx", import.meta.url), "utf8")
 const [, light = "", dark = ""] = css.split("color-scheme:")
 
 const token = (block: string, name: string) => new RegExp(`--${name}: ([^;]+);`).exec(block)?.[1]
@@ -19,10 +20,13 @@ test("both modes define the status colours", () => {
     for (const name of ["success", "warning", "info", "destructive"]) expect(token(block, name)).toBeDefined()
 })
 
-test("light destructive button text reaches 4.5:1 on its tint and hover", () => {
-  const black = Number(/text-\[color-mix\(in_srgb,var\(--destructive\),black_(\d+)%\)\]/.exec(button)?.[1]) / 100
+test("light destructive button and badge text reach 4.5:1 on their tints and hover", () => {
+  const shares = [button, ...badge.split("\n").filter((line) => /^ +(destructive|danger): [`"]/.test(line) && line.includes("Tone"))].map(
+    (source) => Number(/text-\[color-mix\(in_srgb,var\(--destructive\),black_(\d+)%\)\]/.exec(source)?.[1]) / 100,
+  )
+  expect(shares).toHaveLength(3)
   const red = rgb(token(light, "destructive")!)
-  const text = mix([0, 0, 0], red, black)
   for (const surface of ["background", "sidebar", "muted"])
-    for (const tint of [0.1, 0.2]) expect(contrast(mix(red, rgb(token(light, surface)!), tint), text)).toBeGreaterThanOrEqual(4.5)
+    for (const tint of [0.1, 0.14, 0.2])
+      for (const black of shares) expect(contrast(mix(red, rgb(token(light, surface)!), tint), mix([0, 0, 0], red, black))).toBeGreaterThanOrEqual(4.5)
 })
