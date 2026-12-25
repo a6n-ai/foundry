@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
+import { errorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { Label } from "@foundry/ui/label";
@@ -30,7 +31,8 @@ export function CoinRateForm({
         await onSave({ currency, valuePerCoin: n });
         toast.success("Coin rate saved — new rate is now active");
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to save");
+        console.error(e);
+        toast.error(errorText(e));
       }
     });
   };

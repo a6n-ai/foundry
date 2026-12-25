@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
+import { errorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { Label } from "@foundry/ui/label";
@@ -89,7 +90,8 @@ function PayoutRowItem({ row, onSave }: { row: PayoutRowInput; onSave: SavePayou
         await onSave({ event: row.event, enabled, coins: n });
         toast.success(`${row.label} saved`);
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to save");
+        console.error(e);
+        toast.error(errorText(e));
       }
     });
   };

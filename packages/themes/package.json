@@ -12,6 +12,10 @@
       "style": "./src/tokens.css",
       "default": "./src/tokens.css"
     },
+    "./admin.css": {
+      "style": "./src/admin.css",
+      "default": "./src/admin.css"
+    },
     "./font.css": {
       "style": "./src/font.css",
       "default": "./src/font.css"

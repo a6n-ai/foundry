@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "@foundry/ui/toast";
+import { errorText } from "./error-text";
 import { SectionCard } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { NumberField } from "./fields";
@@ -32,7 +33,8 @@ export function WalletCapForm({
             : `Wallet cap saved — no wallet can hold more than ${n.toLocaleString()} coins`,
         );
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to save");
+        console.error(e);
+        toast.error(errorText(e));
       }
     });
   };
