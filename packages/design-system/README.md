@@ -1,6 +1,6 @@
 # a6n.ai design language
 
-Version 1, 2026-12-26. Owner: Iris. Source: foundry at commit `b9a76e5`.
+Version 1, updated 2026-12-26. Owner: Iris. Source: foundry at commit `e865132`.
 
 Every value here is copied from code, with the file named. If this page and the code disagree, the code is right: tell Iris. Text marked **Proposed** is a recommendation, not yet in code.
 
@@ -44,20 +44,24 @@ Do not use `@foundry/ui/admin/*` on customer screens.
 |---|---|
 | Type scale, easing, component shape (`--ui-*`) | `packages/themes/src/tokens.css` |
 | Font | `packages/themes/src/font.css` |
-| Colour and base radius | Each app's own stylesheet. Foundry does not ship them (gap G1) |
+| Admin colour and base radius | `packages/themes/src/admin.css`, scoped to `.admin-ui` |
+| Customer colour and base radius | Each app's own stylesheet |
 
 ```css
 @import "tailwindcss";
 @import "@foundry/themes/tokens.css";
+@import "@foundry/themes/admin.css"; /* apps with admin screens */
 @import "@foundry/themes/font.css";
 ```
 
 ### 3.2 Colour: the admin palette
 
-These are the values in `relay/apps/relay/src/styles.css`. `caravan/apps/caravan` and `realm/apps/a6n` hold the same values, plus the extra tokens in the second table.
+These are the values in `packages/themes/src/admin.css`. Import that file; do not copy the values into an app.
 
 | Token | Light | Dark |
 |---|---|---|
+| `--brand` | `#171717` | `#ededed` |
+| `--brand-foreground` | `#ffffff` | `#0a0a0a` |
 | `--background` | `#ffffff` | `#0a0a0a` |
 | `--foreground` | `#171717` | `#ededed` |
 | `--card` | `#ffffff` | `#111111` |
@@ -77,35 +81,28 @@ These are the values in `relay/apps/relay/src/styles.css`. `caravan/apps/caravan
 | `--border` | `#ebebeb` | `#2e2e2e` |
 | `--input` | `#ebebeb` | `#2e2e2e` |
 | `--ring` | `#006bff` | `#52a8ff` |
+| `--chart-1` | `#171717` | `#ededed` |
+| `--chart-2` | `#666666` | `#a1a1a1` |
+| `--chart-3` | `#a8a8a8` | `#6b6b6b` |
+| `--chart-4` | `#d4d4d4` | `#3d3d3d` |
+| `--chart-5` | `#006bff` | `#52a8ff` |
 | `--sidebar` | `#fafafa` | `#0a0a0a` |
 | `--sidebar-foreground` | `#171717` | `#ededed` |
+| `--sidebar-primary` | `#171717` | `#ededed` |
+| `--sidebar-primary-foreground` | `#ffffff` | `#0a0a0a` |
 | `--sidebar-accent` | `#f2f2f2` | `#1a1a1a` |
 | `--sidebar-accent-foreground` | `#171717` | `#ededed` |
 | `--sidebar-border` | `#ebebeb` | `#2e2e2e` |
 | `--sidebar-ring` | `#006bff` | `#52a8ff` |
 | `--ok` | `#107d32` | `#3fb950` |
 | `--warn` | `#a35200` | `#f5a524` |
-| `--success` | `var(--ok)` | `var(--ok)` |
-| `--warning` | `var(--warn)` | `var(--warn)` |
-| `--info` | `#006bff` | `#52a8ff` |
-
-Extra tokens, identical in Caravan and `realm/apps/a6n`, missing from Relay:
-
-| Token | Light | Dark |
-|---|---|---|
-| `--brand` | `#171717` | `#ededed` |
-| `--brand-foreground` | `#ffffff` | `#0a0a0a` |
-| `--chart-1` | `#171717` | `#ededed` |
-| `--chart-2` | `#666666` | `#a1a1a1` |
-| `--chart-3` | `#a8a8a8` | `#6b6b6b` |
-| `--chart-4` | `#d4d4d4` | `#3d3d3d` |
-| `--chart-5` | `#006bff` | `#52a8ff` |
-| `--sidebar-primary` | `#171717` | `#ededed` |
-| `--sidebar-primary-foreground` | `#ffffff` | `#0a0a0a` |
 | `--warn-hover` | `#8a4600` | `#f7b955` |
 | `--bad` | `#d93036` | `#ff6166` |
+| `--success` | `var(--ok)` | `var(--ok)` |
 | `--success-foreground` | `#ffffff` | `#04200c` |
+| `--warning` | `var(--warn)` | `var(--warn)` |
 | `--warning-foreground` | `#ffffff` | `#2a1700` |
+| `--info` | `#006bff` | `#52a8ff` |
 | `--info-foreground` | `#ffffff` | `#00172e` |
 | `--destructive-foreground` | `#ffffff` | `#2a0709` |
 | `--accent-badge` | `#171717` | `#ededed` |
@@ -395,7 +392,7 @@ Plain, calm and brief. Write for a busy person running a business.
 | A no-access message says who can help | Ask an admin to give you access to this page. | Access denied |
 
 - The standard fallback error is "Something went wrong. Try again."
-- Map known server codes to plain words with `createErrorText`. Never print the server's own message.
+- Map known server codes to plain words with `createErrorText`. Show a server message only when it is a validation error written for people. Never print any other server message.
 - Placeholders are examples or a short prompt. They never replace a label.
 - **Proposed:** spell it "organization" in all shared screens, matching the component names and labels.
 - **Proposed:** write "Could not", not "Couldn't" or "Failed to".
@@ -422,8 +419,8 @@ Until a gap is fixed, follow the "For now" column.
 
 | # | Gap | Evidence | For now |
 |---|---|---|---|
-| G1 | The admin palette is copied by hand into each app, and Relay's copy lacks 26 tokens the others have. The admin-kit guide says `success` and `warning` come from `tokens.css`; they are not defined there | `admin-kit/SKILL.md` last section; the three app stylesheets | Copy the values in 3.2 exactly |
-| G2 | Missing `success`, `warning` or `info` fails in two ways. `Note`, `Banner` and others fall back to the foreground colour; the base badge has no fallback | `ui/src/admin/note.tsx:11`, `ui/src/badge.tsx:9-11` | Always define all three |
+| G1 | Foundry now ships the admin palette, but Relay, Caravan and `realm/apps/a6n` still hold hand copies, and Relay's lacks 26 tokens. The admin-kit guide says `success` and `warning` come from `tokens.css`; they are in `admin.css` | `themes/src/admin.css`; the three app stylesheets; `admin-kit/SKILL.md` last section | Import `@foundry/themes/admin.css`. Do not add another copy |
+| G2 | Missing `success`, `warning` or `info` fails in two ways. `Note`, `Banner` and others fall back to the foreground colour; the base badge has no fallback | `ui/src/admin/note.tsx:11`, `ui/src/badge.tsx:9-11` | On admin screens import `admin.css`, which defines all three. Customer apps must define them |
 | G3 | Shared code uses sizes outside the 20-size scale: `text-xs`, `text-base`, `text-xl`, `text-3xl`, `text-[11px]`, `text-[8px]` | `ui/src/admin/page-header.tsx:66`, `filter-params.tsx`, `keyboard-input.tsx:40`, `gauge.tsx:22` | In new work use `caption` for `text-xs` and `callout` for `text-base`; the sizes are equal |
 | G4 | The page title differs: `text-3xl` in the admin kit, `text-2xl` growing to `title-1` in design-system | the two `page-header.tsx` files | Use the header of the package you are in |
 | G5 | Design-system components use classes that foundry never defines. `font-pixel-circle`, `hover-lift`, `icon-pop` and `nums` are styled only in Tiffin Grab; `card-glow` only in Tiffin Grab and Xplorers; `text-ok` and `text-bad` need app tokens | `stat-card.tsx`, `card.tsx`, `page-header.tsx` in design-system | Check these components in your app before relying on them |
@@ -432,20 +429,20 @@ Until a gap is fixed, follow the "For now" column.
 | G8 | Two typed-confirmation dialogs behave differently. `ConfirmDialog` focuses Cancel and adds "…" while working; `DestructiveActionModal` focuses the text box and shows a spinner | `confirm-dialog.tsx:97`, `destructive-action-modal.tsx:79` | Use `ConfirmDialog` with `typed` |
 | G9 | "Admin is monochrome", but the settings directory uses raw red, orange, green, sky and blue icon tiles | `ui/src/admin/settings-directory.tsx` | Do not copy that pattern |
 | G10 | The drawer backdrop is fixed at 50% black instead of using `--ui-modal-backdrop` | `ui/src/drawer.tsx:38` | Accept it |
-| G11 | In light mode with the admin palette, destructive button text is 4.09:1 on its tint and 3.51:1 on hover, under 4.5:1. The `input` border is 1.19:1 against white, under the 3:1 asked of control outlines | worked out from `ui/src/button.tsx` and the 3.2 values | Do not make destructive text smaller |
-| G12 | Copy is mixed: "organisation" and "organization"; "Invite Team Members" and "Invite a team member"; "Could not", "Couldn't" and "Failed to"; "..." and "…" | `ui/src/admin/org/*`, `ui/src/admin/address-input.tsx:293`, `crm/src/wallet/*` | Follow section 6 |
-| G13 | Three wallet forms can show the raw error message in a toast | `crm/src/wallet/coin-rate-form.tsx:33`, `wallet-cap-form.tsx:35`, `event-payout-grid.tsx:92` | Map errors with `createErrorText` |
+| G11 | In dark mode with the admin palette, destructive button text is 4.33:1 on hover, and 4.44:1 at rest on a `muted` surface, under 4.5:1. The `input` border is 1.19:1 against white, under the 3:1 asked of control outlines. Light destructive buttons are fixed (5.83:1, and 5.00:1 on hover), and so are light destructive badges | worked out from `ui/src/button.tsx` and the 3.2 values | In dark mode, keep destructive buttons off `muted` surfaces |
+| G12 | Copy is mixed: "organisation" and "organization"; "Invite Team Members" and "Invite a team member"; "Could not" and "Couldn't"; "..." and "…" | `ui/src/admin/org/*`, `ui/src/admin/address-input.tsx:293`, `crm/src/user-invite-dialog.tsx:50` | Follow section 6 |
+| G13 | Eight shared places show whatever message an error carries, so raw server text can reach people. The three wallet forms are fixed | `ui/src/file-upload.tsx:382`, `ui/src/admin/confirm-dialog.tsx:90`, `destructive-action-modal.tsx:66`, `design-system/src/message-composer.tsx:83`, `crm/src/user-invite-dialog.tsx:50`, `org-access/role-chips.tsx:53`, `org-roles/org-role-dialog.tsx:59`, `auth-ui/src/resend-code.tsx:45` | Follow `crm/src/wallet/error-text.ts`. Pass these parts only errors written for people |
 | G14 | Parts with the same name have different props. `EmptyState` takes `title` and `description` in the kit but one `message` in design-system. `PageHeader`, `ResponsiveDialog` and `SearchInput` also exist twice | `ui/src/admin/`, `design-system/src/` | Match the package the rest of that screen uses; do not mix the two on one page |
 | G15 | `packages/console` has fallen behind the kit in at least 13 files. Caravan still depends on it, and Realm uses both | `packages/console/src` against `packages/ui/src/admin` | Import the kit |
 
 ## 9. Proposed code changes
 
-None of these are made. In the order I would do them:
+In the order I would do them. Parts already done are marked.
 
-1. **Ship the admin palette from `@foundry/themes`**, light and dark, scoped to `.admin-ui`, then delete the app copies. Closes G1 and G2 for admin.
+1. **Delete the app copies of the admin palette** and import `@foundry/themes/admin.css`. Shipping the file is done. Closes G1, and G2 for admin.
 2. **Move Caravan and the rest of Realm to `@foundry/ui/admin`**, then delete `packages/console`. Closes G15.
-3. **Fix light-mode contrast**: darken destructive button text and decide on a stronger `input` border. Closes G11.
-4. **Map wallet errors to plain copy** and make the shared copy consistent. Closes G12 and G13.
+3. **Fix the remaining contrast**: mix 25% white into dark destructive button text, and decide on a stronger `input` border. Light mode text is done. Closes G11.
+4. **Hide raw errors in the eight places in G13**, using the wallet pattern, and make the shared copy consistent. Closes G12 and G13.
 5. **Move `nums`, `card-glow`, `hover-lift`, `icon-pop` and the pixel font into foundry**, or drop them from shared components. Closes G5.
 6. **Make one typed-confirmation dialog**, keeping `ConfirmDialog`. Closes G8.
 7. **Replace off-scale text sizes** and agree one page title size. Closes G3 and G4.
