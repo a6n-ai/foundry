@@ -16,7 +16,7 @@ Central discounts + coupons contract. Pure, storage-agnostic, no I/O, no clock (
 ## How an app adopts discounts & coupons
 
 1. Add `"@foundry/discounts": "github:a6n-ai/foundry#path:packages/discounts"` as a direct dependency.
-2. Add `@foundry/discounts` (and `@foundry/coupons`) to `transpilePackages` in `apps/<client>/next.config.ts` (see the `next-foundry-app` skill).
+2. Add `@foundry/coupons` as a direct dependency the same way.
 3. Persist rules and coupons in the app; load them, pre-filter by active window / applicability, map to `DiscountRule[]` and `CouponCandidate[]`.
 4. Call `resolveCatalogDiscounts` and `resolveCoupons` server-side with an injected `now`, and apply the result to the app's own order totals.
 5. The app owns persistence, admin UI and order totals. Totals are computed server-side only; never trust client amounts.

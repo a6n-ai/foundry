@@ -27,11 +27,10 @@ pnpm lint
 
 Committed skills live in `.claude/skills/` (allowlisted in `.gitignore`):
 
-- `next-foundry-app` — `transpilePackages`, CSS `@source`, CrmShell slots, git-hosted source
 - `foundry-auth` — Better Auth + `@foundry/auth` + `@foundry/auth-ui`
 
 Realm’s `scaffold-client` skill (sibling `realm` repo) copies a lean app and
-then follows these two.
+then follows `foundry-auth`.
 
 ## Graph
 
@@ -42,20 +41,10 @@ apps inject one through `ConsoleRouterProvider`.
 `packages/console` is the old copy of the kit, kept only until Realm and Caravan import
 `@foundry/ui/admin/*`; change the kit, not it, then delete it.
 
-Packages ship raw `.ts` / `.tsx`. Consumers must `transpilePackages` and declare
+Packages ship raw `.ts` / `.tsx`, which the consumer's Vite build compiles. Consumers must declare
 **direct** dependencies for anything a client component executes, including
 nested packages such as `@foundry/realtime`.
 
-## Agent skills
+## Issues
 
-### Issue tracker
-
-Local markdown under `.scratch/<feature>/`. See `.agents/docs/agents/issue-tracker.md` (local).
-
-### Triage labels
-
-Five default labels. See `.agents/docs/agents/triage-labels.md` (local).
-
-### Domain docs
-
-Single-context. See `.agents/docs/agents/domain.md` (local).
+Local markdown under `.scratch/<feature>/`.

@@ -17,7 +17,7 @@ Dependency rule: never imports an app. Persist via injected `IntegrationsConfigS
 ## Add Clover to an app (checklist)
 
 1. **Env** — `CLOVER_APP_ID`, `CLOVER_APP_SECRET` (Developer App Settings), optional webhook auth; set `BETTER_AUTH_URL` for OAuth redirect. Not needed for API-token mode (below).
-2. **Deps** — `"@foundry/clover": "workspace:*"` and add `@foundry/clover` to `transpilePackages` (for `./ui`).
+2. **Deps** — `"@foundry/clover": "workspace:*"`.
 3. **Store** — implement `IntegrationsConfigStore` (usually `integrations_config` JSON) and pass it to `getCloverConnection` / `installCloverPlugin` / `createCloverClient`.
 4. **Routes**
    - Settings → Clover (after install): render `CloverSettingsPanel` with connect/disconnect actions.
