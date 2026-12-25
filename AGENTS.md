@@ -21,7 +21,7 @@ pnpm lint
 - Use `rg` and `fd`.
 - Before commit: typecheck what changed; test changed logic only. CI runs the full suite.
 - Never commit secrets or local AI config (`.cursor/`, MCP config).
-- Push only these docs: `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, `CLAUDE.md`. Write every other doc (specs, plans, design, notes) to `.agents/docs/`, which is gitignored.
+- Push only these docs: `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, `CLAUDE.md`, `packages/design-system/docs/design-language.md`. Write every other doc (specs, plans, design, notes) to `.agents/docs/`, which is gitignored.
 
 ## Skills
 
