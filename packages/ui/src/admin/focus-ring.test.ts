@@ -11,3 +11,7 @@ const sources = roots.flatMap((root) =>
 test("shared focus rings are drawn at full strength", () => {
   expect(sources.filter(({ text }) => /ring-ring\/\d|border-ring\/\d|focus-visible:(ring|border)-destructive\/\d/.test(text)).map(({ file }) => file)).toEqual([])
 })
+
+test("invalid-field rings are drawn at full strength", () => {
+  expect(sources.filter(({ text }) => /invalid[^\s"'`]*ring-destructive\/\d/.test(text)).map(({ file }) => file)).toEqual([])
+})

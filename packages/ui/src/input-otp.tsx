@@ -59,7 +59,7 @@ function InputOTPSlot({
     <OTPInputSlot
       index={index}
       className={cn(
-        "relative flex size-8 items-center justify-center border-y border-r border-(--control-border,var(--input)) text-sm transition-colors outline-none first:rounded-l-lg first:border-l last:rounded-r-lg group-has-aria-invalid/input-otp:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring group-has-aria-invalid/input-otp:data-active:ring-destructive/20 dark:bg-input/30 dark:group-has-aria-invalid/input-otp:data-active:ring-destructive/40",
+        "relative flex size-8 items-center justify-center border-y border-r border-(--control-border,var(--input)) text-sm transition-colors outline-none first:rounded-l-lg first:border-l last:rounded-r-lg group-has-aria-invalid/input-otp:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring group-has-aria-invalid/input-otp:data-active:ring-destructive dark:bg-input/30",
         className
       )}
       {...props}
