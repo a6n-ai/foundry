@@ -88,7 +88,7 @@ export function InviteForm({
         </div>
       </div>
     )
-    return inline ? <SettingsCard title="Invite Team Members">{finished}</SettingsCard> : finished
+    return inline ? <SettingsCard title="Invite team members">{finished}</SettingsCard> : finished
   }
 
   const form = (
@@ -116,7 +116,7 @@ export function InviteForm({
   if (!inline) return form
   return (
     <SettingsCard
-      title="Invite Team Members"
+      title="Invite team members"
       description="They get an email to set a password."
       footer={inviteFooter}
       action={
