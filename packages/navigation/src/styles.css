@@ -1,0 +1,23 @@
+/* Set --navigation-progress to change the colour. */
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.navigation-progress > div {
+  height: 100%;
+  background: var(--navigation-progress, var(--primary));
+  transform-origin: left;
+  /* Starts visibly at once, then slows down, so it never claims to be finished. */
+  animation: navigation-progress 8s cubic-bezier(0.05, 0.8, 0.2, 1) both;
+}
+@keyframes navigation-progress {
+  from { transform: scaleX(0.12); }
+  to { transform: scaleX(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress > div { animation: none; transform: scaleX(0.6); }
+}
