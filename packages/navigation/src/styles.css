@@ -1,3 +1,6 @@
+/* Lets the app's Tailwind build see the classes PageLoading uses. */
+@source "./page-loading.tsx";
+
 /* Set --navigation-progress to change the colour. */
 .navigation-progress {
   position: fixed;

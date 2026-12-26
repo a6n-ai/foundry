@@ -10,6 +10,7 @@
     "./router": "./src/router.ts",
     "./session-cache": "./src/session-cache.ts",
     "./loading": "./src/loading.tsx",
+    "./page-loading": "./src/page-loading.tsx",
     "./progress": "./src/progress.tsx",
     "./vite": {
       "types": "./src/vite.d.mts",
@@ -20,6 +21,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@foundry/ui": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19"
