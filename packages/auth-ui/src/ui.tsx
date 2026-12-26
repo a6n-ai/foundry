@@ -111,20 +111,9 @@ function DefaultField({ label, error, trailing, id, ref, ...input }: AuthFieldPr
 
 function DefaultCode({ label, length, masked, value, onChange, onComplete, error, autoFocus }: AuthCodeProps) {
   const itemId = `${useId()}-form-item`;
-  const control = (
-    <Input
-      // With a button beside it the input keeps its own slot, which field styling and reveal layouts target.
-      {...(trailing ? {} : { "data-slot": "form-control" })}
-      id={id ?? itemId}
-      ref={ref}
-      aria-describedby={error ? `${itemId}-description ${itemId}-message` : `${itemId}-description`}
-      aria-invalid={!!error}
-      {...input}
-    />
-  );
   return (
     <div data-slot="form-item" className="grid gap-2">
-      <Label data-slot="form-label" data-error={!!error} className="data-[error=true]:text-destructive" htmlFor={id ?? itemId}>
+      <Label data-slot="form-label" data-error={!!error} className="data-[error=true]:text-destructive" htmlFor={itemId}>
         {label}
       </Label>
       <CodeOtp

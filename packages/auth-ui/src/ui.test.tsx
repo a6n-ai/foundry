@@ -12,3 +12,12 @@ test.each([undefined, "pw"])("the label points at the input when a show button e
   expect(html).toContain('aria-invalid="true"');
   expect(html).toContain("aria-describedby=");
 });
+
+test("the default code field renders with its label pointing at the input", () => {
+  const { Code } = defaultUi;
+  const html = renderToStaticMarkup(<Code label="Sign-in code" length={6} value="" onChange={() => {}} />);
+  const inputId = /<input[^>]* id="([^"]+)"/.exec(html)?.[1];
+  expect(inputId).toBeTruthy();
+  expect(html).toContain(`for="${inputId}"`);
+  expect(html).toContain("Sign-in code");
+});
