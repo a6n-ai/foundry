@@ -9,7 +9,7 @@ import type { ComponentType } from "react";
 export function loadingState(Page: ComponentType) {
   return function LoadingState() {
     return (
-      <div inert aria-busy className="contents">
+      <div inert aria-busy style={{ display: "contents" }}>
         <Page />
       </div>
     );
