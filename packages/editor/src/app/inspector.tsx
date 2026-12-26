@@ -3,10 +3,11 @@ import { Textarea } from "@foundry/ui/admin/textarea"
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react"
 import { useId, useRef, useState } from "react"
 import { SOCIAL_NETWORKS } from "../email/blocks"
+import { FOOTER_LAYOUTS, type FooterLayout, footerLayout } from "../footer"
 import type { Theme } from "../theme"
 import { AlignField, ColorField, Group, NumberField, TextField } from "./fields"
 import { IMAGE_TYPES, uploadInto } from "./images"
-import type { EmailEditor } from "./schema"
+import { type EmailEditor, FooterLook } from "./schema"
 
 type SelectedBlock = EmailEditor["document"][number]
 type Upload = (file: File) => Promise<string>
@@ -113,7 +114,20 @@ function Fields({ editor, block, theme, upload }: { editor: EmailEditor; block: 
     case "html":
       return <HtmlField key={block.id} code={block.props.code} onChange={(code) => editor.updateBlock(block.id, { type: "html", props: { code } })} />
     case "footer":
-      return <p className="text-sm text-muted-foreground">Your postal address and an unsubscribe link. Marketing emails must carry both.</p>
+      return (
+        <>
+          <p className="text-sm text-muted-foreground">Your postal address and an unsubscribe link. Marketing emails must carry both.</p>
+          <div role="radiogroup" aria-label="Footer design" className="fe-footers">
+            {(Object.keys(FOOTER_LAYOUTS) as FooterLayout[]).map((layout) => (
+              <label key={layout}>
+                <input type="radio" name="footer-design" checked={footerLayout(block.props.layout) === layout} onChange={() => editor.updateBlock(block.id, { type: "footer", props: { layout } })} />
+                <span aria-hidden><FooterLook layout={layout} /></span>
+                {FOOTER_LAYOUTS[layout]}
+              </label>
+            ))}
+          </div>
+        </>
+      )
     case "paragraph":
     case "heading":
     case "quote":

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { type EditorOptions, type EmailValue, post, readHostMessage } from "../protocol"
+import { type EditorOptions, type EmailValue, isEmailValue, post, readHostMessage } from "../protocol"
 
 export type Bridge = {
   /** What the host last gave us. `epoch` changes when the host replaces the content. */
@@ -8,6 +8,7 @@ export type Bridge = {
   change: (value: EmailValue) => void
   uploadImage: (file: File) => Promise<string>
   beforeConvert: () => Promise<void>
+  loadTemplate: (id: string) => Promise<EmailValue>
 }
 
 type Pending = { resolve: (result: unknown) => void; reject: (error: Error) => void }
@@ -38,7 +39,7 @@ export function useBridge(): Bridge {
   }, [])
 
   const request = useCallback(
-    (body: { method: "uploadImage"; file: File } | { method: "beforeConvert" }) =>
+    (body: { method: "uploadImage"; file: File } | { method: "beforeConvert" } | { method: "loadTemplate"; template: string }) =>
       new Promise<unknown>((resolve, reject) => {
         const id = crypto.randomUUID()
         pending.current.set(id, { resolve, reject })
@@ -56,5 +57,13 @@ export function useBridge(): Bridge {
     [request],
   )
   const beforeConvert = useCallback(async () => void (await request({ method: "beforeConvert" })), [request])
-  return { incoming, options, change, uploadImage, beforeConvert }
+  const loadTemplate = useCallback(
+    async (template: string) => {
+      const result = await request({ method: "loadTemplate", template })
+      if (!isEmailValue(result)) throw new Error("This template could not be opened")
+      return result
+    },
+    [request],
+  )
+  return { incoming, options, change, uploadImage, beforeConvert, loadTemplate }
 }

@@ -109,6 +109,19 @@ describe("Editor", () => {
     ])
   })
 
+  it("gives a picked template, and says so when the app has none", async () => {
+    const view = render(<Editor {...props({ onLoadTemplate: async (id) => value(id) })} />)
+    const post = spy()
+    await say({ type: "request", id: "1", method: "loadTemplate", template: "Diwali" })
+    view.rerender(<Editor {...props()} />)
+    await say({ type: "request", id: "2", method: "loadTemplate", template: "Diwali" })
+    await say({ type: "request", id: "3", method: "loadTemplate" })
+    expect(sent(post, "reply")).toEqual([
+      { type: "reply", id: "1", ok: true, result: value("Diwali") },
+      { type: "reply", id: "2", ok: false, error: "Templates are not available here" },
+    ])
+  })
+
   it("offers Retry when the editor does not load in 10 seconds", async () => {
     render(<Editor {...props()} />)
     await act(async () => void vi.advanceTimersByTime(9_999))

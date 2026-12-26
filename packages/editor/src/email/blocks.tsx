@@ -3,6 +3,7 @@ import { Button, Column, Heading, Hr, Img, Link, Row, Section, Text } from "reac
 import type { Block, EmailBlockType, Inline, TableContent } from "../content"
 import type { Theme } from "../theme"
 import { hex, renderInline, safeHref } from "./inline"
+import { footerLayout } from "../footer"
 
 export const STACK_CLASS = "fe-stack"
 /** Marks our own email body, so its HTML can be read back into blocks. */
@@ -130,10 +131,11 @@ function Social({ block, theme }: Props) {
 // Campaign sends replace {{footer}}. Template and automation sends do not, so those footers carry the fields themselves.
 function Footer({ block, theme }: Props) {
   if (!block.props.fields) return <div>{"{{footer}}"}</div>
+  const layout = footerLayout(block.props.layout)
   return (
-    <Text style={{ margin: "24px 0 0", fontSize: 12, lineHeight: "18px", color: "#6b6b6b", textAlign: "center" }}>
+    <Text style={{ margin: "24px 0 0", fontSize: 12, lineHeight: "18px", color: "#6b6b6b", textAlign: layout === "left" ? "left" : "center", ...(layout === "line" ? { borderTop: "1px solid #dddddd", paddingTop: 16 } : {}) }}>
       {"{{postal_address}}"}
-      <br />
+      {layout === "compact" ? " · " : <br />}
       <Link href="{{unsubscribe_url}}" style={{ color: theme.link }}>Unsubscribe</Link>
     </Text>
   )

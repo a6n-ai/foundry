@@ -1,8 +1,11 @@
 import { pretty } from "react-email"
 import { describe, expect, it } from "vitest"
+import { formatHtml } from "../app/format-html"
+import { STARTERS } from "../app/starters"
 import type { Block, Inline } from "../content"
 import { fromHtml } from "../email/from-html"
 import { renderEmail } from "../email/render"
+import { FOOTER_LAYOUTS } from "../footer"
 import { defaultTheme, type Theme } from "../theme"
 
 const t = (text: string, styles: Record<string, unknown> = {}): Inline => ({ type: "text", text, styles }) as Inline
@@ -33,6 +36,8 @@ const EMAILS: Record<string, Block[]> = {
     b("social", { instagram: "https://instagram.com/a", website: "https://a.test" }),
     b("footer", { fields: true }),
   ],
+  "every footer design": Object.keys(FOOTER_LAYOUTS).map((layout) => b("footer", { fields: true, layout })),
+  ...Object.fromEntries(STARTERS.map((starter) => [`ready-made ${starter.name}`, starter.blocks().filter((block) => block.type !== "picture")])), // an image not chosen yet is not sent
   "sections, columns and tables": [
     b("section", { background: "#f4f4f5", padding: 32, radius: 8 }, undefined, [
       b("paragraph", {}, [t("Inside")]),
@@ -71,11 +76,21 @@ describe("our own HTML back to blocks", () => {
         expect((await renderEmail(back.content)).html).toBe(html)
       })
       it(`${label}, ${themeName} theme, after Format`, async () => {
-        const back = read(await pretty((await email(blocks, theme)).html), theme)
-        expect(types(back.blocks)).toEqual(types(blocks))
+        const { html } = await email(blocks, theme)
+        for (const format of [formatHtml, pretty]) {
+          expect(types(read(await format(html), theme).blocks)).toEqual(types(blocks))
+        }
       })
     }
   }
+
+  it("puts the address and the link in every footer design", async () => {
+    for (const layout of [...Object.keys(FOOTER_LAYOUTS), "unknown"]) {
+      const { html } = await email([b("footer", { fields: true, layout })], defaultTheme)
+      expect(html).toContain("{{postal_address}}")
+      expect(html).toContain('href="{{unsubscribe_url}}"')
+    }
+  })
 
   it("takes in edits a block can hold", async () => {
     const { html } = await email([b("paragraph", {}, [t("Old")]), b("button", { href: "https://a.test" }, [t("Go")])], defaultTheme)

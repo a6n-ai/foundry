@@ -14,6 +14,8 @@ export type EditorProps = EditorOptions & {
   onUploadImage: (file: File) => Promise<{ url: string }>
   /** Runs before a switch between visual and code. Save a version here; a rejection cancels the switch. */
   onBeforeConvert: () => Promise<void>
+  /** Gives the content of one of `templates`. */
+  onLoadTemplate?: (id: string) => Promise<EmailValue>
   className?: string
   style?: CSSProperties
 }
@@ -22,7 +24,7 @@ const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.s
 
 /** The shared editor. It runs in a frame served by the editor Worker, so the app bundles none of it. */
 export function Editor(props: EditorProps) {
-  const { value, surface, variables, theme, from, replyTo, readOnly, className, style } = props
+  const { value, surface, variables, theme, from, replyTo, readOnly, templates, className, style } = props
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle")
   const [attempt, setAttempt] = useState(0)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -31,7 +33,7 @@ export function Editor(props: EditorProps) {
   const held = useRef<EmailValue | null>(null)
   // Changes the app has not rendered yet. It may render behind fast typing, and an old change sent back would undo newer text.
   const unseen = useRef<EmailValue[]>([])
-  const options: EditorOptions = { surface, variables, theme, from, replyTo, readOnly }
+  const options: EditorOptions = { surface, variables, theme, from, replyTo, readOnly, templates }
   const optionsKey = JSON.stringify(options)
 
   const send = (message: HostMessage) => {
@@ -63,8 +65,8 @@ export function Editor(props: EditorProps) {
         clearTimeout(timer)
         held.current = now.value
         unseen.current = []
-        const { surface, variables, theme, from, replyTo, readOnly } = now
-        send({ type: "init", value: now.value, options: { surface, variables, theme, from, replyTo, readOnly } })
+        const { surface, variables, theme, from, replyTo, readOnly, templates } = now
+        send({ type: "init", value: now.value, options: { surface, variables, theme, from, replyTo, readOnly, templates } })
         setStatus("ready")
       } else if (message.type === "change") {
         if (now.readOnly) return
@@ -73,6 +75,11 @@ export function Editor(props: EditorProps) {
         now.onChange(message.value)
       } else if (message.method === "uploadImage") {
         void answer(message.id, () => now.onUploadImage(message.file))
+      } else if (message.method === "loadTemplate") {
+        void answer(message.id, async () => {
+          if (!now.onLoadTemplate) throw new Error("Templates are not available here")
+          return now.onLoadTemplate(message.template)
+        })
       } else {
         void answer(message.id, () => now.onBeforeConvert())
       }

@@ -1,21 +1,25 @@
 html, body, #root { height: 100%; margin: 0; }
 
-.fe-app { display: flex; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); }
+.fe-app { position: relative; display: flex; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); }
 .fe-rail { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-right: 1px solid var(--border); }
 .fe-stage { position: relative; display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; overflow: auto; background: var(--muted); }
-.fe-panel { width: 304px; flex: none; overflow: auto; border-left: 1px solid var(--border); background: var(--background); }
+.fe-panel { position: absolute; top: 16px; right: 16px; z-index: 20; width: 304px; max-height: calc(100% - 32px); overflow: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--background); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
 .fe-sheet { position: fixed; inset: auto 0 0; z-index: 40; max-height: 60dvh; overflow: auto; border-top: 1px solid var(--border); border-radius: 12px 12px 0 0; background: var(--background); padding-bottom: env(safe-area-inset-bottom); }
-.fe-style-button { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; }
-.fe-insert { position: sticky; top: 8px; z-index: 20; display: flex; align-self: center; gap: 4px; margin-top: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.fe-style-button { position: absolute; top: 16px; right: 16px; z-index: 20; }
+.fe-insert { position: fixed; top: 50%; left: 73px; z-index: 20; display: flex; flex-direction: column; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transform: translateY(-50%); }
+/* Keeps the email clear of the floating bar and card. */
+.fe-visual { padding-inline: 72px; }
+.fe-visual[data-panel] { padding-right: 336px; }
 
-.fe-envelope { border-bottom: 1px solid var(--border); background: var(--background); padding: 4px 24px; }
-.fe-envelope-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
-.fe-envelope-row:last-child { border-bottom: 0; }
-.fe-envelope-row:focus-within { box-shadow: 0 1px 0 var(--ring); }
-.fe-envelope-label { flex: none; width: 88px; font-size: 14px; color: var(--muted-foreground); }
+.fe-envelope { width: 100%; max-width: var(--fe-width, 600px); margin: 0 auto 16px; padding: 0 16px; font-size: 14px; }
+.fe-envelope-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.fe-envelope input { flex: 1; min-width: 0; padding: 8px 0; background: transparent; color: inherit; outline: none; }
+.fe-envelope input::placeholder { color: inherit; opacity: 0.6; }
+.fe-envelope-row:focus-within { border-bottom-color: currentColor; }
+.fe-envelope-label { flex: none; min-width: 88px; opacity: 0.7; }
 
 /* The email itself: always the email's own colours, whatever the app's scheme. */
-.fe-paper { flex: 1 0 auto; margin-top: 12px; padding: 24px 16px 96px; background: var(--fe-page); color: var(--fe-text); color-scheme: light; }
+.fe-paper { flex: 1 0 auto; padding: 24px 0 96px; background: var(--fe-page); color: var(--fe-text); color-scheme: light; }
 .fe-paper .bn-container { max-width: var(--fe-width); margin: 0 auto; background: var(--fe-body); }
 .fe-paper .bn-editor { padding: 16px 48px; background: transparent; color: var(--fe-text); font-family: var(--fe-font); font-size: 16px; }
 .fe-paper .bn-editor a { color: var(--fe-link); }
@@ -38,14 +42,47 @@ html, body, #root { height: 100%; margin: 0; }
 
 .fe-code-pane { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; border-right: 1px solid var(--border); }
 .fe-code { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.fe-start { display: grid; justify-items: start; gap: 4px; max-width: var(--fe-width); margin: 0 auto; padding-inline: 48px; }
+.fe-start button { display: flex; align-items: center; gap: 8px; min-height: 32px; border-radius: 6px; color: var(--fe-text); font-size: 14px; opacity: 0.7; }
+.fe-start button:hover { opacity: 1; }
+.fe-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.fe-choices button { display: grid; gap: 2px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); text-align: left; font-size: 14px; }
+.fe-choices button:hover { background: var(--muted); }
+.fe-footer[data-layout="left"] { text-align: left; }
+.fe-footer[data-layout="line"] { border-top: 1px solid #dddddd; padding-top: 16px; }
+.fe-footers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fe-footers label { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; color: var(--foreground); font-size: 13px; cursor: pointer; }
+.fe-footers label:has(:checked) { border-color: var(--foreground); }
+.fe-footers label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.fe-footers input { position: absolute; opacity: 0; }
+.fe-footers label > span { display: grid; align-items: center; height: 56px; overflow: hidden; border-radius: 4px; background: #ffffff; padding: 4px; }
+.fe-footers .fe-footer { margin: 0; font-size: 8px; line-height: 12px; white-space: nowrap; }
+.fe-code { --fe-code-tag: #116329; --fe-code-name: #0550ae; --fe-code-value: #a40e26; }
+.dark .fe-code { --fe-code-tag: #7ee787; --fe-code-name: #79c0ff; --fe-code-value: #ffa198; }
 .fe-code .cm-editor { height: 100%; font-size: 13px; }
+.fe-code .cm-editor .cm-gutters { border-right: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); }
+.fe-code .cm-editor .cm-activeLineGutter { background: var(--muted); color: var(--foreground); }
+.fe-code .cm-editor .cm-content { caret-color: var(--foreground); }
+.fe-code .cm-editor .cm-cursor { border-left-color: var(--foreground); }
+.fe-code .cm-editor .cm-foldPlaceholder { border-color: var(--border); background: var(--muted); color: var(--muted-foreground); }
+.dark .fe-code .cm-editor .cm-selectionLayer .cm-selectionBackground { background: #264f78; }
+.dark .fe-code .cm-editor .cm-matchingBracket { background: #3fb95040; }
+
+.fe-hold { position: relative; }
+.fe-hold-button { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fe-hold-button::before { content: ""; position: absolute; inset: 0; background: var(--foreground); opacity: 0.2; transform: scaleX(0); transform-origin: left; transition: transform 150ms ease-out; }
+.fe-hold-button[data-holding]::before { transform: scaleX(1); transition: transform var(--fe-hold) linear; }
+.fe-hold-note { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 260px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font-size: 13px; }
 .fe-preview { flex: 1 1 auto; width: 100%; min-height: 480px; border: 0; background: #fff; }
 .fe-preview-phone { flex: none; width: 375px; max-width: 100%; height: 667px; margin: 0 auto 24px; border: 1px solid var(--border); border-radius: 12px; }
 
 @media (max-width: 767px) {
   .fe-app { flex-direction: column; }
   .fe-rail { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); }
-  .fe-envelope { padding: 4px 16px; }
+  .fe-insert { position: sticky; top: 8px; left: auto; flex: none; flex-direction: row; align-self: center; margin-top: 8px; transform: none; }
+  .fe-visual, .fe-visual[data-panel] { padding-inline: 0; }
+  .fe-start { padding-inline: 16px; }
+  .fe-style-button { position: fixed; inset: auto 16px calc(16px + env(safe-area-inset-bottom)) auto; }
   .fe-paper { padding-inline: 0; }
   .fe-paper .bn-editor { padding: 16px; }
   /* Touch cannot hover, so blocks are moved with the arrows in the style sheet instead. */

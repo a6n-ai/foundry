@@ -1,14 +1,28 @@
-import { indentRange } from "@codemirror/language"
+import { HighlightStyle, indentRange, syntaxHighlighting } from "@codemirror/language"
 import { html } from "@codemirror/lang-html"
 import { EditorState } from "@codemirror/state"
 import { EditorView } from "@codemirror/view"
 import { basicSetup } from "codemirror"
+import { tags } from "@lezer/highlight"
 import { useEffect, useRef } from "react"
+import { formatHtml } from "./format-html"
 
-/** Indents each line. It never joins or splits lines, so the email itself does not change. */
-export function format(view: EditorView): void {
-  view.dispatch({ changes: indentRange(view.state, 0, view.state.doc.length) })
+/** Lays the HTML out one element per line. HTML too broken to parse only gets its lines indented. */
+export async function format(view: EditorView): Promise<void> {
+  const before = view.state.doc
+  const text = await formatHtml(before.toString()).catch(() => null)
+  // Someone kept typing while it was formatting: their text wins.
+  if (view.state.doc !== before) return
+  view.dispatch({ changes: text === null ? indentRange(view.state, 0, before.length) : { from: 0, to: before.length, insert: text } })
 }
+
+// The colours are CSS variables in editor.css, so the code follows light and dark mode with the rest of the editor.
+const highlight = HighlightStyle.define([
+  { tag: [tags.tagName, tags.typeName], color: "var(--fe-code-tag)" },
+  { tag: [tags.attributeName, tags.propertyName, tags.className], color: "var(--fe-code-name)" },
+  { tag: [tags.attributeValue, tags.string, tags.number, tags.unit, tags.color, tags.atom, tags.keyword, tags.modifier], color: "var(--fe-code-value)" },
+  { tag: [tags.comment, tags.meta, tags.documentMeta], color: "var(--muted-foreground)" },
+])
 
 export function CodeView({ code, readOnly, onChange, viewRef }: { code: string; readOnly: boolean; onChange?: (code: string) => void; viewRef?: React.RefObject<EditorView | null> }) {
   const parent = useRef<HTMLDivElement>(null)
@@ -26,6 +40,7 @@ export function CodeView({ code, readOnly, onChange, viewRef }: { code: string; 
         extensions: [
           basicSetup,
           html(),
+          syntaxHighlighting(highlight),
           EditorView.lineWrapping,
           EditorState.readOnly.of(readOnly),
           EditorView.contentAttributes.of({ "aria-label": "Email HTML" }),

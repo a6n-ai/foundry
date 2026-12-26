@@ -2,6 +2,7 @@ import { type ChildNode, type Element, isComment, isTag, isText } from "domhandl
 import { DomUtils, parseDocument } from "htmlparser2"
 import { renderToStaticMarkup } from "react-dom/server"
 import type { Block, Inline } from "../content"
+import { FOOTER_LAYOUTS } from "../footer"
 import { type Theme, themeSchema } from "../theme"
 import { Blocks, EMAIL_CLASS, SOCIAL_NETWORKS, STACK_CLASS, STACK_CSS } from "./blocks"
 
@@ -90,7 +91,7 @@ export function ownReader(theme: Theme, { make, inline, convert }: Tools) {
       const network = Object.entries(SOCIAL_NETWORKS).find(([, label]) => label === DomUtils.textContent(link).trim())
       if (network) social[network[0]] = link.attribs.href ?? ""
     }
-    return [make("footer", { fields: true }), ...(links.length ? [make("social", social)] : []), ...text("paragraph", el)]
+    return [...Object.keys(FOOTER_LAYOUTS).map((layout) => make("footer", { fields: true, layout })), ...(links.length ? [make("social", social)] : []), ...text("paragraph", el)]
   }
 
   const list = (el: Element): Block[] | null => {
@@ -240,7 +241,7 @@ export function ownEmail(body: Element | undefined, head: Element | undefined, t
   const found = { page: text.background, text: text.color, font: text["font-family"], body: box.background, width: px(box["max-width"]) }
   const parsed = themeSchema.safeParse({ ...read, ...Object.fromEntries(Object.entries(found).filter(([, value]) => value !== undefined)) })
 
-  const squash = (css: string) => css.replace(/\s+/g, "")
+  const squash = (css: string) => css.replace(/\s+/g, "").replace(/;}/g, "}")
   const rules = (head?.children ?? []).filter((node) => isTag(node) && node.name === "style" && squash(DomUtils.textContent(node)) !== squash(STACK_CSS))
   return { theme: parsed.success ? parsed.data : theme, rules, roots: [...before, ...inner, ...after] }
 }

@@ -6,6 +6,9 @@ import type { Variable } from "./variables"
 
 export type EmailValue = { subject: string; previewText: string; content: EditorContent }
 
+/** An email of the app's own that a new one can start from. */
+export type TemplateChoice = { id: string; name: string; subject?: string }
+
 export type EditorOptions = {
   surface: "email"
   variables: Variable[]
@@ -14,6 +17,8 @@ export type EditorOptions = {
   from?: string
   replyTo?: string
   readOnly?: boolean
+  /** Offered while the email is empty. */
+  templates?: TemplateChoice[]
 }
 
 export type HostMessage =
@@ -28,6 +33,7 @@ export type FrameMessage =
   | { type: "change"; value: EmailValue }
   | { type: "request"; id: string; method: "uploadImage"; file: File }
   | { type: "request"; id: string; method: "beforeConvert" }
+  | { type: "request"; id: string; method: "loadTemplate"; template: string }
 
 const CHANNEL = "foundry-editor/1"
 
@@ -57,6 +63,7 @@ export function readFrameMessage(event: MessageEvent, frame: MessageEventSource 
   if (m.type === "change" && isEmailValue(m.value)) return { type: "change", value: m.value }
   if (m.type === "request" && typeof m.id === "string") {
     if (m.method === "beforeConvert") return { type: "request", id: m.id, method: "beforeConvert" }
+    if (m.method === "loadTemplate" && typeof m.template === "string") return { type: "request", id: m.id, method: "loadTemplate", template: m.template }
     if (m.method === "uploadImage" && m.file instanceof File) return { type: "request", id: m.id, method: "uploadImage", file: m.file }
   }
   return null

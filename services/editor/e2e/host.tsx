@@ -32,6 +32,8 @@ function Host() {
       variables={variables}
       theme={{ ...defaultTheme, link: "#aa0000" }}
       from="Example Kitchen <hello@example.com>"
+      templates={[{ id: "diwali", name: "Diwali offer", subject: "Sweet boxes are here" }]}
+      onLoadTemplate={async () => ({ ...blank, subject: "Sweet boxes are here", content: { ...blank.content, blocks: [{ id: "t1", type: "heading", props: { level: 1 }, content: [{ type: "text", text: "Diwali offer", styles: {} }], children: [] }] } as EmailValue["content"] })}
       onChange={save}
       onUploadImage={async () => {
         if (page.failUploads) throw new Error("Storage is full")

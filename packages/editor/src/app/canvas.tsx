@@ -5,7 +5,7 @@ import "@blocknote/shadcn/style.css"
 import { Button } from "@foundry/ui/admin/button"
 import { Menu, MenuButton, MenuContainer, MenuItem } from "@foundry/ui/admin/menu"
 import { Braces, Image, Shapes, Type } from "lucide-react"
-import { type CSSProperties, useEffect, useMemo } from "react"
+import { type CSSProperties, type ReactNode, useEffect, useMemo } from "react"
 import type { Block } from "../content"
 import type { Theme } from "../theme"
 import type { Variable } from "../variables"
@@ -36,7 +36,7 @@ const themeVars = (theme: Theme) =>
     "--fe-button-radius": `${theme.button.radius}px`,
   }) as CSSProperties
 
-export function Canvas({ editor, theme, variables, readOnly, upload, onSelect }: { editor: EmailEditor; theme: Theme; variables: Variable[]; readOnly: boolean; upload: (file: File) => Promise<string>; onSelect: () => void }) {
+export function Canvas({ editor, theme, variables, readOnly, upload, onSelect, before, after }: { editor: EmailEditor; theme: Theme; variables: Variable[]; readOnly: boolean; upload: (file: File) => Promise<string>; onSelect: () => void; before?: ReactNode; after?: ReactNode }) {
   const slashItems = useMemo(
     () => INSERT_ITEMS.map((item) => ({ title: item.title, group: item.group, aliases: item.aliases, icon: item.icon as never, onItemClick: () => insertBlock(editor, item.block()) })),
     [editor],
@@ -56,18 +56,20 @@ export function Canvas({ editor, theme, variables, readOnly, upload, onSelect }:
         event.stopPropagation()
       }}
     >
+      {before}
       {theme.logo && <img className="fe-logo" src={theme.logo} alt="" />}
       <BlockNoteView editor={editor} editable={!readOnly} theme="light" slashMenu={false} emojiPicker={false}>
         <SuggestionMenuController triggerCharacter="/" getItems={async (query) => filterSuggestionItems(slashItems, query)} />
         <SuggestionMenuController triggerCharacter="{{" getItems={async (query) => filterSuggestionItems(variableItems, query)} />
       </BlockNoteView>
+      {after}
     </div>
   )
 }
 
-function InsertMenu({ label, icon, items }: { label: string; icon: React.ReactNode; items: { title: string; icon?: React.ReactNode; onPick: () => void }[] }) {
+function InsertMenu({ side, label, icon, items }: { side: "right" | "bottom"; label: string; icon: React.ReactNode; items: { title: string; icon?: React.ReactNode; onPick: () => void }[] }) {
   return (
-    <MenuContainer>
+    <MenuContainer position={`${side}-start`}>
       <MenuButton svgOnly variant="tertiary" aria-label={label}>{icon}</MenuButton>
       <Menu width={220}>
         {items.length ? items.map((item) => <MenuItem key={item.title} prefix={item.icon} onClick={item.onPick}>{item.title}</MenuItem>) : <MenuItem disabled>No variables available</MenuItem>}
@@ -76,15 +78,15 @@ function InsertMenu({ label, icon, items }: { label: string; icon: React.ReactNo
   )
 }
 
-export function InsertBar({ editor, variables }: { editor: EmailEditor; variables: Variable[] }) {
+export function InsertBar({ editor, variables, side }: { editor: EmailEditor; variables: Variable[]; side: "right" | "bottom" }) {
   const pick = (group: InsertItem["group"]) =>
     INSERT_ITEMS.filter((item) => item.group === group).map((item) => ({ title: item.title, icon: item.icon, onPick: () => insertBlock(editor, item.block()) }))
   return (
-    <div role="toolbar" aria-label="Insert" className="fe-insert">
-      <InsertMenu label="Insert text" icon={<Type className="size-4" />} items={pick("Writing")} />
+    <div role="toolbar" aria-label="Insert" aria-orientation={side === "right" ? "vertical" : "horizontal"} className="fe-insert">
+      <InsertMenu side={side} label="Insert text" icon={<Type className="size-4" />} items={pick("Writing")} />
       <Button svgOnly variant="tertiary" aria-label="Insert image" onClick={() => insertBlock(editor, { type: "picture" })}><Image className="size-4" /></Button>
-      <InsertMenu label="Insert component" icon={<Shapes className="size-4" />} items={pick("Components")} />
-      <InsertMenu label="Insert variable" icon={<Braces className="size-4" />} items={variables.map((variable) => ({ title: variable.label, onPick: () => insertVariable(editor, variable) }))} />
+      <InsertMenu side={side} label="Insert component" icon={<Shapes className="size-4" />} items={pick("Components")} />
+      <InsertMenu side={side} label="Insert variable" icon={<Braces className="size-4" />} items={variables.map((variable) => ({ title: variable.label, onPick: () => insertVariable(editor, variable) }))} />
     </div>
   )
 }

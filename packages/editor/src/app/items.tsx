@@ -28,7 +28,7 @@ export const INSERT_ITEMS: InsertItem[] = [
   { title: "4 columns", group: "Components", aliases: ["layout"], icon: <Columns4 className={icon} />, block: () => columns(4) },
   { title: "Table", group: "Components", aliases: ["grid"], icon: <Table className={icon} />, block: () => ({ type: "table", content: { type: "tableContent", rows: [{ cells: ["", ""] }, { cells: ["", ""] }] } }) },
   { title: "Social links", group: "Components", aliases: ["instagram", "facebook"], icon: <Share2 className={icon} />, block: () => ({ type: "social" }) },
-  { title: "Unsubscribe footer", group: "Components", aliases: ["address"], icon: <MailX className={icon} />, block: () => ({ type: "footer" }) },
+  { title: "Unsubscribe", group: "Components", aliases: ["address", "footer"], icon: <MailX className={icon} />, block: () => ({ type: "footer" }) },
   { title: "HTML", group: "Components", aliases: ["code", "embed"], icon: <Code2 className={icon} />, block: () => ({ type: "html" }) },
 ]
 

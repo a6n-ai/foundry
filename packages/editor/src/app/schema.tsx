@@ -2,6 +2,7 @@ import { BlockNoteSchema, defaultBlockSpecs, defaultInlineContentSpecs, defaultS
 import { createReactBlockSpec, createReactInlineContentSpec } from "@blocknote/react"
 import { SOCIAL_NETWORKS } from "../email/blocks"
 import { safeHref } from "../email/inline"
+import { type FooterLayout, footerLayout } from "../footer"
 
 // An unset prop means "use the email's theme", so a theme change reaches every block nobody restyled.
 const optionalNumber = { default: undefined, type: "number" } as const
@@ -71,9 +72,13 @@ const social = createReactBlockSpec(
   },
 )
 
+export const FooterLook = ({ layout }: { layout: FooterLayout }) => (
+  <div className="fe-footer" data-layout={layout}>Your postal address{layout === "compact" ? " · " : <br />}<u>Unsubscribe</u></div>
+)
+
 const footer = createReactBlockSpec(
-  { type: "footer", propSchema: { fields: { default: true } }, content: "none" },
-  { render: () => <div className="fe-footer">Your postal address<br /><u>Unsubscribe</u></div> },
+  { type: "footer", propSchema: { fields: { default: true }, layout: { default: "centered" as string } }, content: "none" },
+  { render: ({ block }) => <FooterLook layout={footerLayout(block.props.layout)} /> },
 )
 
 const html = createReactBlockSpec(

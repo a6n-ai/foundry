@@ -7,3 +7,12 @@
 @source "../../../packages/editor/src";
 @source "../node_modules/@blocknote/shadcn";
 @custom-variant dark (&:is(.dark *));
+
+/* The same base every a6n app sets, so popups, menus and fields match the app around the frame. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; }
+  body { @apply bg-background text-foreground font-sans text-sm antialiased; }
+}
