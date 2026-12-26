@@ -22,13 +22,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
-  "dependencies": {
-    "@foundry/ui": "workspace:*"
-  },
   "peerDependencies": {
+    "@foundry/ui": "*",
     "react": "^19"
   },
   "devDependencies": {
+    "@foundry/ui": "workspace:*",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
