@@ -129,7 +129,7 @@ function JsonNode({
         data-path={path}
         tabIndex={focused ? 0 : -1}
         onFocus={() => onFocusPath(path)}
-        className="min-w-0 rounded-xs px-1 outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+        className="min-w-0 rounded-xs px-1 outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
       >
         {keyEl}
         <PrimitiveValue value={value} pattern={highlightPattern} />
@@ -153,7 +153,7 @@ function JsonNode({
         data-path={path}
         tabIndex={focused ? 0 : -1}
         onFocus={() => onFocusPath(path)}
-        className="min-w-0 rounded-xs px-1 outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+        className="min-w-0 rounded-xs px-1 outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
       >
         {keyEl}
         <span className="text-muted-foreground">
@@ -179,7 +179,7 @@ function JsonNode({
           e.stopPropagation()
           onToggle(path, expanded)
         }}
-        className="inline-flex min-w-0 max-w-full cursor-pointer flex-wrap items-baseline gap-1 rounded-xs px-1 outline-none hover:bg-muted/60 focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+        className="inline-flex min-w-0 max-w-full cursor-pointer flex-wrap items-baseline gap-1 rounded-xs px-1 outline-none hover:bg-muted/60 focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
       >
         <ChevronDownIcon className="size-3 shrink-0 self-center text-muted-foreground" aria-hidden="true" />
         {keyEl}
@@ -209,7 +209,7 @@ function JsonNode({
         e.stopPropagation()
         onFocusPath(path)
       }}
-      className="min-w-0 rounded-xs outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+      className="min-w-0 rounded-xs outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
     >
       <button
         type="button"

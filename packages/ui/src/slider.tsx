@@ -42,7 +42,7 @@ function Slider({
             <SliderThumb
               key={index}
               index={index}
-              className="block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 select-none after:absolute after:-inset-2 hover:ring-3 has-focus-visible:ring-3 data-dragging:ring-3 data-disabled:pointer-events-none"
+              className="block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring select-none after:absolute after:-inset-2 hover:ring-3 has-focus-visible:ring-3 data-dragging:ring-3 data-disabled:pointer-events-none"
             />
           ))}
         </SliderTrack>

@@ -121,7 +121,7 @@ export function ContextMenuTrigger({
       data-slot="context-menu-trigger"
       tabIndex={disabled ? undefined : 0}
       className={cn(
-        "inline-block w-fit outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50",
+        "inline-block w-fit outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring",
         className
       )}
       onContextMenu={(e) => {

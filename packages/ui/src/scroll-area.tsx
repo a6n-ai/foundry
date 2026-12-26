@@ -19,7 +19,7 @@ function ScrollArea({
 }: React.ComponentProps<typeof SdkScrollArea>) {
   return (
     <SdkScrollArea className={cn("relative", className)} {...props}>
-      <ScrollAreaViewport className="size-full rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1">
+      <ScrollAreaViewport className="size-full rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-1">
         <ScrollAreaContent>{children}</ScrollAreaContent>
       </ScrollAreaViewport>
       <ScrollBar />

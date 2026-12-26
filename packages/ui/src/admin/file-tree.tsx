@@ -113,7 +113,7 @@ export function Folder({ name, defaultOpen = false, open: controlledOpen, onOpen
         type="button"
         data-tree-item-trigger="true"
         onClick={toggle}
-        className="flex w-full min-w-0 items-center gap-1.5 rounded-(--ui-radius-control) px-2 py-1 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+        className="flex w-full min-w-0 items-center gap-1.5 rounded-(--ui-radius-control) px-2 py-1 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
       >
         {isOpen ? (
           <ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -151,7 +151,7 @@ function FileTypeIcon({ type }: { type?: string }) {
 
 export function File({ name, type, href, render, onClick, active = false, className }: FileProps) {
   const rowClass = cn(
-    "flex w-full min-w-0 items-center gap-1.5 rounded-(--ui-radius-control) px-2 py-1 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50",
+    "flex w-full min-w-0 items-center gap-1.5 rounded-(--ui-radius-control) px-2 py-1 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring",
     active && "bg-muted font-medium",
     className
   )

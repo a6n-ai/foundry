@@ -67,7 +67,7 @@ export function ResendCode({ onResend, cooldowns = DEFAULT_COOLDOWNS, className 
             type="button"
             onClick={resend}
             disabled={status === "sending"}
-            className="text-primary -mx-1 rounded-md px-1 py-2 font-medium underline-offset-4 hover:underline focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-3 disabled:opacity-60"
+            className="text-primary -mx-1 rounded-md px-1 py-2 font-medium underline-offset-4 hover:underline focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-3 disabled:opacity-60"
           >
             {status === "sending" ? "Sending…" : "Resend code"}
           </button>

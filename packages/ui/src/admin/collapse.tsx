@@ -110,7 +110,7 @@ export function Collapse({
     >
       <CollapsibleTrigger
         className={cn(
-          "flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 text-left font-medium text-foreground transition-none outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50",
+          "flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 text-left font-medium text-foreground transition-none outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring",
           size === "small" ? "py-2.5 text-sm" : "py-4 text-base"
         )}
       >

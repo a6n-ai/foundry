@@ -103,7 +103,7 @@ export function Scroller({
         ref={viewportRef}
         tabIndex={0}
         className={cn(
-          "min-h-0 min-w-0 flex-1 rounded-(--ui-radius-card) outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50",
+          "min-h-0 min-w-0 flex-1 rounded-(--ui-radius-card) outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring",
           "[scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
           overflowClass
         )}

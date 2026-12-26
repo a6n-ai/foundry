@@ -86,7 +86,7 @@ export function ResourceTable<T>({ columns, rows, rowKey, empty, rowHref, rowLab
                         {...href}
                         data-row-link
                         aria-label={`Open ${rowLabel?.(row)}`}
-                        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                     ) : null}
                   </TableCell>
