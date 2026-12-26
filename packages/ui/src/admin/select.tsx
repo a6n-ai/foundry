@@ -121,7 +121,7 @@ export function Select({
         className={cn(
           "min-w-0 transition-none",
           largeClass,
-          isInvalid && "border-destructive ring-(length:--ui-focus-ring) ring-destructive/20",
+          isInvalid && "border-destructive focus-visible:border-destructive focus-visible:ring-destructive",
           className
         )}
       >
