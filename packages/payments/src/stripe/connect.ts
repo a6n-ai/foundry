@@ -41,7 +41,8 @@ function isGone(err: unknown): boolean {
 
 export async function connectStripe(
   deps: ConnectDeps,
-  i: { secretKey: string; publishableKey: string; webhookUrl: string },
+  /** `domains`: the sites that show the card popup. Stripe offers Apple Pay, Google Pay and Link only on registered ones. */
+  i: { secretKey: string; publishableKey: string; webhookUrl: string; domains?: string[] },
   make: (k: string) => Stripe = createStripeClient,
 ): Promise<{ accountId: string; livemode: boolean }> {
   const secretKey = i.secretKey.trim();
@@ -119,6 +120,9 @@ export async function connectStripe(
     if (createdId) { try { await stripe.webhookEndpoints.del(createdId); } catch { /* best effort */ } }
     throw err;
   }
+
+  // Cards work without this, so a refusal (a key with no such permission) does not undo the connection.
+  await Promise.all((i.domains ?? []).map((domain_name) => stripe.paymentMethodDomains.create({ domain_name }).catch((err: unknown) => console.error("stripe domain not registered", domain_name, (err as { code?: string }).code))));
 
   // Identity changed: the old account's endpoint is orphaned, so remove it with the old key.
   if (prev.accountId && !sameIdentity && prev.secretKey && prev.webhookEndpointId) {
