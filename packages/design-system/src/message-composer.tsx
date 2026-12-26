@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { userErrorText } from "@foundry/ui/admin/error-text";
 import { useRouter } from "@foundry/ui/navigation";
 import { makeImageThumbnail } from "./make-image-thumbnail";
 
@@ -80,7 +81,7 @@ export function useMessageComposer({
           setError("Upload interrupted — check your connection and try again. Fewer or smaller photos help.");
           return;
         }
-        setError(e instanceof Error ? e.message : "Couldn't send your reply. Please try again.");
+        setError(userErrorText(e, "Couldn't send your reply. Please try again."));
       }
     });
   }

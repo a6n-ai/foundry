@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "../alert-dialog"
+import { userErrorText } from "./error-text"
 import { Button } from "../button"
 import { Input } from "../input"
 import { Label } from "../label"
@@ -87,7 +88,7 @@ export function ConfirmDialog({
       setOpen(false)
     } catch (err) {
       setPending(false)
-      setError(err instanceof Error && err.message ? err.message : "Something went wrong. Try again.")
+      setError(userErrorText(err))
     }
   }
 

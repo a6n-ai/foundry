@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { userErrorText } from "@foundry/ui/admin/error-text";
 import { XIcon } from "lucide-react";
 import { Button } from "@foundry/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@foundry/ui/select";
@@ -50,7 +51,7 @@ export function RoleChips({ roles, options, onAdd, onRemove, disabledReason }: R
       try {
         res = await fn(role);
       } catch (err) {
-        res = { error: err instanceof Error && err.message ? err.message : "Something went wrong. Try again." };
+        res = { error: userErrorText(err) };
       }
       if (res.error) setError(res.error);
     });

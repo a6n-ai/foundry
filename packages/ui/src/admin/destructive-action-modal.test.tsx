@@ -51,7 +51,7 @@ describe("DestructiveActionModal", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1)
     expect(confirm).toBeDisabled()
 
-    await act(async () => reject(new Error("Project is locked.")))
+    await act(async () => reject(Object.assign(new Error("Project is locked."), { name: "ValidationError" })))
     expect(screen.getByRole("alert")).toHaveTextContent("Project is locked.")
     expect(confirm).toBeEnabled()
   })

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactElement } from "react";
+import { userErrorText } from "@foundry/ui/admin/error-text";
 import { toast } from "@foundry/ui/toast";
 import { Button } from "@foundry/ui/button";
 import {
@@ -56,7 +57,7 @@ export function OrgRoleDialog({ resources, grantable, initial, trigger, onSave }
       try {
         res = await onSave({ name: trimmed, permission });
       } catch (err) {
-        res = { error: err instanceof Error && err.message ? err.message : "Something went wrong. Try again." };
+        res = { error: userErrorText(err) };
       }
       if (res.error) {
         setError(res.error);

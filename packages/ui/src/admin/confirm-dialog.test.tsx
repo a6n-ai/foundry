@@ -35,7 +35,7 @@ describe("ConfirmDialog", () => {
     expect(confirm).toBeEnabled()
   })
 
-  it("a rejection shows the error and keeps the dialog open", async () => {
+  it("a rejection hides raw text and keeps the dialog open", async () => {
     render(
       <ConfirmDialog
         trigger="Remove member"
@@ -48,7 +48,8 @@ describe("ConfirmDialog", () => {
     )
     open()
     fireEvent.click(screen.getByRole("button", { name: "Remove" }))
-    expect(await screen.findByText("last_admin")).toBeInTheDocument()
+    expect(await screen.findByText("Something went wrong. Try again.")).toBeInTheDocument()
+    expect(screen.queryByText("last_admin")).toBeNull()
     await waitFor(() => expect(screen.getByRole("alertdialog")).toBeInTheDocument())
   })
 
