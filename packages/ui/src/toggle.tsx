@@ -3,7 +3,7 @@
 import { cva } from "class-variance-authority"
 
 const toggleVariants = cva(
-  "group/toggle inline-flex shrink-0 items-center justify-center gap-1.5 rounded-(--ui-radius-control) text-sm font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive dark:aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive data-pressed:bg-primary/6 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle inline-flex shrink-0 items-center justify-center gap-1.5 rounded-(--ui-radius-control) text-sm font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive dark:aria-invalid:border-destructive aria-invalid:data-pressed:border-destructive dark:aria-invalid:data-pressed:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive data-pressed:bg-primary/6 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
