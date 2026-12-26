@@ -1,0 +1,81 @@
+// Messages between an app's page and the editor frame. Within /v1/ this only grows: never change or remove a field.
+// Host apps load this file, so it must not import a library.
+import type { EditorContent } from "./content"
+import type { Theme } from "./theme"
+import type { Variable } from "./variables"
+
+export type EmailValue = { subject: string; previewText: string; content: EditorContent }
+
+export type EditorOptions = {
+  surface: "email"
+  variables: Variable[]
+  /** The app's current theme, offered when the email's own copy differs. */
+  theme?: Theme
+  from?: string
+  replyTo?: string
+  readOnly?: boolean
+}
+
+export type HostMessage =
+  | { type: "init"; value: EmailValue; options: EditorOptions }
+  | { type: "value"; value: EmailValue }
+  | { type: "options"; options: EditorOptions }
+  | { type: "reply"; id: string; ok: true; result?: unknown }
+  | { type: "reply"; id: string; ok: false; error: string }
+
+export type FrameMessage =
+  | { type: "ready" }
+  | { type: "change"; value: EmailValue }
+  | { type: "request"; id: string; method: "uploadImage"; file: File }
+  | { type: "request"; id: string; method: "beforeConvert" }
+
+const CHANNEL = "foundry-editor/1"
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null
+
+export function isEmailValue(value: unknown): value is EmailValue {
+  return (
+    isObject(value) &&
+    typeof value.subject === "string" &&
+    typeof value.previewText === "string" &&
+    isObject(value.content) &&
+    typeof value.content.v === "number" &&
+    (value.content.mode === "visual" ? Array.isArray(value.content.blocks) : value.content.mode === "code" && typeof value.content.source === "string")
+  )
+}
+
+const unwrap = (event: MessageEvent, from: MessageEventSource | null, origin: string): Record<string, unknown> | null =>
+  from && event.source === from && event.origin === origin && isObject(event.data) && event.data.channel === CHANNEL && isObject(event.data.message)
+    ? event.data.message
+    : null
+
+/** The frame's message, or null when it came from elsewhere or is malformed. */
+export function readFrameMessage(event: MessageEvent, frame: MessageEventSource | null, origin: string): FrameMessage | null {
+  const m = unwrap(event, frame, origin)
+  if (!m) return null
+  if (m.type === "ready") return { type: "ready" }
+  if (m.type === "change" && isEmailValue(m.value)) return { type: "change", value: m.value }
+  if (m.type === "request" && typeof m.id === "string") {
+    if (m.method === "beforeConvert") return { type: "request", id: m.id, method: "beforeConvert" }
+    if (m.method === "uploadImage" && m.file instanceof File) return { type: "request", id: m.id, method: "uploadImage", file: m.file }
+  }
+  return null
+}
+
+/** The host's message, or null when it came from elsewhere or is malformed. */
+export function readHostMessage(event: MessageEvent, host: MessageEventSource | null, origin: string): HostMessage | null {
+  const m = unwrap(event, host, origin)
+  if (!m) return null
+  const options = isObject(m.options) && Array.isArray(m.options.variables) ? (m.options as EditorOptions) : null
+  if (m.type === "init" && options && isEmailValue(m.value)) return { type: "init", value: m.value, options }
+  if (m.type === "value" && isEmailValue(m.value)) return { type: "value", value: m.value }
+  if (m.type === "options" && options) return { type: "options", options }
+  if (m.type === "reply" && typeof m.id === "string") {
+    return m.ok === true ? { type: "reply", id: m.id, ok: true, result: m.result } : { type: "reply", id: m.id, ok: false, error: String(m.error ?? "") }
+  }
+  return null
+}
+
+export function post(target: Window, origin: string, message: HostMessage | FrameMessage): void {
+  target.postMessage({ channel: CHANNEL, message }, origin)
+}

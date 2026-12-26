@@ -52,6 +52,8 @@ jobs:
         run: |
           if grep -rnE "from ['\"](next(/|['\"])|@tanstack/)|import\(['\"](next|@tanstack/)" packages --exclude-dir=node_modules --exclude=boundary.test.ts; then exit 1; fi
           if grep -nE '"(next|@tanstack/react-start)":' packages/*/package.json; then exit 1; fi
+      - name: No GPL or paid BlockNote packages
+        run: node tooling/check-no-blocknote-xl.mjs
       - run: pnpm turbo typecheck
       - run: pnpm turbo test
         env:

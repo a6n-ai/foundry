@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@foundry/themes/tokens.css";
+@import "@foundry/themes/admin.css";
+@import "@foundry/themes/font.css";
+@import "@foundry/editor/editor.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/editor/src";
+@source "../node_modules/@blocknote/shadcn";
+@custom-variant dark (&:is(.dark *));

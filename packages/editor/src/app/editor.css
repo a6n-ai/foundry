@@ -1,0 +1,56 @@
+html, body, #root { height: 100%; margin: 0; }
+
+.fe-app { display: flex; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); }
+.fe-rail { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-right: 1px solid var(--border); }
+.fe-stage { position: relative; display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; overflow: auto; background: var(--muted); }
+.fe-panel { width: 304px; flex: none; overflow: auto; border-left: 1px solid var(--border); background: var(--background); }
+.fe-sheet { position: fixed; inset: auto 0 0; z-index: 40; max-height: 60dvh; overflow: auto; border-top: 1px solid var(--border); border-radius: 12px 12px 0 0; background: var(--background); padding-bottom: env(safe-area-inset-bottom); }
+.fe-style-button { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; }
+.fe-insert { position: sticky; top: 8px; z-index: 20; display: flex; align-self: center; gap: 4px; margin-top: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+
+.fe-envelope { border-bottom: 1px solid var(--border); background: var(--background); padding: 4px 24px; }
+.fe-envelope-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.fe-envelope-row:last-child { border-bottom: 0; }
+.fe-envelope-row:focus-within { box-shadow: 0 1px 0 var(--ring); }
+.fe-envelope-label { flex: none; width: 88px; font-size: 14px; color: var(--muted-foreground); }
+
+/* The email itself: always the email's own colours, whatever the app's scheme. */
+.fe-paper { flex: 1 0 auto; margin-top: 12px; padding: 24px 16px 96px; background: var(--fe-page); color: var(--fe-text); color-scheme: light; }
+.fe-paper .bn-container { max-width: var(--fe-width); margin: 0 auto; background: var(--fe-body); }
+.fe-paper .bn-editor { padding: 16px 48px; background: transparent; color: var(--fe-text); font-family: var(--fe-font); font-size: 16px; }
+.fe-paper .bn-editor a { color: var(--fe-link); }
+.fe-logo { display: block; max-width: 160px; margin: 0 auto 16px; }
+
+.fe-columns { display: flex; width: 100%; }
+.fe-columns > * { display: contents; }
+.fe-column { min-width: 0; border-radius: 4px; outline: 1px dashed transparent; }
+.fe-columns:hover .fe-column, .fe-columns:focus-within .fe-column { outline-color: #a1a1aa; }
+/* An empty column has nothing to show, so its outline stays visible. */
+.fe-column:not(:has(.bn-block-outer ~ .bn-block-outer)):has(.bn-inline-content > .ProseMirror-trailingBreak:only-child) { outline-color: #a1a1aa; }
+.fe-section { width: 100%; }
+.fe-button { display: inline-block; min-width: 24px; padding: 12px 20px; background: var(--fe-button-bg); color: var(--fe-button-color); border-radius: var(--fe-button-radius); }
+.fe-picture { display: inline-block; max-width: 100%; }
+.fe-html { width: 100%; height: 60px; border: 0; pointer-events: none; background: #fff; }
+.fe-placeholder { width: 100%; padding: 20px; border: 1px dashed #a1a1aa; border-radius: 6px; text-align: center; font-size: 14px; color: #52525b; background: #fafafa; }
+.fe-social { width: 100%; font-size: 14px; color: var(--fe-link); }
+.fe-footer { width: 100%; text-align: center; font-size: 12px; line-height: 18px; color: #6b6b6b; }
+.fe-variable { padding: 0 4px; border-radius: 4px; background: #e0edff; color: #0b57d0; }
+
+.fe-code-pane { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; border-right: 1px solid var(--border); }
+.fe-code { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.fe-code .cm-editor { height: 100%; font-size: 13px; }
+.fe-preview { flex: 1 1 auto; width: 100%; min-height: 480px; border: 0; background: #fff; }
+.fe-preview-phone { flex: none; width: 375px; max-width: 100%; height: 667px; margin: 0 auto 24px; border: 1px solid var(--border); border-radius: 12px; }
+
+@media (max-width: 767px) {
+  .fe-app { flex-direction: column; }
+  .fe-rail { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); }
+  .fe-envelope { padding: 4px 16px; }
+  .fe-paper { padding-inline: 0; }
+  .fe-paper .bn-editor { padding: 16px; }
+  /* Touch cannot hover, so blocks are moved with the arrows in the style sheet instead. */
+  .fe-paper .bn-side-menu { display: none; }
+  .fe-code-pane { border-right: 0; min-height: 40dvh; }
+}
+/* Email HTML is often one long line, so the active-line tint would cover all of it and lower its contrast. */
+.fe-code .cm-activeLine { background: transparent; }

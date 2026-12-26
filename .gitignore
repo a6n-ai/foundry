@@ -20,3 +20,4 @@ node_modules/
 # Docs stay local
 /docs/
 .agents/docs/
+services/*/dist/
