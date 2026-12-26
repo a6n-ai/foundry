@@ -34,6 +34,8 @@ type Props = {
   prefill: CardPrefill;
   appearance?: Appearance;
   payLabel: string;
+  /** Set when the server charges with a Stripe customer, which keeps the card. The two must agree or Stripe refuses the charge. */
+  saveCard?: boolean;
   /** Charges the token on the server. The amount is the server's own, never one sent from here. */
   pay: (confirmationTokenId: string) => Promise<CardPayResult>;
   /** Asks the server where the payment stands after the bank step. */
@@ -69,7 +71,7 @@ type FormProps = Props & { onBusyChange: (busy: boolean) => void };
 
 function CardForm(props: FormProps) {
   return (
-    <Elements stripe={stripeFor(props.publishableKey)} options={{ mode: "payment", amount: props.amountCents, currency: props.currency.toLowerCase(), setupFutureUsage: "off_session", appearance: props.appearance }}>
+    <Elements stripe={stripeFor(props.publishableKey)} options={{ mode: "payment", amount: props.amountCents, currency: props.currency.toLowerCase(), ...(props.saveCard ? { setupFutureUsage: "off_session" as const } : {}), appearance: props.appearance }}>
       <Fields {...props} />
     </Elements>
   );
@@ -136,7 +138,7 @@ function Fields({ prefill, payLabel, pay, afterAction, onDone, onBusyChange, chi
           {error}
         </p>
       ) : null}
-      <Button size="lg" className="w-full" disabled={!stripe || !ready || busy} onClick={() => void run()}>
+      <Button size="lg" className="min-h-12 w-full" disabled={!stripe || !ready || busy} onClick={() => void run()}>
         {busy ? "Paying" : payLabel}
       </Button>
     </div>

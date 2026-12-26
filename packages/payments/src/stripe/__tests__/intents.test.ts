@@ -31,6 +31,15 @@ describe("intents", () => {
     expect(opts).not.toHaveProperty("apiVersion");
   });
 
+  it("charges once without keeping the card when there is no customer", async () => {
+    const s = fake();
+    await createAndConfirmIntent(s, { amountCents: 32000, currency: "AED", confirmationTokenId: "ctoken_1", paymentRef: "p1", returnUrl: "https://x/home" });
+    const [params] = (s.paymentIntents.create as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(params).toMatchObject({ amount: 32000, currency: "aed", confirm: true });
+    expect(params).not.toHaveProperty("customer");
+    expect(params).not.toHaveProperty("setup_future_usage");
+  });
+
   it("declares a fee as amount_details.surcharge on the preview version, total unchanged", async () => {
     const s = fake();
     await createAndConfirmIntent(s, { amountCents: 10240, currency: "cad", surchargeCents: 240, customerId: "c", confirmationTokenId: "t", paymentRef: "p", returnUrl: "u" });

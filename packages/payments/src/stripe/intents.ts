@@ -52,7 +52,9 @@ export async function previewConfirmationToken(stripe: Stripe, tokenId: string):
 }
 
 export async function createAndConfirmIntent(stripe: Stripe, i: {
-  amountCents: number; currency: string; customerId: string; paymentRef: string;
+  amountCents: number; currency: string; paymentRef: string;
+  /** The Stripe customer the card is saved to. Without one the card is charged once and not kept. */
+  customerId?: string;
   /** Card fee already inside amountCents (pre-tax), declared to Stripe as amount_details.surcharge. */
   surchargeCents?: number;
   orgRef?: string | null; taxCalculationId?: string | null; returnUrl: string; description?: string;
@@ -66,10 +68,9 @@ export async function createAndConfirmIntent(stripe: Stripe, i: {
       {
         amount: i.amountCents,
         currency: i.currency.toLowerCase(),
-        customer: i.customerId,
+        ...(i.customerId ? { customer: i.customerId, setup_future_usage: "off_session" as const } : {}),
         confirm: true,
         ...source,
-        setup_future_usage: "off_session",
         return_url: i.returnUrl,
         description: i.description,
         metadata: { paymentRef: i.paymentRef, ...(i.orgRef ? { orgRef: i.orgRef } : {}) },
