@@ -69,7 +69,7 @@ export function MenuButton({
     return (
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex cursor-pointer items-center rounded-(--ui-radius-control) transition-none outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50",
+          "inline-flex cursor-pointer items-center rounded-(--ui-radius-control) transition-none outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring",
           className
         )}
         {...(props as React.ComponentProps<typeof DropdownMenuTrigger>)}

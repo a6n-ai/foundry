@@ -100,7 +100,7 @@ export function BreadcrumbItem({
       <button
         type="button"
         onClick={onClick}
-        className="min-w-0 truncate text-left transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50"
+        className="min-w-0 truncate text-left transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring"
       >
         {children}
       </button>

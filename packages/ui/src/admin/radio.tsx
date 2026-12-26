@@ -93,7 +93,7 @@ export function Radio({ className, ...props }: RadioProps) {
     <input
       type="radio"
       className={cn(
-        "size-4 shrink-0 cursor-pointer accent-primary outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+        "size-4 shrink-0 cursor-pointer accent-primary outline-none focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

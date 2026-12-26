@@ -17,13 +17,13 @@ const subtle =
   "bg-[color-mix(in_oklch,var(--ui-badge-tone)_14%,transparent)] text-(color:--ui-badge-tone)"
 
 const badgeVariants = cva(
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-(--ui-radius-badge) border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-(--ui-radius-badge) border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-(length:--ui-focus-ring) focus-visible:ring-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40 dark:aria-invalid:focus-visible:ring-destructive [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
         default: `bg-primary text-primary-foreground [a]:hover:bg-primary/80 ${badgeTone.brand}`,
         secondary: `bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 ${badgeTone.neutral}`,
-        destructive: `bg-destructive/10 text-[color-mix(in_srgb,var(--destructive),black_20%)] dark:text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20 ${badgeTone.danger}`,
+        destructive: `bg-destructive/10 text-[color-mix(in_srgb,var(--destructive),black_20%)] dark:text-destructive focus-visible:ring-destructive focus-visible:border-destructive dark:bg-destructive/20 [a]:hover:bg-destructive/20 ${badgeTone.danger}`,
         outline: `border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground ${badgeTone.neutral}`,
         ghost: `hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50 ${badgeTone.neutral}`,
         link: "text-primary underline-offset-4 hover:underline",

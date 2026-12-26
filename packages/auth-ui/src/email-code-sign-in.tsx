@@ -327,7 +327,7 @@ function BackButton({ onClick, label }: { onClick: () => void; label: string }) 
     <button
       type="button"
       onClick={onClick}
-      className="text-primary -ml-2 flex min-h-11 items-center gap-0.5 self-start rounded-lg pr-2 text-body focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-3"
+      className="text-primary -ml-2 flex min-h-11 items-center gap-0.5 self-start rounded-lg pr-2 text-body focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-3"
     >
       <ChevronLeft className="size-6" aria-hidden />
       {label}
