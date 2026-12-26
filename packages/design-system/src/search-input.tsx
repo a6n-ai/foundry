@@ -7,7 +7,10 @@ import { useIsMobile } from "@foundry/ui/use-mobile";
 
 export function SearchInput({
   value, onChange, placeholder = "Search…", shortPlaceholder, debounceMs = 0,
+  "aria-label": ariaLabel,
 }: {
+  /** Accessible name of the input. Defaults to the placeholder. */
+  "aria-label"?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -69,6 +72,7 @@ export function SearchInput({
         onFocus={() => { focusedRef.current = true; setFocused(true); }}
         onBlur={() => { focusedRef.current = false; setFocused(false); }}
         placeholder={ph}
+        aria-label={ariaLabel ?? placeholder}
         className="placeholder:text-muted-foreground w-full min-w-0 rounded-lg bg-transparent py-1 pr-8 pl-8 text-sm outline-none"
       />
       {draft && (
