@@ -24,6 +24,13 @@ describe("error borders", () => {
     expect(weak).toEqual([])
   })
 
+  it("come with every error ring set through data-invalid", () => {
+    const ringOnly = sources
+      .filter(([, s]) => s.includes("data-invalid:ring-") && !has(s, "data-invalid:border-destructive"))
+      .map(([f]) => f)
+    expect(ringOnly).toEqual([])
+  })
+
   it("survive dark, checked and pressed border classes", () => {
     const hidden = sources
       .filter(([, s]) => has(s, "aria-invalid:border-destructive"))
