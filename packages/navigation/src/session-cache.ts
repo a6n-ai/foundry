@@ -12,6 +12,13 @@ export type SessionCache<T> = {
   clear(): void;
 };
 
+type Options<T> = {
+  load: () => Promise<T | null>;
+  onChange: () => void;
+  /** A session the guard would redirect (no password yet, no workspace) is not remembered: finishing setup must show at once. */
+  complete?: (value: T) => boolean;
+};
+
 /**
  * Lets a layout guard answer a click from memory instead of making the page wait for the server.
  * This only decides what is drawn: every server function must still check access itself.
@@ -20,7 +27,8 @@ export type SessionCache<T> = {
  * A same-page refresh (router.invalidate after a save) asks the server. `onChange` runs when a background refresh
  * finds a different or ended session; it should invalidate the router.
  */
-export function createSessionCache<T>({ load, onChange }: { load: () => Promise<T | null>; onChange: () => void }): SessionCache<T> {
+export function createSessionCache<T>({ load, onChange, complete = () => true }: Options<T>): SessionCache<T> {
+  const remember = (href: string, value: T | null) => (value && complete(value) ? { at: Date.now(), href, value } : null);
   let entry: { at: number; href: string; value: T } | null = null;
   let keep = false;
   let refreshing = false;
@@ -35,9 +43,9 @@ export function createSessionCache<T>({ load, onChange }: { load: () => Promise<
       const value = await load();
       if (started !== generation || !entry) return;
       const changed = JSON.stringify(value) !== JSON.stringify(entry.value);
-      entry = value ? { at: Date.now(), href: entry.href, value } : null;
+      entry = remember(entry.href, value);
       if (!changed) return;
-      keep = value !== null; // the reload that onChange starts is answered by the value just fetched
+      keep = entry !== null; // the reload that onChange starts is answered by the value just fetched
       onChange();
     } catch {
       // Offline or a failed request: keep the current session; the next page change tries again.
@@ -60,11 +68,11 @@ export function createSessionCache<T>({ load, onChange }: { load: () => Promise<
       }
       const started = ++generation;
       const value = await load();
-      if (started === generation) entry = value ? { at: Date.now(), href: preload ? (entry?.href ?? "") : href, value } : null;
+      if (started === generation) entry = remember(preload ? (entry?.href ?? "") : href, value);
       return value;
     },
     seed(href, value) {
-      if (typeof window !== "undefined" && !entry) entry = { at: Date.now(), href, value };
+      if (typeof window !== "undefined" && !entry) entry = remember(href, value);
     },
     keepOnce() {
       keep = true;

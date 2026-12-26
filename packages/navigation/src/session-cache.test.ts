@@ -155,3 +155,15 @@ test("a slow background refresh cannot overwrite a newer same-page refresh", asy
   await flush();
   expect(await cache.get("/c")).toEqual({ user: "ann-saved" });
 });
+
+test("an unfinished session is asked for every time, so finishing setup is never answered with the old one", async () => {
+  type S = { user: string; ready: boolean };
+  const loadSetup = vi.fn<() => Promise<S | null>>();
+  const cache = createSessionCache<S>({ load: loadSetup, onChange, complete: (s) => s.ready });
+  cache.seed("/setup", { user: "ann", ready: false });
+  loadSetup.mockResolvedValueOnce({ user: "ann", ready: false }).mockResolvedValueOnce({ user: "ann", ready: true });
+  expect(await cache.get("/a")).toEqual({ user: "ann", ready: false });
+  expect(await cache.get("/b")).toEqual({ user: "ann", ready: true });
+  await cache.get("/c");
+  expect(loadSetup).toHaveBeenCalledTimes(2);
+});
