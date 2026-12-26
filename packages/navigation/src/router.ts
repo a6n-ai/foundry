@@ -1,4 +1,8 @@
-import type { AnyRouter } from "@tanstack/react-router";
+// The part of a TanStack router used here: Foundry packages import no framework.
+type FilterRouter = {
+  options: { defaultPendingMs?: number };
+  subscribe: (event: "onBeforeNavigate", fn: (e: { pathChanged: boolean }) => void) => unknown;
+};
 
 /**
  * Spread into every app's `createRouter`. A visited page opens from the router's cache at once and reloads behind it
@@ -18,7 +22,7 @@ export const navigationDefaults = {
  * Wrap `createRouter(...)` with this. A search, filter, tab or page number stays on the same path, so the current rows
  * stay on screen (and the search box keeps its focus) under the progress bar until the new ones arrive.
  */
-export function keepPageOnFilter<TRouter extends AnyRouter>(router: TRouter): TRouter {
+export function keepPageOnFilter<TRouter extends FilterRouter>(router: TRouter): TRouter {
   router.subscribe("onBeforeNavigate", ({ pathChanged }) => {
     router.options.defaultPendingMs = pathChanged ? navigationDefaults.defaultPendingMs : Infinity;
   });
