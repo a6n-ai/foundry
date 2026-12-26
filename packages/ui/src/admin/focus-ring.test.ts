@@ -12,6 +12,14 @@ test("shared focus rings are drawn at full strength", () => {
   expect(sources.filter(({ text }) => /ring-ring\/\d|border-ring\/\d|focus-visible:(ring|border)-destructive\/\d/.test(text)).map(({ file }) => file)).toEqual([])
 })
 
-test("invalid-field rings are drawn at full strength", () => {
-  expect(sources.filter(({ text }) => /invalid[^\s"'`]*ring-destructive\/\d/.test(text)).map(({ file }) => file)).toEqual([])
+// Faint at rest is fine; without a solid ring on focus, an invalid control shows no focus change.
+test("invalid controls with a faint ring turn it solid on focus", () => {
+  const missing = sources.flatMap(({ file, text }) =>
+    text
+      .split("\n")
+      .filter((line) => /invalid[^\s"'`]*ring-destructive\/\d/.test(line))
+      .filter((line) => !/invalid[^\s"'`]*focus-visible\]?:ring-destructive(?![\w/-])/.test(line))
+      .map(() => file),
+  )
+  expect(missing).toEqual([])
 })
