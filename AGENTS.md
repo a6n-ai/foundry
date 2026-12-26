@@ -38,8 +38,6 @@ then follows `foundry-auth`.
 import up. `crm` never imports an app — `<CrmShell>` is slot-based. The admin kit
 (`@foundry/ui/admin/*`) never imports `design-system` or `crm`, and imports no router:
 apps inject one through `ConsoleRouterProvider`.
-`packages/console` is the old copy of the kit, kept only until Realm and Caravan import
-`@foundry/ui/admin/*`; change the kit, not it, then delete it.
 
 Packages ship raw `.ts` / `.tsx`, which the consumer's Vite build compiles. Consumers must declare
 **direct** dependencies for anything a client component executes, including
