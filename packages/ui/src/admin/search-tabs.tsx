@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { ConsoleLink, useConsoleRouter } from "./router"
 
 export const tabClassName =
@@ -17,7 +18,11 @@ export function SearchTabs({
   const { useSearch, usePathname } = useConsoleRouter()
   const search = useSearch()
   const pathname = usePathname()
-  const current = search[param] == null ? tabs[0]?.value : String(search[param])
+  const shown = search[param] == null ? tabs[0]?.value : String(search[param])
+  // The search on screen changes only once the new list has loaded, so the picked tab is marked at the click.
+  const [picked, setPicked] = useState<{ from?: string; to: string } | null>(null)
+  if (picked && picked.from !== shown) setPicked(null)
+  const current = picked && picked.from === shown ? picked.to : shown
   return (
     <nav aria-label="Views" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => {
@@ -31,6 +36,9 @@ export function SearchTabs({
             search={next}
             aria-current={active ? "page" : undefined}
             data-active={active}
+            onClick={(e) => {
+              if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) setPicked({ from: shown, to: tab.value })
+            }}
             className={tabClassName}
           >
             {tab.label}

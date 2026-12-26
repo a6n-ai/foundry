@@ -95,4 +95,16 @@ describe("ResourceTable", () => {
     expect(screen.getByRole("button", { name: "Acme actions" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Globex actions" })).toBeInTheDocument()
   })
+
+  // WebKit does not position a table row, so a single link stretched over it would cover every other row.
+  it("every cell carries its own link to its row, and only one per row is announced", () => {
+    const two: Row[] = [{ id: "inq_1", name: "Acme" }, { id: "inq_2", name: "Globex" }]
+    show(<ResourceTable columns={[...columns, { header: "Id", cell: (r) => r.id }]} rows={two} rowKey={(r) => r.id} empty="None" rowHref={(r) => ({ to: "/inquiries/" + r.id })} rowLabel={(r) => r.name} />)
+    for (const r of two) {
+      const row = screen.getByText(r.name).closest("tr")!
+      const links = [...row.querySelectorAll("td")].map((td) => td.querySelector(":scope > a[data-row-link]")?.getAttribute("href"))
+      expect(links).toEqual(Array(3).fill("/inquiries/" + r.id))
+    }
+    expect(screen.getAllByRole("link")).toHaveLength(2)
+  })
 })
