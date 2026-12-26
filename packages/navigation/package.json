@@ -9,7 +9,12 @@
   "exports": {
     "./router": "./src/router.ts",
     "./session-cache": "./src/session-cache.ts",
+    "./loading": "./src/loading.tsx",
     "./progress": "./src/progress.tsx",
+    "./vite": {
+      "types": "./src/vite.d.mts",
+      "default": "./src/vite.mjs"
+    },
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
