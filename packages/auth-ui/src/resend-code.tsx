@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { userErrorText } from "@foundry/ui/admin/error-text";
 
 export interface ResendCodeProps {
   /** Sends a fresh code. A rejection re-enables the link at once so a failed send never costs a wait. */
@@ -42,7 +43,7 @@ export function ResendCode({ onResend, cooldowns = DEFAULT_COOLDOWNS, className 
       await onResend();
     } catch (e) {
       // A thrown Error's message is the host's own wording (e.g. the rate-limit line).
-      setFailure(e instanceof Error && e.message ? e.message : "Couldn't send a code. Try again.");
+      setFailure(userErrorText(e, "Couldn't send a code. Try again."));
       setStatus("failed");
       return;
     }

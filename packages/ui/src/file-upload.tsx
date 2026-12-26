@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { userErrorText } from "./admin/error-text";
 import { cn } from "./cn";
 import { renderElement } from "@ui-sdk/react/primitive";
 import { useAsRef } from "./use-as-ref";
@@ -379,7 +380,7 @@ function FileUpload(props: FileUploadProps) {
               store.dispatch({
                 type: "SET_ERROR",
                 file,
-                error: error.message ?? "Upload failed",
+                error: userErrorText(error, "Upload failed"),
               });
             },
           });
@@ -390,7 +391,7 @@ function FileUpload(props: FileUploadProps) {
         }
       } catch (error) {
         const errorMessage =
-          error instanceof Error ? error.message : "Upload failed";
+          userErrorText(error, "Upload failed");
         for (const file of files) {
           store.dispatch({
             type: "SET_ERROR",

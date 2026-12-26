@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { ValidationError } from "@foundry/commons/errors";
 import { ChevronLeft } from "lucide-react";
 import { emailSchema } from "@foundry/commons/util/email";
 import { authErrorMessage, callAction, errorOf } from "./errors";
@@ -134,7 +135,7 @@ export function EmailCodeSignIn({
     <ResendCode
       onResend={async () => {
         const failure = await send(email);
-        if (failure) throw new Error(failure);
+        if (failure) throw new ValidationError(failure);
       }}
     />
   );

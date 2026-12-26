@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../alert-dialog"
+import { userErrorText } from "./error-text"
 import { Button } from "../button"
 import { DestructiveConfirmationInput } from "./destructive-confirmation-input"
 import { Spinner } from "./spinner"
@@ -63,7 +64,7 @@ export function DestructiveActionModal({
     try {
       await onConfirm()
     } catch (err) {
-      setFailure(err instanceof globalThis.Error && err.message ? err.message : "Something went wrong. Try again.")
+      setFailure(userErrorText(err))
     } finally {
       setPending(false)
     }

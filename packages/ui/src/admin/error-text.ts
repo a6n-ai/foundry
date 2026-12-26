@@ -8,3 +8,13 @@ export function createErrorText(copy: Record<string, string>, fallback = DEFAULT
     reasonText: (code: string | null): string | null => (code ? (map.get(code) ?? fallback) : null),
   }
 }
+
+// A validation error is written for the user (commons ValidationError, or a 400/401/403/409/422 an app's wrapper
+// kept from its action result). Anything else may be raw, so it gets the fallback.
+const USER_FACING = new Set<unknown>([400, 401, 403, 409, 422])
+
+export function userErrorText(err: unknown, fallback = DEFAULT_FALLBACK): string {
+  if (!(err instanceof Error)) return fallback
+  const { status } = err as { status?: unknown }
+  return ((err.name === "ValidationError" || USER_FACING.has(status)) && err.message) || fallback
+}

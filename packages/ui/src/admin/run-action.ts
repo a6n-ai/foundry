@@ -1,3 +1,4 @@
+import { ValidationError } from "@foundry/commons/errors"
 import { toast } from "../toast"
 
 // Server actions return { ok: false, code } for expected refusals instead of throwing.
@@ -46,9 +47,9 @@ export async function confirmAction(
   try {
     code = refusal(await action())
   } catch (err) {
-    throw new Error(errorText(err), { cause: err })
+    throw Object.assign(new ValidationError(errorText(err)), { cause: err })
   }
-  if (code !== null) throw new Error(errorText(new Error(code)))
+  if (code !== null) throw new ValidationError(errorText(new Error(code)))
   toast.success(success)
   await refresh(invalidate)
 }

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("../toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { toast } from "../toast"
+import { userErrorText } from "./error-text"
 import { confirmAction, runAction } from "./run-action"
 
 const errorText = (e: unknown) => `mapped:${(e as Error).message}`
@@ -50,6 +51,15 @@ describe("runAction", () => {
 })
 
 describe("confirmAction", () => {
+  it("marks the mapped copy as written for the user, so the dialog shows it", async () => {
+    const cause = new Error("boom")
+    const thrown = await confirmAction(async () => Promise.reject(cause), "Done", async () => {}, errorText).catch((e: unknown) => e)
+    expect(userErrorText(thrown)).toBe("mapped:boom")
+    expect((thrown as Error).cause).toBe(cause)
+    const refused = await confirmAction(async () => ({ ok: false, code: "nope" }), "Done", async () => {}, errorText).catch((e: unknown) => e)
+    expect(userErrorText(refused)).toBe("mapped:nope")
+  })
+
   it("rethrows with the mapped copy and does not toast", async () => {
     const invalidate = vi.fn(async () => {})
     await expect(confirmAction(async () => Promise.reject(new Error("boom")), "Done", invalidate, errorText)).rejects.toThrow("mapped:boom")

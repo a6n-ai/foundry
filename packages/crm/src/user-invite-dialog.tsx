@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { UserPlusIcon } from "lucide-react";
+import { userErrorText } from "@foundry/ui/admin/error-text";
 import { toast } from "@foundry/ui/toast";
 import { Button } from "@foundry/ui/button";
 import {
@@ -47,7 +48,7 @@ export function UserInviteDialog({ roles, onInvite, triggerLabel = "Invite user"
         setName("");
         setRole(roles[0]?.value ?? "");
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Could not send the invite.");
+        toast.error(userErrorText(e, "Could not send the invite."));
       }
     });
   }
