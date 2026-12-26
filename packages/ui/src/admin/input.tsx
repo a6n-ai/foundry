@@ -60,7 +60,7 @@ export function Input({
         "rounded-(--ui-radius-control) transition-none",
         SIZE_CLASSES[size],
         rounded && "rounded-full",
-        isInvalid && "border-destructive has-[[data-slot=input-group-control]:focus-visible]:border-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-destructive",
+        isInvalid && "border-destructive ring-(length:--ui-focus-ring) ring-destructive/20",
         wrapperClassName
       )}
     >

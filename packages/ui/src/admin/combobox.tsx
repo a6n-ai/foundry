@@ -273,7 +273,7 @@ export function ComboboxInput({
       data-disabled={ctx.disabled ? "true" : undefined}
       className={cn(
         "rounded-(--ui-radius-control) has-[[data-slot=input-group-control]:focus-visible]:ring-(length:--ui-focus-ring)",
-        ctx.errored && "border-destructive has-[[data-slot=input-group-control]:focus-visible]:border-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-destructive",
+        ctx.errored && "border-destructive ring-destructive/20",
         sizeClasses[ctx.size]
       )}
     >

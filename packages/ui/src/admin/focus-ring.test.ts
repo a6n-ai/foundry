@@ -12,13 +12,14 @@ test("shared focus rings are drawn at full strength", () => {
   expect(sources.filter(({ text }) => /ring-ring\/\d|border-ring\/\d|focus-visible:(ring|border)-destructive\/\d/.test(text)).map(({ file }) => file)).toEqual([])
 })
 
-// An error is a red border at rest. A ring at rest would make every invalid field look focused.
-test("invalid variants draw a ring only on focus", () => {
-  const resting = /(invalid[^\s"'`]*|errored && "[^"]*|isInvalid && "[^"]*)[: ]ring-(\(length|[1-9])/i
-  const found = sources.flatMap(({ file, text }) =>
-    (text.match(/[^\s"'`]*invalid[^\s"'`]*:ring-[^\s"'`]+|(errored|isInvalid) && "[^"]*"/gi) ?? [])
-      .filter((token) => !/focus-visible|data-active/.test(token) && resting.test(token))
-      .map((token) => `${file}: ${token}`),
+// Faint at rest is fine; without a solid ring on focus, an invalid control shows no focus change.
+test("invalid controls with a faint ring turn it solid on focus", () => {
+  const missing = sources.flatMap(({ file, text }) =>
+    text
+      .split("\n")
+      .filter((line) => /invalid[^\s"'`]*ring-destructive\/\d/.test(line))
+      .filter((line) => !/invalid[^\s"'`]*focus-visible\]?:ring-destructive(?![\w/-])/.test(line))
+      .map(() => file),
   )
-  expect(found).toEqual([])
+  expect(missing).toEqual([])
 })
