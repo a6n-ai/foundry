@@ -126,7 +126,7 @@ export function MembersSkeleton({ extraColumns = [] }: { extraColumns?: Skeleton
   ]
   return (
     <div className="grid min-w-0 content-start gap-6 px-4 pb-8">
-      <SettingsCardSkeleton title="Invite Team Members" description="They get an email to set a password.">
+      <SettingsCardSkeleton title="Invite team members" description="They get an email to set a password.">
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" aria-hidden="true">
           <FieldSkeleton />
           <FieldSkeleton />
