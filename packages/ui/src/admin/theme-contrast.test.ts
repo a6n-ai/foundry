@@ -48,3 +48,14 @@ test("control borders reach 3:1 in both modes", () => {
       expect(Math.max(ratio, 1 / ratio)).toBeGreaterThanOrEqual(3)
     }
 })
+
+const tabs = readFileSync(new URL("../tabs.tsx", import.meta.url), "utf8")
+
+test("inactive tab text is the muted colour at full strength and reaches 4.5:1", () => {
+  expect(tabs).not.toMatch(/text-foreground\/\d/)
+  for (const block of [light, dark])
+    for (const surface of ["background", "muted"]) {
+      const ratio = contrast(rgb(token(block, "muted-foreground")!), rgb(token(block, surface)!))
+      expect(Math.max(ratio, 1 / ratio)).toBeGreaterThanOrEqual(4.5)
+    }
+})
