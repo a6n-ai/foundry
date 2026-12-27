@@ -41,7 +41,9 @@ The names follow Geist, not this package's older primitives.
 | You need | Use | It is |
 |---|---|---|
 | On or off | `Toggle` from `@foundry/ui/admin/toggle` | our switch. `checked`, `onChange(checked: boolean)` |
-| One of a few views or modes | `Switch` and `SwitchControl` from `@foundry/ui/admin/switch` | our toggle group. `value`, `onChange(value: string)` |
+| One of a few modes of a control or form | `Switch` and `SwitchControl` from `@foundry/ui/admin/switch` | our toggle group. `value`, `onChange(value: string)` |
+| One of a few views of a list | `FilterPills` from `@foundry/ui/admin/filter-pills` | round pills with counts. `pills`, `more`, `value`, `onChange(value)` |
+| One of a few sections of a page | `SearchTabs` from `@foundry/ui/admin/search-tabs` | underlined tabs with counts, kept in the URL |
 
 ## One primary action per view, placed last
 
