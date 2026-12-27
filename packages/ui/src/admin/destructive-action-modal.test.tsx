@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { toast } from "../toast"
 import { DestructiveActionModal } from "./destructive-action-modal"
 
 beforeAll(() => {
@@ -53,6 +54,7 @@ describe("DestructiveActionModal", () => {
 
     await act(async () => reject(Object.assign(new Error("Project is locked."), { name: "ValidationError" })))
     expect(screen.getByRole("alert")).toHaveTextContent("Project is locked.")
+    expect(toast.toasts()[0]?.title).toBe("Project is locked.")
     expect(confirm).toBeEnabled()
   })
 

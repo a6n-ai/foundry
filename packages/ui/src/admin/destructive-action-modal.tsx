@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from "../alert-dialog"
 import { userErrorText } from "./error-text"
+import { showError } from "../toast"
 import { Button } from "../button"
 import { DestructiveConfirmationInput } from "./destructive-confirmation-input"
 import { Spinner } from "./spinner"
@@ -64,7 +65,9 @@ export function DestructiveActionModal({
     try {
       await onConfirm()
     } catch (err) {
-      setFailure(userErrorText(err))
+      const text = userErrorText(err)
+      showError(text)
+      setFailure(text)
     } finally {
       setPending(false)
     }
