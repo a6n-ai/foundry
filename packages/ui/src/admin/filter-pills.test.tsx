@@ -50,7 +50,10 @@ describe("FilterPills", () => {
 
   it("names a chosen rarer view on the arrow", () => {
     show("solved")
-    expect(screen.getByRole("button", { name: "Solved, more views" })).toBeInTheDocument()
+    const arrow = screen.getByRole("button", { name: "Solved, more views" }).querySelector("svg")
+    expect(arrow).not.toBeNull()
+    // In one box with the label, Button would stack the two.
+    expect(screen.getByText("Solved").parentElement).not.toContainElement(arrow as SVGElement)
     expect(pressed("Open")).toBe("false")
   })
 

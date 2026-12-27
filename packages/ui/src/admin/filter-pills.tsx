@@ -42,6 +42,8 @@ export function FilterPills<T extends string = string>({ label, pills, more = []
     onChange(next)
   }
 
+  const arrow = <ChevronDownIcon className="size-4" aria-hidden="true" />
+
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
       <ToggleGroup
@@ -71,12 +73,19 @@ export function FilterPills<T extends string = string>({ label, pills, more = []
                 variant="outline"
                 aria-label={hidden ? `${hidden.label}, more views` : "More views"}
                 className={cn(pillClassName, hidden ? chosenClassName : "px-2")}
+                // Button stacks an icon placed beside a label, so there it goes in the suffix.
+                suffix={hidden ? arrow : undefined}
               />
             }
           >
-            {hidden?.label}
-            <Count count={hidden?.count} />
-            <ChevronDownIcon className="size-4" aria-hidden="true" />
+            {hidden ? (
+              <span className="inline-flex items-center gap-1.5">
+                {hidden.label}
+                <Count count={hidden.count} />
+              </span>
+            ) : (
+              arrow
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-40">
             {more.map((pill) => (
