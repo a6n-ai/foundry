@@ -146,7 +146,7 @@ test("a skeleton covers the card fields, and paying waits, until they are ready"
 
 test("Stripe starts loading before the popup opens", () => {
   render(<CardPayDialog open={false} onOpenChange={() => {}} publishableKey="pk_test_warm" amountCents={100} currency="AED" prefill={prefill} payLabel="Pay" pay={async () => ({ kind: "paid" })} afterAction={async () => "paid"} onDone={() => {}} />);
-  expect(loadStripe).toHaveBeenCalledWith("pk_test_warm");
+  expect(loadStripe).toHaveBeenCalledWith("pk_test_warm", { developerTools: { assistant: { enabled: false } } });
 });
 
 test("when Stripe cannot load, the skeleton gives way to the reason", async () => {

@@ -54,7 +54,8 @@ const loaded = new Map<string, Promise<Stripe | null>>();
 function stripeFor(key: string) {
   let p = loaded.get(key);
   if (!p) {
-    p = loadStripe(key);
+    // Test keys otherwise float Stripe's developer button over the page.
+    p = loadStripe(key, { developerTools: { assistant: { enabled: false } } });
     loaded.set(key, p);
     // A failed load must not be remembered, or Retry could never work.
     p.catch(() => loaded.delete(key));
