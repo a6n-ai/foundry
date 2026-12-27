@@ -230,7 +230,8 @@ function Wallets({ loading, disabled = false, ...charge }: Pick<ChargeProps, "pa
         {state === "loading" ? <Skeleton className="absolute inset-0 rounded-full" /> : null}
         <div inert={busy || disabled || state !== "ready"} className={cn("transition-opacity duration-200", state !== "ready" ? "opacity-0" : (busy || disabled) && "opacity-50")}>
           <ExpressCheckoutElement
-            options={{ buttonHeight: 48 }}
+            // One to a row: Stripe otherwise puts two side by side, each half as wide as the app's own button.
+            options={{ buttonHeight: 48, layout: { maxColumns: 1, maxRows: 0, overflow: "never" } }}
             onReady={(e) => setState(e.availablePaymentMethods ? "ready" : "none")}
             onLoadError={() => setState("none")}
             onConfirm={() => run(stripe, elements)}
