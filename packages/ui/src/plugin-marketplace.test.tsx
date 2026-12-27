@@ -20,10 +20,10 @@ const plugins: PluginMeta[] = [
   { id: "cash", label: "Cash", description: "Pay at the door", icon: PuzzleIcon, category: "Payments", settingsHref: "/cash" },
   { id: "pixel", label: "Pixel", description: "Track ads", icon: PuzzleIcon, category: "Marketing", settingsHref: "/pixel" },
 ]
-const show = (setInstalled?: SetPluginInstalled) =>
+const show = (setInstalled?: SetPluginInstalled, ownPage?: string[]) =>
   render(
     <NavigationProvider adapter={adapter}>
-      <PluginMarketplace plugins={plugins} statuses={{ cash: { installed: true, statusLabel: "On" } }} setInstalled={setInstalled} />
+      <PluginMarketplace plugins={plugins} statuses={{ cash: { installed: true, statusLabel: "On" } }} setInstalled={setInstalled} ownPage={ownPage} />
     </NavigationProvider>,
   )
 
@@ -55,4 +55,11 @@ it("installs in place when the app allows it, and keeps the page as it was when 
   await waitFor(() => expect(screen.getByRole("button", { name: "Install" })).toBeEnabled())
   fireEvent.click(screen.getByRole("button", { name: "Install" }))
   await waitFor(() => expect(refresh).toHaveBeenCalledOnce())
+})
+
+it("offers no install or removal for a plugin switched on from its own page", () => {
+  show(vi.fn<SetPluginInstalled>(), ["cash"])
+  expect(screen.queryByRole("button", { name: "More for Cash" })).not.toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Open Cash" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Install" })).toBeInTheDocument()
 })

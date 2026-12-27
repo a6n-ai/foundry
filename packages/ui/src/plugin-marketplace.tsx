@@ -1,6 +1,6 @@
 "use client"
 
-import type { PluginIcon, PluginLogo, PluginMeta, PluginStatus, PluginTone } from "@foundry/commons/plugin"
+import type { PluginCategory, PluginIcon, PluginLogo, PluginMeta, PluginStatus, PluginTone } from "@foundry/commons/plugin"
 import { EllipsisIcon, PlusIcon, SearchXIcon } from "lucide-react"
 import { type ReactNode, useState, useTransition } from "react"
 import { EmptyState } from "./admin/empty-state"
@@ -50,28 +50,34 @@ export function pluginStatusVariant(label: string): "success" | "warning" {
   return /missing|not |error|disconnected/i.test(label) ? "warning" : "success"
 }
 
-export type SetPluginInstalled = (id: string, installed: boolean) => Promise<{ error?: string } | void>
+/** `note` replaces the message after a removal that lost something, so the message offers no Undo. */
+export type SetPluginInstalled = (id: string, installed: boolean) => Promise<{ error?: string; note?: string } | void>
 
+// The order of the filter, the same in every app.
+const CATEGORIES: readonly PluginCategory[] = ["Payments", "Marketing", "Operations"]
 const categoryOf = (m: PluginMeta) => m.category ?? "Operations"
 
 /**
  * The plugins an app offers, as store cards. The app passes only the plugins it is wired for.
- * Without `setInstalled` a plugin is switched on from its own page, so its card links there instead of installing.
+ * With `setInstalled` a card installs and removes in place. Without it, or for a plugin listed in `ownPage`, the plugin is
+ * switched on from its own page, so its card links there instead: use it when removing needs a confirm, or for a simple on and off.
  */
 export function PluginMarketplace({
   plugins,
   statuses,
   setInstalled,
+  ownPage = [],
 }: {
   plugins: readonly PluginMeta[]
   statuses: Record<string, PluginStatus>
   setInstalled?: SetPluginInstalled
+  ownPage?: readonly string[]
 }) {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState("all")
   const isInstalled = (m: PluginMeta) => Boolean(statuses[m.id]?.installed)
 
-  const categories = [...new Set(plugins.map(categoryOf))]
+  const categories = CATEGORIES.filter((c) => plugins.some((m) => categoryOf(m) === c))
   const q = query.trim().toLowerCase()
   const matches = plugins.filter(
     (m) =>
@@ -134,7 +140,7 @@ export function PluginMarketplace({
             ) : null}
             <Grid>
               {s.items.map((m) => (
-                <PluginCard key={m.id} meta={m} status={statuses[m.id] ?? { installed: false }} setInstalled={setInstalled} />
+                <PluginCard key={m.id} meta={m} status={statuses[m.id] ?? { installed: false }} setInstalled={ownPage.includes(m.id) ? undefined : setInstalled} />
               ))}
             </Grid>
           </section>
@@ -157,7 +163,10 @@ function PluginCard({ meta, status, setInstalled }: { meta: PluginMeta; status: 
       try {
         const res = await setInstalled!(meta.id, installed)
         if (res?.error) return void showError(res.error)
-        toast.success(installed ? `${meta.label} installed` : `${meta.label} removed`)
+        const next = installed
+          ? meta.settingsHref && { label: "Set up", onAction: () => void router.push(meta.settingsHref!) }
+          : !res?.note && { label: "Undo", onAction: () => change(true) }
+        toast.success(res?.note ?? `${meta.label} ${installed ? "installed" : "removed"}`, next ? { action: next } : undefined)
         router.refresh()
       } catch {
         showError(`Could not ${installed ? "install" : "remove"} ${meta.label}. Try again.`)

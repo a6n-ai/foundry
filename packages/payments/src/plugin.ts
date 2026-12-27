@@ -25,6 +25,15 @@ export const CASH_PLUGIN: PluginMeta = {
   tone: "green",
 };
 
+export const ETRANSFER_PLUGIN: PluginMeta = {
+  id: "etransfer",
+  label: "Interac e-Transfer",
+  description: "Customers send an e-Transfer. Staff check it before the order is marked paid.",
+  icon: BanknoteIcon,
+  category: "Payments",
+  tone: "amber",
+};
+
 export const STRIPE_PLUGIN: PluginMeta = {
   id: "stripe",
   label: "Stripe",
