@@ -1,11 +1,15 @@
 // Stands in for an app such as Relay. Used only by the browser tests.
 import { Editor } from "@foundry/editor/client"
 import type { EmailValue, ShowTarget } from "@foundry/editor/protocol"
+import { preferencesBlock } from "@foundry/editor/page"
 import { defaultTheme } from "@foundry/editor/theme"
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
 
 const blank: EmailValue = { subject: "", previewText: "", content: { v: 1, surface: "email", mode: "visual", theme: defaultTheme, blocks: [] } }
+// host.html?surface=page shows the editor for a web page.
+const surface = new URLSearchParams(location.search).get("surface") === "page" ? "page" : "email"
+const blankPage: EmailValue = { subject: "", previewText: "", content: { v: 1, surface: "page", mode: "visual", theme: defaultTheme, blocks: [preferencesBlock("choices")] } }
 const variables = [
   { name: "contact.first_name", label: "First name", sample: "Asha" },
   { name: "unsubscribe_url", label: "Unsubscribe link", sample: "#" },
@@ -18,10 +22,10 @@ const page = window as unknown as TestWindow
 page.versions = []
 
 function Host() {
-  const [value, setValue] = useState<EmailValue>(() => JSON.parse(sessionStorage.getItem("value") ?? "null") ?? blank)
+  const [value, setValue] = useState<EmailValue>(() => JSON.parse(sessionStorage.getItem(surface) ?? "null") ?? (surface === "page" ? blankPage : blank))
   const save = (next: EmailValue) => {
     page.saved = next
-    sessionStorage.setItem("value", JSON.stringify(next))
+    sessionStorage.setItem(surface, JSON.stringify(next))
     setValue(next)
   }
   const [show, setShow] = useState<ShowTarget | null>(null)
@@ -29,7 +33,7 @@ function Host() {
   page.show = setShow
   return (
     <Editor
-      surface="email"
+      surface={surface}
       value={value}
       variables={variables}
       theme={{ ...defaultTheme, link: "#aa0000" }}

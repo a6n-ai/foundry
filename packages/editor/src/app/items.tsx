@@ -1,5 +1,6 @@
 import { Code2, Columns2, Columns3, Columns4, Heading1, Heading2, Heading3, Image, List, ListOrdered, MailX, Minus, Quote, RectangleHorizontal, Share2, SquareDashed, Table, Type } from "lucide-react"
 import type { ReactNode } from "react"
+import { PAGE_BLOCKS, type Surface } from "../content"
 import type { Variable } from "../variables"
 import type { EmailEditor, EmailPartialBlock } from "./schema"
 
@@ -31,6 +32,9 @@ export const INSERT_ITEMS: InsertItem[] = [
   { title: "Unsubscribe", group: "Components", aliases: ["address", "footer"], icon: <MailX className={icon} />, block: () => ({ type: "footer" }) },
   { title: "HTML", group: "Components", aliases: ["code", "embed"], icon: <Code2 className={icon} />, block: () => ({ type: "html" }) },
 ]
+
+const PAGE_ITEMS = INSERT_ITEMS.filter((item) => (PAGE_BLOCKS as readonly unknown[]).includes(item.block().type))
+export const itemsFor = (surface: Surface): InsertItem[] => (surface === "page" ? PAGE_ITEMS : INSERT_ITEMS)
 
 const isEmptyText = (block: { type: string; content?: unknown }) => block.type === "paragraph" && Array.isArray(block.content) && block.content.length === 0
 

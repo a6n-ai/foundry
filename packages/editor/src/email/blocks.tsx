@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import { Button, Column, Heading, Hr, Img, Link, Row, Section, Text } from "react-email"
-import type { Block, EmailBlockType, Inline, TableContent } from "../content"
+import type { Block, BlockType, Inline, TableContent } from "../content"
 import type { Theme } from "../theme"
 import { hex, renderInline, safeHref } from "./inline"
 import { footerLayout } from "../footer"
@@ -29,6 +29,7 @@ const align = (block: Block): "left" | "center" | "right" => {
   const value = block.props.textAlignment
   return value === "center" || value === "right" ? value : "left"
 }
+// editor.css shows the same sizes while editing.
 const HEADING_SIZE: Record<number, number> = { 1: 30, 2: 24, 3: 18 }
 const headingLevel = (value: unknown) => (value === 2 || value === 3 ? value : 1)
 
@@ -148,7 +149,7 @@ const ListItem = (props: Props) => (
   </li>
 )
 
-const RENDERERS: Record<EmailBlockType, (props: Props) => ReactNode> = {
+const RENDERERS: Record<BlockType, (props: Props) => ReactNode> = {
   paragraph: (p) => (
     <>
       <Text style={textStyle(p.block, p.theme)}>{body(p)}</Text>
@@ -186,10 +187,11 @@ const RENDERERS: Record<EmailBlockType, (props: Props) => ReactNode> = {
   column: ({ block, theme }) => <Blocks blocks={block.children} theme={theme} />,
   social: Social,
   footer: Footer,
+  preferences: () => <div data-fe-preferences="true" />,
   html: ({ block }) => <div dangerouslySetInnerHTML={{ __html: String(block.props.code ?? "") }} />,
 }
 
-const LISTS: Partial<Record<EmailBlockType, "ul" | "ol">> = { bulletListItem: "ul", numberedListItem: "ol" }
+const LISTS: Partial<Record<BlockType, "ul" | "ol">> = { bulletListItem: "ul", numberedListItem: "ol" }
 
 export function Blocks({ blocks, theme }: { blocks: Block[]; theme: Theme }): ReactNode {
   const out: ReactNode[] = []

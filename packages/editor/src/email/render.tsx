@@ -13,6 +13,7 @@ export async function renderEmail(content: EditorContent): Promise<RenderedEmail
   const page = await render(
     <Html>
       <Head>
+        {content.surface === "page" && <meta name="viewport" content="width=device-width,initial-scale=1" />}
         <style dangerouslySetInnerHTML={{ __html: STACK_CSS }} />
       </Head>
       <Body style={{ margin: 0, background: theme.page, fontFamily: theme.font, color: theme.text }}>

@@ -28,12 +28,14 @@ const inlinesOf = (block: Block): Inline[] => {
 }
 
 export function validate(content: EditorContent, variables: Variable[]): Problem[] {
-  const known = new Set([...variables.map((v) => v.name), ...SYSTEM])
+  // A page is served as it is, so nothing fills the sender's own fields there.
+  const system = content.surface === "page" ? new Set<string>() : SYSTEM
+  const known = new Set([...variables.map((v) => v.name), ...system])
   const problems: Problem[] = []
 
   const checkVariable = (name: string, fallback: string | undefined, at: { blockId?: string }) => {
     if (!known.has(name)) problems.push({ level: "error", code: "unknown_variable", ...at, detail: name })
-    else if (!fallback && !SYSTEM.has(name)) problems.push({ level: "warning", code: "missing_fallback", ...at, detail: name })
+    else if (!fallback && !system.has(name)) problems.push({ level: "warning", code: "missing_fallback", ...at, detail: name })
   }
   const checkText = (source: string, at: { blockId?: string }) => {
     for (const t of parseTokens(source)) checkVariable(t.name, t.fallback, at)

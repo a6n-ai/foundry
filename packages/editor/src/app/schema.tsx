@@ -3,6 +3,8 @@ import { createReactBlockSpec, createReactInlineContentSpec } from "@blocknote/r
 import { SOCIAL_NETWORKS } from "../email/blocks"
 import { safeHref } from "../email/inline"
 import { type FooterLayout, footerLayout } from "../footer"
+import type { Surface } from "../content"
+import { preferenceView } from "../page"
 
 // An unset prop means "use the email's theme", so a theme change reaches every block nobody restyled.
 const optionalNumber = { default: undefined, type: "number" } as const
@@ -81,6 +83,28 @@ const footer = createReactBlockSpec(
   { render: ({ block }) => <FooterLook layout={footerLayout(block.props.layout)} /> },
 )
 
+const PreferencesLook = ({ view }: { view: string }) =>
+  preferenceView(view) === "result" ? (
+    <div className="fe-preferences">
+      <strong>Your choices are saved.</strong>
+      <span className="fe-preferences-button" data-quiet>Undo</span>
+    </div>
+  ) : (
+    <div className="fe-preferences">
+      <ul>
+        <li>Your topics are listed here</li>
+        <li>People tick the ones they want</li>
+      </ul>
+      <span className="fe-preferences-button">Save choices</span>
+      <span className="fe-preferences-button" data-quiet>Unsubscribe from everything</span>
+    </div>
+  )
+
+const preferences = createReactBlockSpec(
+  { type: "preferences", propSchema: { view: { default: "choices" as string } }, content: "none" },
+  { render: ({ block }) => <PreferencesLook view={block.props.view} /> },
+)
+
 const html = createReactBlockSpec(
   { type: "html", propSchema: { code: { default: "" } }, content: "none" },
   {
@@ -128,6 +152,19 @@ export const emailSchema = BlockNoteSchema.create({
   inlineContentSpecs: { ...defaultInlineContentSpecs, variable },
   styleSpecs: { bold, italic, underline, strike },
 })
+
+// Leaving the other blocks out keeps a paste from putting them on a page.
+const pageSchema = BlockNoteSchema.create({
+  blockSpecs: {
+    paragraph, heading, bulletListItem, numberedListItem, quote, divider,
+    column: column(), columnList: columnList(), section: section(), button: button(), picture: picture(), preferences: preferences(),
+  },
+  inlineContentSpecs: { ...defaultInlineContentSpecs, variable },
+  styleSpecs: { bold, italic, underline, strike },
+})
+
+/** The editor's code is written against the email's blocks; a page has a part of them and one of its own. */
+export const schemaFor = (surface: Surface) => (surface === "page" ? (pageSchema as unknown as typeof emailSchema) : emailSchema)
 
 export type EmailEditor = typeof emailSchema.BlockNoteEditor
 export type EmailPartialBlock = typeof emailSchema.PartialBlock

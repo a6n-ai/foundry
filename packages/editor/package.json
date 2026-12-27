@@ -7,6 +7,7 @@
     "./content": "./src/content.ts",
     "./theme": "./src/theme.ts",
     "./variables": "./src/variables.ts",
+    "./page": "./src/page.ts",
     "./validate": "./src/validate.ts",
     "./email/render": "./src/email/render.tsx",
     "./email/from-html": "./src/email/from-html.ts",

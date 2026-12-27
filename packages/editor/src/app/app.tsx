@@ -18,6 +18,8 @@ import { Envelope } from "./envelope"
 import { HoldButton } from "./hold-button"
 import { BlockPanel, ThemePanel } from "./inspector"
 import { Preview } from "./preview"
+import { fixedBlock, hasPreferences, preferenceView } from "../page"
+import type { EmailPartialBlock } from "./schema"
 
 type Visual = Extract<EditorContent, { mode: "visual" }>
 type Tab = "editor" | "code"
@@ -102,10 +104,10 @@ function Workspace({ initial, options, bridge }: { initial: EmailValue; options:
 
   return (
     <div className="fe-app">
-      <nav aria-label="Editor mode" className="fe-rail">
+      {content.surface === "email" && <nav aria-label="Editor mode" className="fe-rail">
         <Button svgOnly variant={tab === "editor" ? "secondary" : "tertiary"} aria-label="Editor" aria-pressed={tab === "editor"} disabled={readOnly && content.mode === "code"} onClick={openEditor}><PencilLine className="size-4" /></Button>
         <Button svgOnly variant={tab === "code" ? "secondary" : "tertiary"} aria-label="Code" aria-pressed={tab === "code"} onClick={() => setTab("code")}><Code2 className="size-4" /></Button>
-      </nav>
+      </nav>}
       {content.mode === "visual" && tab === "editor" ? (
         <VisualTab key={revision} start={start} value={value} content={content} options={options} readOnly={readOnly} bridge={bridge} update={update} setContent={setContent} />
       ) : (
@@ -130,7 +132,10 @@ type TabProps = { value: EmailValue; options: EditorOptions; readOnly: boolean; 
 
 function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabProps & { start: ReactNode; content: Visual; bridge: Bridge }) {
   const { setContent } = rest
-  const editor = useEmailEditor(content.blocks, bridge.uploadImage)
+  const { surface } = content
+  const isPage = surface === "page"
+  const editor = useEmailEditor(surface, content.blocks, bridge.uploadImage)
+  const [kept, setKept] = useState(false)
   const theme = useRef(content.theme)
   theme.current = content.theme
   const mobile = useIsMobile()
@@ -139,7 +144,27 @@ function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabPr
   const panelOpen = panelChoice ?? !mobile
   const [selected, setSelected] = useState<string | null>(null)
 
-  useEffect(() => editor.onChange(() => setContent({ v: 1, surface: "email", mode: "visual", theme: theme.current, blocks: readBlocks(editor) })), [editor, setContent])
+  // The fixed block comes back when it is deleted: a page must always give people a way out.
+  const fixedView = useRef(preferenceView(fixedBlock(content.blocks)?.props.view))
+  useEffect(
+    () =>
+      editor.onChange(() => {
+        const blocks = readBlocks(editor)
+        if (isPage && !hasPreferences(blocks)) {
+          const last = editor.document.at(-1)
+          if (last) editor.insertBlocks([{ type: "preferences", props: { view: fixedView.current } } as unknown as EmailPartialBlock], last.id, "after")
+          setKept(true)
+          return
+        }
+        setContent({ v: 1, surface, mode: "visual", theme: theme.current, blocks } as EditorContent)
+      }),
+    [editor, isPage, setContent, surface],
+  )
+  useEffect(() => {
+    if (!kept) return
+    const timer = setTimeout(() => setKept(false), 5000)
+    return () => clearTimeout(timer)
+  }, [kept])
   const onSelect = useCallback(() => setSelected(editor.getTextCursorPosition().block.id), [editor])
   const { show } = bridge
   useEffect(() => {
@@ -158,24 +183,26 @@ function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabPr
         <Button svgOnly variant="tertiary" aria-label="Close style" onClick={() => setPanelOpen(false)}>{mobile ? <X className="size-4" /> : <PanelRight className="size-4" />}</Button>
       </div>
       {block && <BlockPanel editor={editor} block={block} theme={content.theme} upload={bridge.uploadImage} />}
-      <ThemePanel theme={content.theme} appTheme={options.theme} onChange={(next) => setContent({ ...content, theme: next })} />
+      <ThemePanel surface={surface} theme={content.theme} appTheme={options.theme} onChange={(next) => setContent({ ...content, theme: next })} />
     </aside>
   )
   return (
     <>
       <main className="fe-stage fe-visual" data-panel={!readOnly && !mobile && panelOpen ? "open" : undefined} style={{ background: content.theme.page }} onMouseDown={(event) => event.target === event.currentTarget && setSelected(null)}>
-        {!readOnly && <InsertBar editor={editor} variables={options.variables} side={mobile ? "bottom" : "right"} />}
+        {!readOnly && <InsertBar surface={surface} editor={editor} variables={options.variables} side={mobile ? "bottom" : "right"} />}
         <Canvas
+          surface={surface}
           editor={editor}
           theme={content.theme}
           variables={options.variables}
           readOnly={readOnly}
           upload={bridge.uploadImage}
           onSelect={onSelect}
-          before={<Envelope options={options} readOnly={readOnly} page={content.theme.page} show={bridge.show} value={rest.value} update={rest.update} />}
-          after={start}
+          before={isPage ? null : <Envelope options={options} readOnly={readOnly} page={content.theme.page} show={bridge.show} value={rest.value} update={rest.update} />}
+          after={isPage ? null : start}
         />
       </main>
+      <p role="status" className="fe-kept" data-shown={kept || undefined}>{kept ? "This block stays, so people can always unsubscribe." : ""}</p>
       {!readOnly && !panelOpen && (
         <div className="fe-style-button"><Button variant="secondary" prefix={<Settings2 className="size-4" />} onClick={() => setPanelOpen(true)}>Style</Button></div>
       )}

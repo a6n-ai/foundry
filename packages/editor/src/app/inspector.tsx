@@ -2,6 +2,7 @@ import { Button } from "@foundry/ui/admin/button"
 import { Textarea } from "@foundry/ui/admin/textarea"
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react"
 import { useId, useRef, useState } from "react"
+import type { Surface } from "../content"
 import { SOCIAL_NETWORKS } from "../email/blocks"
 import { FOOTER_LAYOUTS, type FooterLayout, footerLayout } from "../footer"
 import type { Theme } from "../theme"
@@ -15,6 +16,7 @@ type Upload = (file: File) => Promise<string>
 const NAMES: Record<string, string> = {
   paragraph: "Text", heading: "Heading", bulletListItem: "Bullet list", numberedListItem: "Numbered list", quote: "Quote", divider: "Divider", table: "Table",
   picture: "Image", button: "Button", section: "Section", columnList: "Columns", column: "Column", social: "Social links", footer: "Unsubscribe footer", html: "HTML",
+  preferences: "Preferences",
 }
 const LINK_HINT = "A web address, mailto:, tel: or a variable like {{unsubscribe_url}}."
 
@@ -173,7 +175,7 @@ const FONTS = [
   ["'Courier New', Courier, monospace", "Courier New"],
 ] as const
 
-export function ThemePanel({ theme, appTheme, onChange }: { theme: Theme; appTheme?: Theme; onChange: (theme: Theme) => void }) {
+export function ThemePanel({ surface, theme, appTheme, onChange }: { surface: Surface; theme: Theme; appTheme?: Theme; onChange: (theme: Theme) => void }) {
   const id = useId()
   const set = (next: Partial<Theme>) => onChange({ ...theme, ...next })
   const button = (next: Partial<Theme["button"]>) => set({ button: { ...theme.button, ...next } })
@@ -183,7 +185,7 @@ export function ThemePanel({ theme, appTheme, onChange }: { theme: Theme; appThe
     <>
       <Group title="Page style" action={differs ? <Button variant="secondary" onClick={() => onChange(appTheme)}>Apply current theme</Button> : undefined}>
         <ColorField label="Page" value={theme.page} onChange={(page) => set({ page })} />
-        <ColorField label="Email" value={theme.body} onChange={(body) => set({ body })} />
+        <ColorField label={surface === "page" ? "Content" : "Email"} value={theme.body} onChange={(body) => set({ body })} />
         <NumberField label="Width" value={theme.width} min={320} max={800} onChange={(width) => set({ width })} />
       </Group>
       <Group title="Text">

@@ -9,6 +9,12 @@ export const EMAIL_BLOCKS = [
   "picture", "button", "section", "columnList", "column", "social", "footer", "html",
 ] as const
 export type EmailBlockType = (typeof EMAIL_BLOCKS)[number]
+/** A web page the app serves itself. No HTML of its own, because it runs on the app's address. */
+export const PAGE_BLOCKS = [
+  "paragraph", "heading", "bulletListItem", "numberedListItem", "quote", "divider",
+  "picture", "button", "section", "columnList", "column", "preferences",
+] as const
+export type BlockType = EmailBlockType | (typeof PAGE_BLOCKS)[number]
 
 const props = z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
 
@@ -30,27 +36,33 @@ export type TableContent = z.infer<typeof tableContent>
 
 export type Block = {
   id: string
-  type: EmailBlockType
+  type: BlockType
   props: Record<string, string | number | boolean>
   content?: Inline[] | TableContent
   children: Block[]
 }
-const block: z.ZodType<Block> = z.lazy(() =>
-  z.object({
-    id: z.string(),
-    type: z.enum(EMAIL_BLOCKS),
-    props,
-    content: z.union([inline, tableContent]).optional(),
-    children: z.array(block),
-  }),
-)
+const blockOf = (types: readonly BlockType[]): z.ZodType<Block> => {
+  const block: z.ZodType<Block> = z.lazy(() =>
+    z.object({
+      id: z.string(),
+      type: z.enum(types),
+      props,
+      content: z.union([inline, tableContent]).optional(),
+      children: z.array(block),
+    }),
+  )
+  return block
+}
 
-const base = { v: z.literal(CONTENT_VERSION), surface: z.literal("email"), theme: themeSchema }
-const contentSchema = z.discriminatedUnion("mode", [
-  z.object({ ...base, mode: z.literal("visual"), blocks: z.array(block) }),
-  z.object({ ...base, mode: z.literal("code"), source: z.string() }),
+const base = { v: z.literal(CONTENT_VERSION), theme: themeSchema }
+const visual = { ...base, mode: z.literal("visual") }
+const contentSchema = z.union([
+  z.object({ ...visual, surface: z.literal("email"), blocks: z.array(blockOf(EMAIL_BLOCKS)) }),
+  z.object({ ...base, surface: z.literal("email"), mode: z.literal("code"), source: z.string() }),
+  z.object({ ...visual, surface: z.literal("page"), blocks: z.array(blockOf(PAGE_BLOCKS)) }),
 ])
 export type EditorContent = z.infer<typeof contentSchema>
+export type Surface = EditorContent["surface"]
 
 export type ParseResult =
   | { ok: true; content: EditorContent }

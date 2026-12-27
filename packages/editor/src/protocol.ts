@@ -1,6 +1,6 @@
 // Messages between an app's page and the editor frame. Within /v1/ this only grows: never change or remove a field.
 // Host apps load this file, so it must not import a library.
-import type { EditorContent } from "./content"
+import type { EditorContent, Surface } from "./content"
 import type { Theme } from "./theme"
 import type { Variable } from "./variables"
 
@@ -20,7 +20,8 @@ export type ShowTarget = { blockId: string } | { field: EnvelopeField } | { line
 export type TemplateChoice = { id: string; name: string; subject?: string }
 
 export type EditorOptions = {
-  surface: "email"
+  /** "page" is a web page of the app: no subject line, no HTML, and one block that cannot be removed. */
+  surface: Surface
   variables: Variable[]
   /** The app's current theme, offered when the email's own copy differs. */
   theme?: Theme
