@@ -68,7 +68,7 @@ export function FilterMenu({
             className="rounded-full p-0.5 hover:bg-muted"
             onClick={() => onChange(withoutKey(value, c.key))}
           >
-            <XIcon />
+            <XIcon className="size-3" />
           </button>
         </Badge>
       ))}
