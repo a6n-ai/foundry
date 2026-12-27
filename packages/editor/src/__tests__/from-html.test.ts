@@ -92,12 +92,21 @@ describe("fromHtml", () => {
     expect(new Set(ids).size).toBe(4)
   })
 
-  it("imports 500 KB in under a second", () => {
-    const html = "<p>Hi <b>you</b></p>".repeat(25_000)
-    const start = performance.now()
-    fromHtml(html)
-    expect(performance.now() - start).toBeLessThan(1000)
-  })
+  // Compares sizes, not seconds: a busy CI machine is slow at both.
+  it("takes about ten times longer for ten times the HTML, not a hundred", () => {
+    const best = (paragraphs: number) => {
+      const html = "<p>Hi <b>you</b></p>".repeat(paragraphs)
+      return Math.min(
+        ...[1, 2, 3].map(() => {
+          const start = performance.now()
+          fromHtml(html)
+          return performance.now() - start
+        }),
+      )
+    }
+    best(2_500)
+    expect(best(25_000) / best(2_500)).toBeLessThan(40)
+  }, 30_000)
 
   it("leaves absurdly deep markup in code mode instead of crashing", () => {
     const html = "<div>".repeat(50_000) + "x"
