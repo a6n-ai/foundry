@@ -1,21 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { type EditorOptions, type EmailValue, isEmailValue, post, readHostMessage } from "../protocol"
+import { type EditorOptions, type EmailValue, isEmailValue, post, readHostMessage, type ShowTarget } from "../protocol"
 
 export type Bridge = {
   /** What the host last gave us. `epoch` changes when the host replaces the content. */
   incoming: { value: EmailValue; epoch: number } | null
   options: EditorOptions | null
+  /** The place the host last asked to see. */
+  show: ShowTarget | null
   change: (value: EmailValue) => void
   uploadImage: (file: File) => Promise<string>
   beforeConvert: () => Promise<void>
   loadTemplate: (id: string) => Promise<EmailValue>
 }
 
+const seen = new WeakSet<ShowTarget>()
+/** True once per request, so a tab opened later does not jump to it again. */
+export const takeShow = (target: ShowTarget) => !seen.has(target) && Boolean(seen.add(target))
+
 type Pending = { resolve: (result: unknown) => void; reject: (error: Error) => void }
 
 export function useBridge(): Bridge {
   const [incoming, setIncoming] = useState<Bridge["incoming"]>(null)
   const [options, setOptions] = useState<EditorOptions | null>(null)
+  const [show, setShow] = useState<ShowTarget | null>(null)
   const pending = useRef(new Map<string, Pending>())
 
   useEffect(() => {
@@ -25,6 +32,7 @@ export function useBridge(): Bridge {
       if (!message) return
       if (message.type === "init") setOptions(message.options)
       if (message.type === "options") return setOptions(message.options)
+      if (message.type === "show") return setShow(message.target)
       if (message.type === "init" || message.type === "value") {
         return setIncoming((last) => ({ value: message.value, epoch: (last?.epoch ?? 0) + 1 }))
       }
@@ -65,5 +73,5 @@ export function useBridge(): Bridge {
     },
     [request],
   )
-  return { incoming, options, change, uploadImage, beforeConvert, loadTemplate }
+  return { incoming, options, show, change, uploadImage, beforeConvert, loadTemplate }
 }

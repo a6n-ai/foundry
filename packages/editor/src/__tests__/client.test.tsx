@@ -122,6 +122,17 @@ describe("Editor", () => {
     ])
   })
 
+  it("points the frame at a problem, again for a new request to the same place", async () => {
+    const view = render(<Editor {...props({ show: { blockId: "b1" } })} />)
+    const post = spy()
+    await say({ type: "ready" })
+    view.rerender(<Editor {...props({ show: { blockId: "b1" } })} />)
+    expect(sent(post, "show")).toEqual([
+      { type: "show", target: { blockId: "b1" } },
+      { type: "show", target: { blockId: "b1" } },
+    ])
+  })
+
   it("offers Retry when the editor does not load in 10 seconds", async () => {
     render(<Editor {...props()} />)
     await act(async () => void vi.advanceTimersByTime(9_999))

@@ -17,6 +17,11 @@ html, body, #root { height: 100%; margin: 0; }
 .fe-envelope input::placeholder { color: inherit; opacity: 0.6; }
 .fe-envelope-row:focus-within { border-bottom-color: currentColor; }
 .fe-envelope-label { flex: none; min-width: 88px; opacity: 0.7; }
+.fe-envelope .fe-envelope-reveal { flex: none; background: transparent; color: inherit; opacity: 0.7; }
+.fe-envelope .fe-envelope-reveal:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; opacity: 1; }
+/* Follows the row's own ink, so it reads on any page colour. */
+.fe-envelope-error { padding: 6px 0 6px 100px; font-size: 13px; }
+.fe-envelope-row:has([aria-invalid]) { border-bottom-color: #dc2626; }
 
 /* The email itself: always the email's own colours, whatever the app's scheme. */
 .fe-paper { flex: 1 0 auto; padding: 24px 0 96px; background: var(--fe-page); color: var(--fe-text); color-scheme: light; }

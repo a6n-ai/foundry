@@ -1,6 +1,6 @@
 // Stands in for an app such as Relay. Used only by the browser tests.
 import { Editor } from "@foundry/editor/client"
-import type { EmailValue } from "@foundry/editor/protocol"
+import type { EmailValue, ShowTarget } from "@foundry/editor/protocol"
 import { defaultTheme } from "@foundry/editor/theme"
 import { useState } from "react"
 import { createRoot } from "react-dom/client"
@@ -13,7 +13,7 @@ const variables = [
 ]
 const PIXEL = "https://example.test/image.png"
 
-type TestWindow = Window & { saved?: EmailValue; versions: EmailValue[]; failUploads?: boolean; refuseConvert?: boolean; load?: (value: EmailValue) => void }
+type TestWindow = Window & { saved?: EmailValue; versions: EmailValue[]; failUploads?: boolean; refuseConvert?: boolean; load?: (value: EmailValue) => void; show?: (target: ShowTarget) => void }
 const page = window as unknown as TestWindow
 page.versions = []
 
@@ -24,7 +24,9 @@ function Host() {
     sessionStorage.setItem("value", JSON.stringify(next))
     setValue(next)
   }
+  const [show, setShow] = useState<ShowTarget | null>(null)
   page.load = save
+  page.show = setShow
   return (
     <Editor
       surface="email"
@@ -32,6 +34,8 @@ function Host() {
       variables={variables}
       theme={{ ...defaultTheme, link: "#aa0000" }}
       from="Example Kitchen <hello@example.com>"
+      canSetReplyTo
+      show={show}
       templates={[{ id: "diwali", name: "Diwali offer", subject: "Sweet boxes are here" }]}
       onLoadTemplate={async () => ({ ...blank, subject: "Sweet boxes are here", content: { ...blank.content, blocks: [{ id: "t1", type: "heading", props: { level: 1 }, content: [{ type: "text", text: "Diwali offer", styles: {} }], children: [] }] } as EmailValue["content"] })}
       onChange={save}

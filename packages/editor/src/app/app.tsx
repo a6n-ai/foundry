@@ -1,4 +1,4 @@
-import type { EditorView } from "@codemirror/view"
+import { EditorView } from "@codemirror/view"
 import { Button } from "@foundry/ui/admin/button"
 import { ConfirmDialog } from "@foundry/ui/admin/confirm-dialog"
 import { useIsMobile } from "@foundry/ui/use-mobile"
@@ -7,13 +7,14 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { type EditorContent, parseContent } from "../content"
 import { fromHtml, type ImportResult } from "../email/from-html"
 import { renderEmail } from "../email/render"
-import type { EditorOptions, EmailValue } from "../protocol"
-import { type Bridge, useBridge } from "./bridge"
+import type { EditorOptions, EmailValue, ShowTarget } from "../protocol"
+import { type Bridge, takeShow, useBridge } from "./bridge"
 import { Canvas, InsertBar, useEmailEditor } from "./canvas"
 import { CodeView, format } from "./code-view"
 import { readBlocks } from "./document"
 import { formatHtml } from "./format-html"
 import { EmptyStart, isEmpty } from "./empty-start"
+import { Envelope } from "./envelope"
 import { HoldButton } from "./hold-button"
 import { BlockPanel, ThemePanel } from "./inspector"
 import { Preview } from "./preview"
@@ -89,11 +90,14 @@ function Workspace({ initial, options, bridge }: { initial: EmailValue; options:
         const from = await bridge.loadTemplate(id)
         const parsed = parseContent(from.content)
         if (!parsed.ok) throw new Error("This template could not be opened")
-        replace({ subject: latest.current.subject || from.subject, previewText: latest.current.previewText || from.previewText, content: parsed.content })
+        replace({ subject: latest.current.subject || from.subject, previewText: latest.current.previewText || from.previewText, replyTo: latest.current.replyTo || from.replyTo, content: parsed.content })
       }}
       onHtml={(source) => replace({ content: fromHtml(source, content.theme).content })}
     />
   )
+  useEffect(() => {
+    if (bridge.show && "blockId" in bridge.show && latest.current.content.mode === "visual") setTab("editor")
+  }, [bridge.show])
   const kept = importing?.unsupported.length ?? 0
 
   return (
@@ -105,7 +109,7 @@ function Workspace({ initial, options, bridge }: { initial: EmailValue; options:
       {content.mode === "visual" && tab === "editor" ? (
         <VisualTab key={revision} start={start} value={value} content={content} options={options} readOnly={readOnly} bridge={bridge} update={update} setContent={setContent} />
       ) : (
-        <CodeTab key={`code-${revision}`} value={value} options={options} readOnly={readOnly} update={update} onEditHtml={editHtml} setContent={setContent} />
+        <CodeTab key={`code-${revision}`} value={value} options={options} readOnly={readOnly} update={update} show={bridge.show} onEditHtml={editHtml} setContent={setContent} />
       )}
       <ConfirmDialog
         open={importing !== null}
@@ -124,28 +128,6 @@ function Workspace({ initial, options, bridge }: { initial: EmailValue; options:
 
 type TabProps = { value: EmailValue; options: EditorOptions; readOnly: boolean; update: (next: Partial<EmailValue>) => void; setContent: (content: EditorContent) => void }
 
-/** Black or white, whichever reads better on the colour. */
-const inkOn = (hex: string) => {
-  const [r = 255, g = 255, b = 255] = (/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)?.slice(1) ?? []).map((part) => Number.parseInt(part, 16))
-  return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? "#171717" : "#ffffff"
-}
-
-function Envelope({ value, options, readOnly, update, page }: Omit<TabProps, "setContent"> & { page?: string }) {
-  return (
-    <div className="fe-envelope" style={page ? { color: inkOn(page) } : undefined}>
-      {(options.from || options.replyTo) && (
-        <div className="fe-envelope-row">
-          <span className="fe-envelope-label">From</span>
-          <span className="min-w-0 flex-1 truncate py-2">{options.from || "Not set"}</span>
-          {options.replyTo && <span className="min-w-0 truncate py-2"><span className="fe-envelope-label">Reply-To</span> {options.replyTo}</span>}
-        </div>
-      )}
-      <label className="fe-envelope-row"><span className="fe-envelope-label">Subject</span><input value={value.subject} readOnly={readOnly} onChange={(event) => update({ subject: event.target.value })} /></label>
-      <label className="fe-envelope-row"><span className="fe-envelope-label">Preview text</span><input value={value.previewText} readOnly={readOnly} placeholder="Shown after the subject in the inbox" onChange={(event) => update({ previewText: event.target.value })} /></label>
-    </div>
-  )
-}
-
 function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabProps & { start: ReactNode; content: Visual; bridge: Bridge }) {
   const { setContent } = rest
   const editor = useEmailEditor(content.blocks, bridge.uploadImage)
@@ -159,6 +141,14 @@ function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabPr
 
   useEffect(() => editor.onChange(() => setContent({ v: 1, surface: "email", mode: "visual", theme: theme.current, blocks: readBlocks(editor) })), [editor, setContent])
   const onSelect = useCallback(() => setSelected(editor.getTextCursorPosition().block.id), [editor])
+  const { show } = bridge
+  useEffect(() => {
+    if (!show || !("blockId" in show) || !editor.getBlock(show.blockId) || !takeShow(show)) return
+    editor.focus()
+    editor.setTextCursorPosition(show.blockId)
+    setSelected(show.blockId)
+    document.querySelector(`[data-id="${CSS.escape(show.blockId)}"]`)?.scrollIntoView({ block: "center" })
+  }, [editor, show])
   const block = selected ? editor.getBlock(selected) : undefined
 
   const panel = (
@@ -182,7 +172,7 @@ function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabPr
           readOnly={readOnly}
           upload={bridge.uploadImage}
           onSelect={onSelect}
-          before={<Envelope options={options} readOnly={readOnly} page={content.theme.page} {...rest} />}
+          before={<Envelope options={options} readOnly={readOnly} page={content.theme.page} show={bridge.show} value={rest.value} update={rest.update} />}
           after={start}
         />
       </main>
@@ -194,7 +184,7 @@ function VisualTab({ start, content, options, readOnly, bridge, ...rest }: TabPr
   )
 }
 
-function CodeTab({ value, options, readOnly, update, setContent, onEditHtml }: TabProps & { onEditHtml: () => Promise<void> }) {
+function CodeTab({ value, options, readOnly, update, setContent, show, onEditHtml }: TabProps & { show: ShowTarget | null; onEditHtml: () => Promise<void> }) {
   const { content } = value
   const [rendered, setRendered] = useState(content.mode === "code" ? content.source : "")
   const [formatted, setFormatted] = useState(rendered)
@@ -214,6 +204,13 @@ function CodeTab({ value, options, readOnly, update, setContent, onEditHtml }: T
     })
     return () => void (current = false)
   }, [content, editable])
+  useEffect(() => {
+    const code = view.current
+    if (!code || !editable || !show || !("line" in show) || show.line > code.state.doc.lines || !takeShow(show)) return
+    const { from, to } = code.state.doc.line(show.line)
+    code.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: "center" }) })
+    code.focus()
+  }, [show, editable])
   const copy = async () => {
     await navigator.clipboard.writeText(editable ? content.source : formatted)
     setCopied(true)
@@ -233,7 +230,7 @@ function CodeTab({ value, options, readOnly, update, setContent, onEditHtml }: T
         <CodeView code={editable ? content.source : formatted} readOnly={!editable} viewRef={view} onChange={(source) => content.mode === "code" && setContent({ ...content, source })} />
       </section>
       <main className="fe-stage">
-        <Envelope value={value} options={options} readOnly={readOnly} update={update} />
+        <Envelope value={value} options={options} readOnly={readOnly} update={update} show={show} />
         <div role="group" aria-label="Preview width" className="flex justify-center gap-1 p-2">
           <Button svgOnly aria-label="Desktop" aria-pressed={width === "desktop"} variant={width === "desktop" ? "secondary" : "tertiary"} onClick={() => setWidth("desktop")}><Monitor className="size-4" /></Button>
           <Button svgOnly aria-label="Phone" aria-pressed={width === "phone"} variant={width === "phone" ? "secondary" : "tertiary"} onClick={() => setWidth("phone")}><Smartphone className="size-4" /></Button>

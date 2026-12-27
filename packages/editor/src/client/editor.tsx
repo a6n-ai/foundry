@@ -1,9 +1,9 @@
 "use client"
 
 import { type CSSProperties, useEffect, useRef, useState } from "react"
-import { type EditorOptions, type EmailValue, type HostMessage, post, readFrameMessage } from "../protocol"
+import { type EditorOptions, type EmailValue, type HostMessage, post, readFrameMessage, type ShowTarget } from "../protocol"
 
-export type { EmailValue } from "../protocol"
+export type { EmailValue, ShowTarget } from "../protocol"
 
 export const EDITOR_SRC = "/_editor/v1/"
 const LOAD_TIMEOUT_MS = 10_000
@@ -16,6 +16,8 @@ export type EditorProps = EditorOptions & {
   onBeforeConvert: () => Promise<void>
   /** Gives the content of one of `templates`. */
   onLoadTemplate?: (id: string) => Promise<EmailValue>
+  /** Brings a block or field into view. Pass a new object each time, also for the same place. */
+  show?: ShowTarget | null
   className?: string
   style?: CSSProperties
 }
@@ -24,7 +26,7 @@ const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.s
 
 /** The shared editor. It runs in a frame served by the editor Worker, so the app bundles none of it. */
 export function Editor(props: EditorProps) {
-  const { value, surface, variables, theme, from, replyTo, readOnly, templates, className, style } = props
+  const { value, surface, variables, theme, from, replyTo, canSetReplyTo, readOnly, templates, show, className, style } = props
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle")
   const [attempt, setAttempt] = useState(0)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -33,7 +35,7 @@ export function Editor(props: EditorProps) {
   const held = useRef<EmailValue | null>(null)
   // Changes the app has not rendered yet. It may render behind fast typing, and an old change sent back would undo newer text.
   const unseen = useRef<EmailValue[]>([])
-  const options: EditorOptions = { surface, variables, theme, from, replyTo, readOnly, templates }
+  const options: EditorOptions = { surface, variables, theme, from, replyTo, canSetReplyTo, readOnly, templates }
   const optionsKey = JSON.stringify(options)
 
   const send = (message: HostMessage) => {
@@ -65,8 +67,8 @@ export function Editor(props: EditorProps) {
         clearTimeout(timer)
         held.current = now.value
         unseen.current = []
-        const { surface, variables, theme, from, replyTo, readOnly, templates } = now
-        send({ type: "init", value: now.value, options: { surface, variables, theme, from, replyTo, readOnly, templates } })
+        const { surface, variables, theme, from, replyTo, canSetReplyTo, readOnly, templates } = now
+        send({ type: "init", value: now.value, options: { surface, variables, theme, from, replyTo, canSetReplyTo, readOnly, templates } })
         setStatus("ready")
       } else if (message.type === "change") {
         if (now.readOnly) return
@@ -107,6 +109,12 @@ export function Editor(props: EditorProps) {
   useEffect(() => {
     if (status === "ready") send({ type: "options", options: JSON.parse(optionsKey) as EditorOptions })
   }, [status, optionsKey])
+
+  useEffect(() => {
+    if (status !== "ready" || !show) return
+    frame.current?.focus()
+    send({ type: "show", target: show })
+  }, [status, show])
 
   const fill: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%" }
   const notice: CSSProperties = { ...fill, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }

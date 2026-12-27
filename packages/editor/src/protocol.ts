@@ -4,7 +4,17 @@ import type { EditorContent } from "./content"
 import type { Theme } from "./theme"
 import type { Variable } from "./variables"
 
-export type EmailValue = { subject: string; previewText: string; content: EditorContent }
+export type EmailValue = {
+  subject: string
+  previewText: string
+  /** Where replies go. Missing or empty: the sender's own setting. */
+  replyTo?: string
+  content: EditorContent
+}
+
+export type EnvelopeField = "subject" | "previewText" | "replyTo"
+/** A place in the email to bring into view. `line` counts from 1 in an email written as HTML. */
+export type ShowTarget = { blockId: string } | { field: EnvelopeField } | { line: number }
 
 /** An email of the app's own that a new one can start from. */
 export type TemplateChoice = { id: string; name: string; subject?: string }
@@ -15,7 +25,10 @@ export type EditorOptions = {
   /** The app's current theme, offered when the email's own copy differs. */
   theme?: Theme
   from?: string
+  /** The sender's own Reply-To, used when the email sets none. */
   replyTo?: string
+  /** The app keeps `value.replyTo`, so the editor may offer the field. */
+  canSetReplyTo?: boolean
   readOnly?: boolean
   /** Offered while the email is empty. */
   templates?: TemplateChoice[]
@@ -25,6 +38,7 @@ export type HostMessage =
   | { type: "init"; value: EmailValue; options: EditorOptions }
   | { type: "value"; value: EmailValue }
   | { type: "options"; options: EditorOptions }
+  | { type: "show"; target: ShowTarget }
   | { type: "reply"; id: string; ok: true; result?: unknown }
   | { type: "reply"; id: string; ok: false; error: string }
 
@@ -44,10 +58,20 @@ export function isEmailValue(value: unknown): value is EmailValue {
     isObject(value) &&
     typeof value.subject === "string" &&
     typeof value.previewText === "string" &&
+    (value.replyTo === undefined || typeof value.replyTo === "string") &&
     isObject(value.content) &&
     typeof value.content.v === "number" &&
     (value.content.mode === "visual" ? Array.isArray(value.content.blocks) : value.content.mode === "code" && typeof value.content.source === "string")
   )
+}
+
+const FIELDS: readonly unknown[] = ["subject", "previewText", "replyTo"] satisfies EnvelopeField[]
+
+function readTarget(target: unknown): ShowTarget | null {
+  if (!isObject(target)) return null
+  if (typeof target.blockId === "string") return { blockId: target.blockId }
+  if (Number.isInteger(target.line) && Number(target.line) > 0) return { line: Number(target.line) }
+  return FIELDS.includes(target.field) ? { field: target.field as EnvelopeField } : null
 }
 
 const unwrap = (event: MessageEvent, from: MessageEventSource | null, origin: string): Record<string, unknown> | null =>
@@ -77,6 +101,10 @@ export function readHostMessage(event: MessageEvent, host: MessageEventSource | 
   if (m.type === "init" && options && isEmailValue(m.value)) return { type: "init", value: m.value, options }
   if (m.type === "value" && isEmailValue(m.value)) return { type: "value", value: m.value }
   if (m.type === "options" && options) return { type: "options", options }
+  if (m.type === "show") {
+    const target = readTarget(m.target)
+    return target && { type: "show", target }
+  }
   if (m.type === "reply" && typeof m.id === "string") {
     return m.ok === true ? { type: "reply", id: m.id, ok: true, result: m.result } : { type: "reply", id: m.id, ok: false, error: String(m.error ?? "") }
   }
