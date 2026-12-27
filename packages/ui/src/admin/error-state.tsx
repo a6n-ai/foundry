@@ -1,15 +1,21 @@
+"use client"
+
+import * as React from "react"
 import { Button } from "../button"
+import { showError } from "../toast"
 import { AlertCircleIcon, LockIcon } from "lucide-react"
 import { EmptyState } from "./empty-state"
 
 const DEFAULT_MESSAGE = "Something went wrong. Try again."
 
 export function ErrorState({ error, onRetry, errorText }: { error: unknown; onRetry?: () => void; errorText?: (err: unknown) => string }) {
+  const message = errorText ? errorText(error) : DEFAULT_MESSAGE
+  React.useEffect(() => showError(message), [message])
   return (
-    <div role="alert">
+    <div>
       <EmptyState
         icon={AlertCircleIcon}
-        title={errorText ? errorText(error) : DEFAULT_MESSAGE}
+        title={message}
         action={onRetry ? <Button variant="outline" onClick={onRetry}>Retry</Button> : undefined}
       />
     </div>
