@@ -3,8 +3,12 @@
 import { useState } from "react"
 import { ConsoleLink, useConsoleRouter } from "./router"
 
+// The rule is an inset shadow, not a border: the row scrolls sideways, which would clip an underline drawn over a border.
+export const tabListClassName =
+  "mb-6 flex gap-6 overflow-x-auto px-3.5 shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+
 export const tabClassName =
-  "inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-muted data-[active=true]:font-medium data-[active=true]:text-foreground"
+  "inline-flex h-12 shrink-0 items-center gap-2 border-b-2 border-transparent px-0.5 pt-0.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[active=true]:border-foreground data-[active=true]:text-foreground"
 
 export function SearchTabs({
   param,
@@ -24,7 +28,7 @@ export function SearchTabs({
   if (picked && picked.from !== shown) setPicked(null)
   const current = picked && picked.from === shown ? picked.to : shown
   return (
-    <nav aria-label="Views" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Views" className={tabListClassName}>
       {tabs.map((tab) => {
         const active = tab.value === current
         const next = { ...search, [param]: tab.value }

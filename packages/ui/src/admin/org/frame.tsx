@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import { PageHeader } from "../page-header"
 import { ConsoleLink, useConsoleRouter } from "../router"
-import { tabClassName } from "../search-tabs"
+import { tabClassName, tabListClassName } from "../search-tabs"
 
 export function OrganizationFrame({ tabs, children }: { tabs: { to: string; label: string; hidden?: boolean }[]; children: ReactNode }) {
   const pathname = useConsoleRouter().usePathname()
@@ -14,7 +14,7 @@ export function OrganizationFrame({ tabs, children }: { tabs: { to: string; labe
   return (
     <>
       <PageHeader crumbs={[{ label: "Organization", to: tabs[0]?.to }, ...(current ? [{ label: current.label }] : [])]} />
-      <nav aria-label="Organization" className="flex gap-1 overflow-x-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav aria-label="Organization" className={tabListClassName}>
         {tabs
           .filter((t) => !t.hidden)
           .map((t) => (
