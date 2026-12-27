@@ -1,0 +1,41 @@
+{
+  "name": "@foundry/navigation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./src/styles.css"
+  ],
+  "exports": {
+    "./router": "./src/router.ts",
+    "./session-cache": "./src/session-cache.ts",
+    "./loading": "./src/loading.tsx",
+    "./page-loading": "./src/page-loading.tsx",
+    "./progress": "./src/progress.tsx",
+    "./vite": {
+      "types": "./src/vite.d.mts",
+      "default": "./src/vite.mjs"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@foundry/ui": "*",
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@foundry/ui": "workspace:*",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

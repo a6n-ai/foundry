@@ -11,6 +11,7 @@ function harness(initial: Record<string, unknown> = {}, open_ = false) {
   let blob: Record<string, unknown> = { ...initial };
   const fakeStripe = {
     accounts: { retrieveCurrent: vi.fn(async () => ({ id: "acct_1" })) },
+    paymentMethodDomains: { create: vi.fn(async () => ({})) },
     webhookEndpoints: {
       create: vi.fn(async () => ({ id: "we_1", secret: "whsec_new" })),
       del: vi.fn(async () => ({})),
@@ -27,6 +28,16 @@ function harness(initial: Record<string, unknown> = {}, open_ = false) {
 }
 
 describe("connectStripe", () => {
+  it("registers each domain for wallets, and stays connected when Stripe refuses one", async () => {
+    const h = harness();
+    h.fakeStripe.paymentMethodDomains.create.mockRejectedValueOnce(new Error("no permission"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await connectStripe(h.deps, { secretKey: "rk_test_abcdefgh1234", publishableKey: "pk_test_x", webhookUrl: URL, domains: ["a.x", "b.x"] }, h.make);
+    expect(h.fakeStripe.paymentMethodDomains.create.mock.calls).toEqual([[{ domain_name: "a.x" }], [{ domain_name: "b.x" }]]);
+    expect((h.blob().stripe as { accountId: string }).accountId).toBe("acct_1");
+    log.mockRestore();
+  });
+
   it("validates, creates the webhook, encrypts, and saves", async () => {
     const h = harness();
     const r = await connectStripe(h.deps, { secretKey: "rk_test_abcdefgh1234", publishableKey: "pk_test_x", webhookUrl: "https://app/api/webhooks/stripe" }, h.make);

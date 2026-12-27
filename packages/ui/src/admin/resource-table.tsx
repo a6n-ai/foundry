@@ -6,9 +6,12 @@ import { type RowAction, RowMenu } from "./row-menu"
 
 const KIND = { name: "font-medium", mono: "font-mono text-xs", url: "break-all font-mono text-xs", time: "text-xs tabular-nums" } as const
 
-// Only real controls sit above the row's overlay link; text, names and badges fall through to it.
+// WebKit ignores `position: relative` on a table row, so one link stretched over the row would cover the whole
+// table there and every click would open the last row. Each cell carries its own link instead; only the first is
+// announced and takes focus.
+// Only real controls sit above the links; text, names and badges fall through to them.
 const ROW_LINK =
-  "relative hover:bg-muted/50 [&_td_:is(a,button,input,select,textarea,label,[role=switch],[role=checkbox],[role=combobox],[role=menuitem]):not([data-row-link])]:relative [&_td_:is(a,button,input,select,textarea,label,[role=switch],[role=checkbox],[role=combobox],[role=menuitem]):not([data-row-link])]:z-10"
+  "hover:bg-muted/50 has-[[data-row-link]:focus-visible]:bg-muted/50 [&_td:has(>[data-row-link])]:relative [&_td_:is(a,button,input,select,textarea,label,[role=switch],[role=checkbox],[role=combobox],[role=menuitem]):not([data-row-link])]:relative [&_td_:is(a,button,input,select,textarea,label,[role=switch],[role=checkbox],[role=combobox],[role=menuitem]):not([data-row-link])]:z-10"
 
 export type Column<T> = { header: string; cell: (row: T) => ReactNode; numeric?: boolean; kind?: keyof typeof KIND; secondary?: boolean }
 
@@ -75,9 +78,13 @@ export function ResourceTable<T>({ columns, rows, rowKey, empty, rowHref, rowLab
         <TableBody>
           {rows.map((row, index) => {
             const href = rowHref?.(row)
+            const spare = href ? <ConsoleLink {...href} data-row-link aria-hidden tabIndex={-1} className="absolute inset-0 outline-none" /> : null
             return (
               <TableRow key={rowKey(row)} className={href ? ROW_LINK : undefined}>
-                <TableCell className="w-10 text-muted-foreground tabular-nums">{offset + index + 1}</TableCell>
+                <TableCell className="w-10 text-muted-foreground tabular-nums">
+                  {offset + index + 1}
+                  {spare}
+                </TableCell>
                 {columns.map((c, i) => (
                   <TableCell key={c.header} className={cellClass(c)}>
                     {c.kind ? <span className={KIND[c.kind]}>{c.cell(row)}</span> : c.cell(row)}
@@ -86,9 +93,11 @@ export function ResourceTable<T>({ columns, rows, rowKey, empty, rowHref, rowLab
                         {...href}
                         data-row-link
                         aria-label={`Open ${rowLabel?.(row)}`}
-                        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                       />
-                    ) : null}
+                    ) : (
+                      spare
+                    )}
                   </TableCell>
                 ))}
                 {menu ? (
