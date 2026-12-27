@@ -110,7 +110,7 @@ export function FilterBar({
         <Badge key={c.key} variant="outline" className="gap-1 pr-1">
           {c.label}: {c.valueLabel}
           <button type="button" aria-label={`Remove ${c.label} filter`} className="rounded-full p-0.5 hover:bg-muted" onClick={() => onChange(withoutKey(value, c.key))}>
-            <XIcon />
+            <XIcon className="size-3" />
           </button>
         </Badge>
       ))}
