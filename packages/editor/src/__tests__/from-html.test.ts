@@ -111,5 +111,6 @@ describe("fromHtml", () => {
   it("leaves absurdly deep markup in code mode instead of crashing", () => {
     const html = "<div>".repeat(50_000) + "x"
     expect(fromHtml(html)).toMatchObject({ content: { mode: "code", source: html }, unsupported: [{ tag: "deep nesting", count: 1 }] })
-  })
+    // Checks that it survives, not how fast: a busy CI runner needed over 5 seconds.
+  }, 30_000)
 })
