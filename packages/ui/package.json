@@ -20,6 +20,7 @@
     "./use-debounced-async": "./src/use-debounced-async.ts",
     "./stale-deploy": "./src/stale-deploy.ts",
     "./api-fetch": "./src/api-fetch.ts",
+    "./testing/inline-errors": "./src/testing/inline-errors.ts",
     "./admin/filters": "./src/admin/filters.ts",
     "./admin/theme": "./src/admin/theme.ts",
     "./admin/nav": "./src/admin/nav.ts",

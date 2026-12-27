@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { showError, showFieldErrors } from "@foundry/ui/toast";
 import { resolveUi, type AuthUi } from "./ui";
 
 type Result = { error?: unknown };
@@ -37,7 +38,9 @@ export function DeleteAccountForm({ onDelete, onSuccess, ui }: DeleteAccountForm
   async function onSubmit(values: z.infer<typeof schema>) {
     const res = await onDelete({ password: values.password });
     if (res.error) {
-      form.setError("password", { message: "Incorrect password, or your account can't be deleted here." });
+      const message = "Incorrect password, or your account can't be deleted here.";
+      form.setError("password", { message });
+      showError(message);
       return;
     }
     onSuccess?.();
@@ -53,7 +56,7 @@ export function DeleteAccountForm({ onDelete, onSuccess, ui }: DeleteAccountForm
 
   const { errors, isSubmitting } = form.formState;
   return (
-    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="grid max-w-md gap-3">
+    <form method="post" onSubmit={form.handleSubmit(onSubmit, showFieldErrors)} className="grid max-w-md gap-3">
       <Notice tone="muted">This permanently deletes your account and cannot be undone.</Notice>
       <Field label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...form.register("password")} />
       <Field label="Type DELETE to confirm" autoComplete="off" placeholder="DELETE" error={errors.confirm?.message} {...form.register("confirm")} />

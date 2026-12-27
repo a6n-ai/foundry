@@ -4,10 +4,10 @@ import { Button } from "../../button"
 import { Input } from "../../input"
 import { Label } from "../../label"
 import { type FormEvent, useId, useState } from "react"
-import { FormError } from "../form-error"
 import { confirmAction } from "../run-action"
 import { SettingsCard } from "../settings-card"
 import type { ActionResult, Host } from "./types"
+import { showError } from "../../toast"
 
 export type DetailField = { key: string; label: string; type?: "text" | "email" | "tel"; maxLength: number; required?: boolean }
 
@@ -37,7 +37,6 @@ export function DetailsScreen({
     setSeen(saved)
     setDraft(values)
   }
-  const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const dirty = fields.some((f) => (draft[f.key] ?? "").trim() !== (values[f.key] ?? ""))
   const ready = dirty && fields.every((f) => !f.required || (draft[f.key] ?? "").trim() !== "")
@@ -46,12 +45,11 @@ export function DetailsScreen({
     e.preventDefault()
     // A one-field form submits on Enter even with no button.
     if (!canEdit || !ready) return
-    setError(null)
     setPending(true)
     try {
       await confirmAction(() => onSave(draft), "Details saved", async () => onChanged(), errorText)
     } catch (err) {
-      setError((err as Error).message)
+      showError((err as Error).message)
     } finally {
       setPending(false)
     }
@@ -86,7 +84,6 @@ export function DetailsScreen({
               />
             </div>
           ))}
-          <FormError error={error} />
         </form>
       </SettingsCard>
     </div>

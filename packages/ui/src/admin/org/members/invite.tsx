@@ -6,10 +6,10 @@ import { Label } from "../../../label"
 import { toast } from "../../../toast"
 import { type FormEvent, useId, useState } from "react"
 import { CreateDialog } from "../../create-dialog"
-import { FormError } from "../../form-error"
 import { SettingsCard } from "../../settings-card"
 import type { Host, InviteResult, RoleOption } from "../types"
 import { RoleSelect } from "./role-select"
+import { showError } from "../../../toast"
 
 export async function copyLink(link: string) {
   try {
@@ -48,22 +48,20 @@ export function InviteForm({
   const [email, setEmail] = useState("")
   const [name, setName] = useState("")
   const [role, setRole] = useState(defaultRole ?? roles.find((r) => r.name === "member")?.name ?? roles[0]?.name ?? "member")
-  const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const formId = useId()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
     setPending(true)
     try {
       const res = await invite({ email, name, role })
-      if (!res.ok) return setError(errorText(new Error(res.code)))
+      if (!res.ok) return showError(errorText(new Error(res.code)))
       setResult({ sent: res.sent, inviteLink: res.inviteLink, email: email.trim().toLowerCase(), reason: res.reason })
       await onChanged()
     } catch (err) {
-      setError(errorText(err))
+      showError(errorText(err))
     } finally {
       setPending(false)
     }
@@ -109,7 +107,6 @@ export function InviteForm({
       </div>
       {inline ? null : <Button type="submit" disabled={pending}>Send invite</Button>}
       <div className={inline ? "sm:col-span-full" : undefined}>
-        <FormError error={error} />
       </div>
     </form>
   )

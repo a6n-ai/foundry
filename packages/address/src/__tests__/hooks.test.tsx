@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { toast } from "@foundry/ui/toast";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useAddressBook } from "../hooks";
@@ -20,7 +21,7 @@ describe("useAddressBook", () => {
     await act(async () => { ok = await result.current.setDefault("work"); });
     expect(ok).toBe(false);
     expect(result.current.addresses.find((a) => a.isDefault)?.publicId).toBe("home");
-    expect(result.current.error).toBe("nope");
+    expect(toast.toasts().map((t) => t.title)).toEqual(["nope"]);
   });
 
   it("archive removes the row after the server confirms", async () => {

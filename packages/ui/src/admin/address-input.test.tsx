@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { toast } from "../toast"
 import { AddressInput, getAddressErrors, type AddressProvider, type AddressValue } from "./address-input"
 
 beforeAll(() => {
@@ -82,7 +83,7 @@ describe("AddressInput", () => {
     cleanup()
     render(<AddressInput provider={failingProvider} defaultValue={{ country: "US" }} />)
     fireEvent.change(screen.getByRole("combobox", { name: "Search address" }), { target: { value: "Lemon" } })
-    expect(await screen.findByRole("alert")).toHaveTextContent(/manual/i)
+    await waitFor(() => expect(toast.toasts()[0]?.title).toMatch(/manual/i))
     expect(screen.getByLabelText("Street address")).toBeInTheDocument()
   })
 })

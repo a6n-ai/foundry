@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "@foundry/ui/navigation";
+import { showError } from "@foundry/ui/toast";
 
 export type FriendRelation = "none" | "outgoing" | "incoming" | "friends";
 export type FriendPerson = { publicId: string; displayUsername: string | null; name: string | null; image: string | null };
@@ -89,7 +90,6 @@ export function FriendsPanel({
   const [pending, start] = useTransition();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<(FriendPerson & { relation: FriendRelation })[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const seq = useRef(0);
@@ -106,7 +106,7 @@ export function FriendsPanel({
       const res = await search(term).catch(() => ({ rows: [], error: "Search failed. Please try again." }));
       if (mine !== seq.current) return;
       setResults(res.rows);
-      setError(res.error ?? null);
+      showError(res.error ?? null);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [q, search]);
@@ -114,7 +114,7 @@ export function FriendsPanel({
   const run = (kind: FriendAct, publicId: string) =>
     start(async () => {
       const res = await act(kind, publicId);
-      setError(res.error ?? null);
+      showError(res.error ?? null);
       if (res.error) return;
       setConfirmRemove(null);
       if (kind === "request" || kind === "accept") {
@@ -172,11 +172,6 @@ export function FriendsPanel({
           aria-label="Search friends"
           className="border-border bg-background h-10 w-full rounded-(--radius) border px-3 text-base"
         />
-        {error ? (
-          <p role="alert" className="text-destructive mt-2 text-sm">
-            {error}
-          </p>
-        ) : null}
         {q.trim().length >= 3 ? (
           results.length > 0 ? (
             <ul className="divide-border mt-2 divide-y">

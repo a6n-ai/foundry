@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "@foundry/ui/toast";
+import { showError, showFieldErrors, toast } from "@foundry/ui/toast";
 import { passwordSchema } from "@foundry/commons/util/password";
 import { RevealToggle, resolveUi, type AuthUi } from "./ui";
 import { ForgotCurrentPassword, type ForgotCurrentPasswordProps } from "./forgot-current-password";
@@ -32,7 +32,7 @@ export interface ChangePasswordFormProps {
 }
 
 export function ChangePasswordForm({ onChangePassword, forgotCurrent, ui }: ChangePasswordFormProps) {
-  const { Button, Field, Notice } = resolveUi(ui);
+  const { Button, Field } = resolveUi(ui);
   const [show, setShow] = useState({ current: false, next: false, confirm: false });
   const [forgot, setForgot] = useState(false);
   const form = useForm<ChangePasswordValues>({
@@ -47,7 +47,7 @@ export function ChangePasswordForm({ onChangePassword, forgotCurrent, ui }: Chan
       newPassword: values.newPassword,
     });
     if (error) {
-      form.setError("root", { message: "Current password is incorrect or the new password is invalid." });
+      showError("Current password is incorrect or the new password is invalid.");
       return;
     }
     toast.success("Password updated.");
@@ -70,11 +70,10 @@ export function ChangePasswordForm({ onChangePassword, forgotCurrent, ui }: Chan
   );
 
   return (
-    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="grid max-w-md gap-3">
+    <form method="post" onSubmit={form.handleSubmit(onSubmit, showFieldErrors)} className="grid max-w-md gap-3">
       {field("currentPassword", "current", "Current password", "current-password")}
       {field("newPassword", "next", "New password", "new-password")}
       {field("confirm", "confirm", "Confirm new password", "new-password")}
-      {errors.root && <Notice tone="error">{errors.root.message}</Notice>}
       <Button type="submit" variant="primary" disabled={!isDirty} pending={isSubmitting} pendingLabel="Saving..." className="w-full min-w-32 sm:w-auto">
         Change password
       </Button>

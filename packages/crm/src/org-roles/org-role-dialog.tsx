@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type ReactElement } from "react";
 import { userErrorText } from "@foundry/ui/admin/error-text";
-import { toast } from "@foundry/ui/toast";
+import { showError, toast } from "@foundry/ui/toast";
 import { Button } from "@foundry/ui/button";
 import {
   Dialog,
@@ -37,7 +37,6 @@ export function OrgRoleDialog({ resources, grantable, initial, trigger, onSave }
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initial?.name ?? "");
   const [permission, setPermission] = useState<PermissionMap>(initial?.permission ?? {});
-  const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const editing = Boolean(initial);
   const trimmed = name.trim();
@@ -46,12 +45,11 @@ export function OrgRoleDialog({ resources, grantable, initial, trigger, onSave }
   function reset() {
     setName(initial?.name ?? "");
     setPermission(initial?.permission ?? {});
-    setError(undefined);
   }
 
   function submit() {
     const invalid = validateRoleName(trimmed);
-    if (invalid) return setError(invalid);
+    if (invalid) return showError(invalid);
     start(async () => {
       let res: { error?: string };
       try {
@@ -60,7 +58,7 @@ export function OrgRoleDialog({ resources, grantable, initial, trigger, onSave }
         res = { error: userErrorText(err) };
       }
       if (res.error) {
-        setError(res.error);
+        showError(res.error);
         toast.error(res.error);
         return;
       }
@@ -92,19 +90,14 @@ export function OrgRoleDialog({ resources, grantable, initial, trigger, onSave }
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
-                setError(undefined);
               }}
               aria-invalid={Boolean(nameError)}
+              aria-describedby={nameError ? "org-role-name-error" : undefined}
               autoComplete="off"
             />
-            {nameError && <p className="text-xs text-destructive">{nameError}</p>}
+            {nameError && <p id="org-role-name-error" className="text-xs text-destructive">{nameError}</p>}
           </div>
           <RolePermissionGrid resources={resources} value={permission} grantable={grantable} onChange={setPermission} />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>

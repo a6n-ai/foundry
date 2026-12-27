@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { toast } from "@foundry/ui/toast";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { FriendsPanel } from "./friends-panel";
@@ -30,7 +31,7 @@ const place = (id: string) => ({ id, clientCode: id, name: id, city: null, addre
 it("shows an error when the friend search throws", async () => {
   render(<FriendsPanel friends={[]} incoming={[]} outgoing={[]} inviteUrl={null} search={fail} act={async () => ({})} />);
   fireEvent.change(screen.getByLabelText("Search friends"), { target: { value: "priya" } });
-  await waitFor(() => expect(screen.getByText("Search failed. Please try again.")).toBeTruthy(), { timeout: 2000 });
+  await waitFor(() => expect(toast.toasts()[0]?.title).toBe("Search failed. Please try again."), { timeout: 2000 });
 });
 
 it("opens the picker when detecting a suggestion throws", async () => {

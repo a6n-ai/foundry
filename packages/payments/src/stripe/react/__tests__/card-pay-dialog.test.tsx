@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { toast } from "@foundry/ui/toast";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -64,6 +65,7 @@ beforeEach(() => {
   stripe.handleNextAction.mockResolvedValue({});
 });
 afterEach(() => {
+  toast.dismiss();
   cleanup();
   vi.clearAllMocks();
 });
@@ -81,7 +83,7 @@ test("charges the token once, however often the button is pressed", async () => 
 test("a declined card shows the reason and is not done", async () => {
   const { onDone, payButton } = setup(async () => ({ kind: "failed", message: "Your card was declined." }));
   fireEvent.click(payButton);
-  expect((await screen.findByRole("alert")).textContent).toContain("Your card was declined.");
+  await waitFor(() => expect(toast.toasts()[0]?.title).toContain("Your card was declined."));
   expect(onDone).not.toHaveBeenCalled();
 });
 
@@ -90,7 +92,7 @@ test("a refused bank step is an error; a passed one with no answer is processing
   stripe.handleNextAction.mockResolvedValueOnce({ error: { message: "Not approved" } });
   const { onDone, payButton } = setup(needsBank, () => Promise.reject(new Error("offline")));
   fireEvent.click(payButton);
-  expect((await screen.findByRole("alert")).textContent).toContain("Not approved");
+  await waitFor(() => expect(toast.toasts()[0]?.title).toContain("Not approved"));
   expect(onDone).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Pay AED 320" }));
   await waitFor(() => expect(onDone).toHaveBeenCalledWith("processing"));
@@ -151,7 +153,8 @@ test("when Stripe cannot load, the skeleton gives way to the reason", async () =
   fields.ready = false;
   vi.mocked(loadStripe).mockRejectedValue(new Error("blocked"));
   render(<CardPayDialog open onOpenChange={() => {}} publishableKey="pk_test_blocked" amountCents={100} currency="AED" prefill={prefill} payLabel="Pay" pay={async () => ({ kind: "paid" })} afterAction={async () => "paid"} onDone={() => {}} />);
-  expect((await screen.findByRole("alert")).textContent).toContain("could not load");
+  await waitFor(() => expect(toast.toasts()[0]?.title).toContain("could not load"));
+  expect(screen.getByText(/could not load/)).toBeTruthy();
   expect(document.querySelector("[data-slot=skeleton]")).toBeNull();
   fields.ready = true;
 });

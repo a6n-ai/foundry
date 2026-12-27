@@ -121,13 +121,13 @@ function DefaultField({ id, label, error, wide, inputProps, overlay, combo, foot
       <Label htmlFor={id}>{label}</Label>
       {combo ? (
         <div className="relative">
-          <Input id={id} {...inputProps} />
+          <Input id={id} aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
           {overlay}
         </div>
       ) : (
-        <Input id={id} {...inputProps} />
+        <Input id={id} aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
       )}
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p id={`${id}-error`} className="text-xs text-destructive">{error}</p> : null}
       {footer ? <div className="sm:col-span-2">{footer}</div> : null}
     </div>
   );
@@ -138,7 +138,7 @@ function DefaultSelect({ id, label, error, wide, disabled, placeholder, value, o
     <div className={cn("grid gap-1.5", wide && "sm:col-span-2")}>
       <Label htmlFor={id}>{label}</Label>
       <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger id={id} className="w-full">
+        <SelectTrigger id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className="w-full">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -149,7 +149,7 @@ function DefaultSelect({ id, label, error, wide, disabled, placeholder, value, o
           ))}
         </SelectContent>
       </Select>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p id={`${id}-error`} className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }

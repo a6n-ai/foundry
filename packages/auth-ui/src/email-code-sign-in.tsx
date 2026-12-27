@@ -7,6 +7,7 @@ import { emailSchema } from "@foundry/commons/util/email";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { ResendCode } from "./resend-code";
 import { EmailSuggestions } from "./email-suggestions";
+import { showError } from "@foundry/ui/toast";
 import { resolveUi, type AuthUi } from "./ui";
 import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
 
@@ -60,25 +61,29 @@ export function EmailCodeSignIn({
   onStepChange,
   ui,
 }: EmailCodeSignInProps) {
-  const { Button, Field, Code, Notice } = resolveUi(ui);
+  const { Button, Field, Code } = resolveUi(ui);
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState(defaultEmail);
   const [code, setCode] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>();
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // The field keeps its note after the toast is gone.
+  function refuse(message: string) {
+    setFieldError(message);
+    showError(message);
+  }
 
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
     const parsed = emailSchema.safeParse(email);
-    if (!parsed.success) return setFieldError("Enter an email address like name@example.com.");
+    if (!parsed.success) return refuse("Enter an email address like name@example.com.");
     setFieldError(undefined);
-    setError(null);
     setPending(true);
     const failure = await send(parsed.data);
     if (failure) {
       setPending(false);
-      return setError(failure);
+      return showError(failure);
     }
     setEmail(parsed.data);
     setPending(false);
@@ -98,15 +103,14 @@ export function EmailCodeSignIn({
   }
 
   async function verify(value: string = code) {
-    if (!OTP_CODE_REGEX.test(value)) return setFieldError(`Enter all ${OTP_LENGTH} digits.`);
+    if (!OTP_CODE_REGEX.test(value)) return refuse(`Enter all ${OTP_LENGTH} digits.`);
     setFieldError(undefined);
-    setError(null);
     setPending(true);
     const res = await callAction(() => onVerify(email, value));
     if (res?.error) {
       setPending(false);
       setCode("");
-      setError(authErrorMessage(res.error, "verify"));
+      showError(authErrorMessage(res.error, "verify"));
       return;
     }
     await onSuccess();
@@ -116,7 +120,6 @@ export function EmailCodeSignIn({
     setStep("email");
     onStepChange?.("email");
     setCode("");
-    setError(null);
     setFieldError(undefined);
   }
 
@@ -186,7 +189,7 @@ export function EmailCodeSignIn({
                   label="Verification code"
                   length={OTP_LENGTH}
                   value={code}
-                  onChange={(v) => { setCode(v); if (error) setError(null); }}
+                  onChange={setCode}
                   onComplete={(v) => void verify(v)}
                   error={fieldError}
                   autoFocus
@@ -195,7 +198,6 @@ export function EmailCodeSignIn({
             ) : null}
           </div>
         </div>
-        {error ? <Notice tone="error">{error}</Notice> : null}
         <div className="flex flex-col gap-3 pt-1">
           <Button type="submit" variant="primary" className="w-full" pending={pending} pendingLabel={codeStep ? "Signing in…" : "Sending code…"}>
             {codeStep ? "Continue" : "Email me a code"}
@@ -253,12 +255,11 @@ export function EmailCodeSignIn({
           label="Verification code"
           length={OTP_LENGTH}
           value={code}
-          onChange={(v) => { setCode(v); if (error) setError(null); }}
+          onChange={setCode}
           onComplete={(v) => void verify(v)}
           error={fieldError}
           autoFocus
         />
-        {error ? <Notice tone="error">{error}</Notice> : null}
         {compact ? resend : null}
         {/* Compact on phones: the button rides the bottom edge (thumb reach,
             just above the keyboard), Revolut-style. */}
@@ -307,7 +308,6 @@ export function EmailCodeSignIn({
         error={fieldError}
       />
       <EmailSuggestions value={email} onPick={setEmail} />
-      {error ? <Notice tone="error">{error}</Notice> : null}
       <div className={compact ? "flex flex-col gap-3 pt-1" : "contents"}>
         <Button type="submit" variant="primary" className="w-full" pending={pending} pendingLabel="Sending code…">
           Email me a code

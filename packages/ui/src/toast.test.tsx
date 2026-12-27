@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
-import { Toaster, toast } from "./toast"
+import { Toaster, showError, showFieldErrors, toast } from "./toast"
 
 beforeAll(() => {
   HTMLElement.prototype.showPopover = function () {}
@@ -115,6 +115,39 @@ describe("toast facade", () => {
     expect(timed.querySelector("[aria-label=Close]")).toBeNull()
     fireEvent.click(sticky.querySelector<HTMLElement>("[aria-label=Close]")!)
     await waitFor(() => expect(screen.queryByText("Key created")).toBeNull())
+  })
+
+  it("shows the same error once, keeps it ten seconds, and lets it be closed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    render(<Toaster />)
+    act(() => {
+      showError("Could not save")
+      showError("Could not save")
+    })
+    await screen.findAllByText("Could not save")
+    expect(document.querySelectorAll("[data-slot=toast]")).toHaveLength(1)
+    await act(async () => {
+      vi.advanceTimersByTime(8_000)
+    })
+    expect(document.querySelector("[data-slot=toast-title]")).toHaveTextContent("Could not save")
+    fireEvent.click(document.querySelector<HTMLElement>("[data-slot=toast] [aria-label=Close]")!)
+    await waitFor(() => expect(document.querySelector("[data-slot=toast]")).toBeNull())
+    vi.useRealTimers()
+  })
+
+  it("shows nothing for an empty error", () => {
+    render(<Toaster />)
+    act(() => {
+      showError(null)
+      showError("")
+    })
+    expect(toast.toasts()).toHaveLength(0)
+  })
+
+  it("shows the first message of a form's errors, nested ones included", () => {
+    render(<Toaster />)
+    act(() => showFieldErrors({ contact: { email: { type: "custom", message: "Enter an email", ref: {} } }, name: { message: "Enter a name" } }))
+    expect(toast.toasts().map((t) => t.title)).toEqual(["Enter an email"])
   })
 
   it("places the region from a sonner position", () => {

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { showError } from "../../toast"
 import { type ComponentProps } from "react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
-vi.mock("../../toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock("../../toast", () => ({ showError: vi.fn(), toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { MembersScreen } from "./members"
 import { filterMembers, memberFacets, memberStatus, suggestionsFor } from "./members/filters"
@@ -99,7 +100,7 @@ describe("MembersScreen", () => {
   it("a thrown invite keeps the form, shows errorText and re-enables the button", async () => {
     setup({}, { invite: vi.fn(async () => Promise.reject(new Error("net"))) })
     fillInvite()
-    expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
+    await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:net"))
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("Cy@x.io")
     expect(screen.getByRole("button", { name: "Invite" })).toBeEnabled()
   })
@@ -109,7 +110,7 @@ describe("MembersScreen", () => {
     await openMenu("Bo")
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }))
     fireEvent.click(await screen.findByRole("button", { name: "Remove member" }))
-    expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
+    await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:net"))
     expect(screen.getByRole("alertdialog")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Remove member" })).toBeEnabled()
   })
@@ -213,7 +214,7 @@ it("a thrown invite keeps InviteDialog open, shows errorText and re-enables the 
   type("Email", "cy@x.io")
   type("Name", "Cy")
   fireEvent.click(screen.getByRole("button", { name: "Send invite" }))
-  expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
+  await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:net"))
   expect(screen.getByRole("dialog")).toBeInTheDocument()
   expect(screen.getByRole("button", { name: "Send invite" })).toBeEnabled()
   expect(onOpenChange).not.toHaveBeenCalled()

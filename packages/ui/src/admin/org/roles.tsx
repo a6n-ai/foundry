@@ -6,13 +6,13 @@ import { Checkbox } from "../../checkbox"
 import { Input } from "../../input"
 import { Label } from "../../label"
 import { type FormEvent, useState } from "react"
-import { FormError } from "../form-error"
 import { ResponsiveDialog } from "../responsive-dialog"
 import { RowMenu } from "../row-menu"
 import { confirmAction, runAction } from "../run-action"
 import { SettingsCard } from "../settings-card"
 import { roleLabel } from "./members/role-select"
 import type { ActionResult, Host, PermissionGroup, RoleRow } from "./types"
+import { showError } from "../../toast"
 
 type RoleInput = { name: string; permissions: string[] }
 type RoleActions = {
@@ -69,12 +69,10 @@ function RoleDialog({
 }: Host & { mode: Mode; groups: PermissionGroup[]; mine: string[]; actions: RoleActions; onClose: () => void }) {
   const [name, setName] = useState(mode.kind === "edit" ? mode.name : "")
   const [perms, setPerms] = useState(mode.kind === "edit" ? mode.permissions : [])
-  const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
     setPending(true)
     const data = { name: name.trim().toLowerCase(), permissions: perms }
     try {
@@ -88,7 +86,7 @@ function RoleDialog({
         errorText,
       )
     } catch (err) {
-      setError((err as Error).message)
+      showError((err as Error).message)
     } finally {
       setPending(false)
     }
@@ -105,7 +103,6 @@ function RoleDialog({
           </div>
         ) : null}
         <PermissionGrid groups={groups} value={perms} onChange={setPerms} mine={mine} />
-        <FormError error={error} />
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel

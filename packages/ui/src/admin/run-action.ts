@@ -36,7 +36,7 @@ export async function runAction(
   await refresh(invalidate)
 }
 
-// For a confirm dialog: rejects with the mapped copy so the dialog shows it inline.
+// For a confirm dialog: rejects with the mapped copy, which the dialog shows as a toast.
 export async function confirmAction(
   action: () => Promise<unknown>,
   success: string,

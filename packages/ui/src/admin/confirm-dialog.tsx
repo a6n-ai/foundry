@@ -15,7 +15,7 @@ import { Button } from "../button"
 import { Input } from "../input"
 import { Label } from "../label"
 import { type ReactNode, useId, useRef, useState } from "react"
-import { FormError } from "./form-error"
+import { showError } from "../toast"
 
 // Exact and case-sensitive: the name is the safeguard.
 export const typedMatches = (typed: string | undefined, text: string) => typed === undefined || text === typed
@@ -60,7 +60,6 @@ export function ConfirmDialog({
 }) {
   const [innerOpen, setInnerOpen] = useState(false)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [text, setText] = useState("")
   const cancelRef = useRef<HTMLButtonElement>(null)
   const typedId = useId()
@@ -71,7 +70,6 @@ export function ConfirmDialog({
   function setOpen(next: boolean) {
     if (pending) return
     if (!next) {
-      setError(null)
       setText("")
     }
     setInnerOpen(next)
@@ -81,14 +79,13 @@ export function ConfirmDialog({
   async function confirm() {
     if (!ready || pending) return
     setPending(true)
-    setError(null)
     try {
       await onConfirm()
       setPending(false)
       setOpen(false)
     } catch (err) {
       setPending(false)
-      setError(userErrorText(err))
+      showError(userErrorText(err))
     }
   }
 
@@ -128,7 +125,6 @@ export function ConfirmDialog({
             ) : null}
           </div>
         ) : null}
-        <FormError error={error} />
         <AlertDialogFooter>
           <AlertDialogClose render={<Button ref={cancelRef} variant="ghost" disabled={pending} />}>{dismissLabel}</AlertDialogClose>
           <Button variant={destructive ? "destructive" : "default"} disabled={!ready || pending} onClick={() => void confirm()}>

@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { userErrorText } from "@foundry/ui/admin/error-text";
 import { useRouter } from "@foundry/ui/navigation";
+import { showError } from "@foundry/ui/toast";
 import { makeImageThumbnail } from "./make-image-thumbnail";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -31,24 +32,22 @@ export function useMessageComposer({
   const [pending, start] = useTransition();
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function addFiles(picked: FileList | null) {
     if (!picked) return;
-    setError(null);
     const next = [...files];
     for (const f of Array.from(picked)) {
       if (next.length >= MAX_FILES) {
-        setError(`Attach up to ${MAX_FILES} images`);
+        showError(`Attach up to ${MAX_FILES} images`);
         break;
       }
       if (!ACCEPT.includes(f.type)) {
-        setError("Only PNG, JPEG, WebP or GIF images are allowed");
+        showError("Only PNG, JPEG, WebP or GIF images are allowed");
         continue;
       }
       if (f.size > MAX_BYTES) {
-        setError("Each image must be 5 MB or smaller");
+        showError("Each image must be 5 MB or smaller");
         continue;
       }
       next.push(f);
@@ -59,8 +58,7 @@ export function useMessageComposer({
 
   function submit() {
     const trimmed = body.trim();
-    if (!trimmed && files.length === 0) return setError("Type a message or attach an image.");
-    setError(null);
+    if (!trimmed && files.length === 0) return showError("Type a message or attach an image.");
     start(async () => {
       try {
         const form = new FormData();
@@ -78,10 +76,10 @@ export function useMessageComposer({
         // The request never reached the server (weak signal, big photos). Each browser
         // words it differently: Chrome "Failed to fetch", Safari "Load failed", Firefox "NetworkError…".
         if (e instanceof TypeError && /failed to fetch|load failed|networkerror/i.test(e.message)) {
-          setError("Upload interrupted — check your connection and try again. Fewer or smaller photos help.");
+          showError("Upload interrupted — check your connection and try again. Fewer or smaller photos help.");
           return;
         }
-        setError(userErrorText(e, "Couldn't send your reply. Please try again."));
+        showError(userErrorText(e, "Couldn't send your reply. Please try again."));
       }
     });
   }
@@ -97,7 +95,6 @@ export function useMessageComposer({
     inputRef,
     addFiles,
     pending,
-    error,
     peerTyping: Boolean(typing?.peerTyping),
     submit,
   };

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { resolveUi, type AuthUi } from "./ui";
+import { showError } from "@foundry/ui/toast";
 
 export interface GoogleConnectionProps {
   /** Null while the app is still loading the account's linked providers. */
@@ -23,15 +24,13 @@ export function GoogleConnection({ connected, onConnect, onDisconnect, ui }: Goo
   const { Button, Notice } = resolveUi(ui);
   const [pending, setPending] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function run(action: () => Promise<unknown>) {
-    setError(null);
     setPending(true);
     const err = errorOf(await callAction(action));
     setPending(false);
     setConfirming(false);
-    if (err) setError(authErrorMessage(err, "send"));
+    if (err) showError(authErrorMessage(err, "send"));
   }
 
   if (connected === null) return <p className="text-muted-foreground text-sm">Checking…</p>;
@@ -64,7 +63,6 @@ export function GoogleConnection({ connected, onConnect, onDisconnect, ui }: Goo
           Connect Google
         </Button>
       )}
-      {error ? <Notice tone="error">{error}</Notice> : null}
     </div>
   );
 }

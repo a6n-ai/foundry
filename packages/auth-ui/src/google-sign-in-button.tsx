@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { resolveUi, type AuthUi } from "./ui";
+import { showError } from "@foundry/ui/toast";
 
 export interface GoogleSignInButtonProps {
   /** Starts the OAuth redirect, e.g. `authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL })`. */
@@ -19,15 +20,13 @@ export interface GoogleSignInButtonProps {
 export function GoogleSignInButton({ onSignIn, label = "Continue with Google", ui }: GoogleSignInButtonProps) {
   const { Button, Notice } = resolveUi(ui);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function start() {
-    setError(null);
     setPending(true);
     const err = errorOf(await callAction(onSignIn));
     if (err) {
       setPending(false);
-      setError(authErrorMessage(err, "send"));
+      showError(authErrorMessage(err, "send"));
     }
   }
 
@@ -37,7 +36,6 @@ export function GoogleSignInButton({ onSignIn, label = "Continue with Google", u
         <GoogleMark />
         {label}
       </Button>
-      {error ? <Notice tone="error">{error}</Notice> : null}
     </div>
   );
 }

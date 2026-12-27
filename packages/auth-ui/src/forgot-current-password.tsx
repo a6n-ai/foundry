@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "@foundry/ui/toast";
+import { showError, showFieldErrors, toast } from "@foundry/ui/toast";
 import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
 import { passwordSchema } from "@foundry/commons/util/password";
 import { ResendCode } from "./resend-code";
@@ -43,7 +43,6 @@ export function ForgotCurrentPassword(props: ForgotCurrentPasswordProps) {
   const { Button, Field, Code, Notice } = resolveUi(props.ui);
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof verifySchema>>({
     resolver: zodResolver(verifySchema),
@@ -52,21 +51,19 @@ export function ForgotCurrentPassword(props: ForgotCurrentPasswordProps) {
 
   async function send() {
     setSending(true);
-    setError(null);
     await props.onSendEmailOtp(props.email);
     setSending(false);
     setSent(true);
   }
 
   async function onVerify(values: z.infer<typeof verifySchema>) {
-    setError(null);
     const res = await props.onResetWithEmailOtp({
       email: props.email,
       otp: values.code,
       password: values.newPassword,
     });
     if (res.error) {
-      setError("Invalid or expired code.");
+      showError("Invalid or expired code.");
       return;
     }
     toast.success("Password updated.");
@@ -96,7 +93,7 @@ export function ForgotCurrentPassword(props: ForgotCurrentPasswordProps) {
   return (
     // key forces a remount across the step swap — a reused input's native
     // value-tracker can desync from the segmented OTP field's controlled value.
-    <form method="post" key="verify" onSubmit={form.handleSubmit(onVerify)} className="grid max-w-md gap-3">
+    <form method="post" key="verify" onSubmit={form.handleSubmit(onVerify, showFieldErrors)} className="grid max-w-md gap-3">
       <p className="text-muted-foreground text-sm">
         We sent a {OTP_LENGTH}-digit code to <span className="font-medium">{props.email}</span>.
       </p>
@@ -104,7 +101,6 @@ export function ForgotCurrentPassword(props: ForgotCurrentPasswordProps) {
         <Code label="Verification code" length={OTP_LENGTH} value={field.value} onChange={field.onChange} error={errors.code?.message} />
       )} />
       <Field label="New password" type="password" autoComplete="new-password" error={errors.newPassword?.message} {...form.register("newPassword")} />
-      {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" pending={isSubmitting} pendingLabel="Saving..." className="min-w-32">
           Set new password

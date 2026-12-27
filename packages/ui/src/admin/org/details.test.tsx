@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { showError } from "../../toast"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("../../toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock("../../toast", () => ({ showError: vi.fn(), toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { DetailsScreen, type DetailField } from "./details"
 import type { ActionResult } from "./types"
@@ -62,7 +63,7 @@ describe("DetailsScreen", () => {
     const { onChanged, input, type, save } = setup({ onSave: vi.fn(async (): Promise<ActionResult> => ({ ok: false, code: "nope" })) })
     type("Name", "Other")
     fireEvent.click(save())
-    expect(await screen.findByRole("alert")).toHaveTextContent("mapped:nope")
+    await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:nope"))
     expect(input("Name")).toHaveValue("Other")
     expect(onChanged).not.toHaveBeenCalled()
   })
@@ -71,7 +72,7 @@ describe("DetailsScreen", () => {
     const { type, save } = setup({ onSave: vi.fn(async (): Promise<ActionResult> => Promise.reject(new Error("net"))) })
     type("Name", "Other")
     fireEvent.click(save())
-    expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
+    await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:net"))
     expect(save()).toBeEnabled()
   })
 

@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { toast } from "../toast"
 import { Feedback } from "./feedback"
 
 beforeAll(() => {
@@ -66,7 +67,7 @@ describe("Feedback", () => {
     expect(radio("Amazing")).toHaveFocus()
   })
 
-  it("shows an alert and keeps the text when onSubmit rejects", async () => {
+  it("shows an error toast and keeps the text when onSubmit rejects", async () => {
     const onSubmit = vi.fn(async () => {
       throw new Error("500")
     })
@@ -75,7 +76,7 @@ describe("Feedback", () => {
     fireEvent.change(screen.getByPlaceholderText("Your feedback..."), { target: { value: "Keep me" } })
     fireEvent.click(screen.getByRole("button", { name: "Send" }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t send feedback. Try again.")
+    await waitFor(() => expect(toast.toasts()[0]?.title).toBe("Couldn’t send feedback. Try again."))
     expect(screen.getByPlaceholderText("Your feedback...")).toHaveValue("Keep me")
   })
 

@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
+import { toast } from "../toast"
 import { ConfirmDialog, confirmReady, typedHint, typedMatches } from "./confirm-dialog"
 
 beforeAll(() => {
@@ -48,7 +49,7 @@ describe("ConfirmDialog", () => {
     )
     open()
     fireEvent.click(screen.getByRole("button", { name: "Remove" }))
-    expect(await screen.findByText("Something went wrong. Try again.")).toBeInTheDocument()
+    await waitFor(() => expect(toast.toasts()[0]?.title).toBe("Something went wrong. Try again."))
     expect(screen.queryByText("last_admin")).toBeNull()
     await waitFor(() => expect(screen.getByRole("alertdialog")).toBeInTheDocument())
   })

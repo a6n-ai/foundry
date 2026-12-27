@@ -6,12 +6,12 @@ import { Input } from "../../input"
 import { Label } from "../../label"
 import { toast } from "../../toast"
 import { type FormEvent, useState } from "react"
-import { FormError } from "../form-error"
 import { ResponsiveDialog } from "../responsive-dialog"
 import { RowMenu } from "../row-menu"
 import { confirmAction, runAction } from "../run-action"
 import { SettingsCard } from "../settings-card"
 import type { ActionResult, Host, Person, TeamRow } from "./types"
+import { showError } from "../../toast"
 
 type TeamActions = {
   create(name: string): Promise<ActionResult>
@@ -23,12 +23,10 @@ type TeamActions = {
 
 function TeamNameDialog({ team, actions, errorText, onChanged, onClose }: Host & { team: TeamRow | null; actions: TeamActions; onClose: () => void }) {
   const [name, setName] = useState(team?.name ?? "")
-  const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
     setPending(true)
     try {
       await confirmAction(
@@ -41,7 +39,7 @@ function TeamNameDialog({ team, actions, errorText, onChanged, onClose }: Host &
         errorText,
       )
     } catch (err) {
-      setError((err as Error).message)
+      showError((err as Error).message)
     } finally {
       setPending(false)
     }
@@ -54,7 +52,6 @@ function TeamNameDialog({ team, actions, errorText, onChanged, onClose }: Host &
           <Label htmlFor="team-name">Name</Label>
           <Input id="team-name" required maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <FormError error={error} />
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel

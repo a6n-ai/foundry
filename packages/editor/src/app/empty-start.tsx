@@ -5,6 +5,7 @@ import { useRef, useState } from "react"
 import type { Block } from "../content"
 import type { TemplateChoice } from "../protocol"
 import { STARTERS, type Starter } from "./starters"
+import { showError } from "@foundry/ui/toast"
 
 export const isEmpty = (blocks: Block[]): boolean => blocks.every((block) => block.type === "paragraph" && Array.isArray(block.content) && block.content.length === 0 && block.children.length === 0)
 
@@ -14,16 +15,14 @@ type Props = { templates: TemplateChoice[]; onStarter: (starter: Starter) => voi
 export function EmptyStart({ templates, onStarter, onTemplate, onHtml }: Props) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
   const pick = async (id: string) => {
     setBusy(true)
-    setError(null)
     try {
       await onTemplate(id)
     } catch (failure) {
-      setError(userErrorText(failure))
+      showError(userErrorText(failure))
       setBusy(false)
     }
   }
@@ -46,7 +45,6 @@ export function EmptyStart({ templates, onStarter, onTemplate, onHtml }: Props) 
       <Modal open={open} onOpenChange={setOpen} showCloseButton>
         <ModalBody>
           <ModalHeader><ModalTitle>Pick a template</ModalTitle></ModalHeader>
-          {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
           {templates.length > 0 && (
             <>
               <h3 className="text-sm font-medium text-foreground">Your templates</h3>

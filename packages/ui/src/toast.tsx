@@ -8,12 +8,48 @@ import {
   ToastDescription,
   ToastRegion,
   ToastTitle,
-  toast,
+  toast as baseToast,
 } from "@ui-sdk/react/toast"
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "lucide-react"
 
 import { buttonVariants } from "./button"
 import { cn } from "./cn"
+
+// Longer than the default five seconds: an error has to be read, not just noticed.
+const ERROR_DURATION = 10_000
+
+// The text doubles as the id, so failing the same way twice refreshes one toast instead of stacking a second.
+const error: typeof baseToast.error = (message, options) => {
+  const id = typeof message === "string" ? `error:${message}` : undefined
+  return baseToast.error(message, { duration: ERROR_DURATION, ...(id ? { id } : {}), ...options })
+}
+
+const toast: typeof baseToast = Object.assign(
+  ((message, options) => baseToast(message, options)) as typeof baseToast,
+  baseToast,
+  { error },
+)
+
+/** Shows a failure as an error toast. Empty messages show nothing, so a result's `error` can be passed as is. */
+function showError(message: React.ReactNode) {
+  if (message) toast.error(message)
+}
+
+type FieldErrors = { [field: string]: unknown }
+
+function firstMessage(errors: FieldErrors): string | undefined {
+  for (const [key, value] of Object.entries(errors)) {
+    if (key === "ref" || !value || typeof value !== "object") continue
+    const { message } = value as { message?: unknown }
+    const found = typeof message === "string" && message ? message : firstMessage(value as FieldErrors)
+    if (found) return found
+  }
+}
+
+/** For react-hook-form: `handleSubmit(save, showFieldErrors)`. The fields keep their own notes; the toast says the first thing to fix. */
+function showFieldErrors(errors: FieldErrors) {
+  showError(firstMessage(errors))
+}
 
 const icons: Record<string, React.ReactNode> = {
   success: <CircleCheckIcon className="size-4" aria-hidden="true" />,
@@ -65,8 +101,8 @@ function Toaster({ position = "bottom-right", className }: { position?: Position
             <ToastDescription className="order-none flex-none text-muted-foreground" />
           </div>
           <ToastAction className={buttonVariants({ variant: "outline", size: "sm" })} />
-          {/* Sonner's closeButton: a toast that never times out needs a way to go besides swiping. */}
-          {item.duration === Infinity && item.dismissible !== false ? (
+          {/* Sonner's closeButton: an error, or a toast that never times out, needs a way to go besides swiping. */}
+          {(item.type === "error" || item.duration === Infinity) && item.dismissible !== false ? (
             <ToastClose aria-label="Close" className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "-my-1 -me-1.5 shrink-0")}>
               <XIcon aria-hidden="true" />
             </ToastClose>
@@ -77,4 +113,4 @@ function Toaster({ position = "bottom-right", className }: { position?: Position
   )
 }
 
-export { Toaster, toast }
+export { Toaster, showError, showFieldErrors, toast }

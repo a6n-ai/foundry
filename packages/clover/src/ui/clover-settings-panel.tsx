@@ -56,7 +56,6 @@ export function CloverSettingsPanel({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [tokenFormOpen, setTokenFormOpen] = useState(false);
-  const [tokenError, setTokenError] = useState<string | null>(null);
 
   useEffect(() => {
     const status = searchParams.get("clover");
@@ -110,13 +109,11 @@ export function CloverSettingsPanel({
 
   const connectApiToken = (input: CloverApiTokenConnectInput) =>
     start(async () => {
-      setTokenError(null);
       try {
         const result = await onConnectApiToken?.(input);
         // A rejected token comes back as data, not as a throw — throwing from the
         // Server Action hits the error boundary and shows a bare digest instead.
         if (result && !result.ok) {
-          setTokenError(result.error);
           toast.error(result.error);
           return;
         }
@@ -126,7 +123,6 @@ export function CloverSettingsPanel({
       } catch (e) {
         const message =
           e instanceof Error ? e.message : "Could not connect with that API token";
-        setTokenError(message);
         toast.error(message);
       }
     });
@@ -253,12 +249,8 @@ export function CloverSettingsPanel({
             {tokenFormOpen ? (
               <ApiTokenForm
                 pending={pending}
-                error={tokenError}
                 defaults={{ environment: clover.environment, region: clover.region }}
-                onCancel={() => {
-                  setTokenError(null);
-                  setTokenFormOpen(false);
-                }}
+                onCancel={() => setTokenFormOpen(false)}
                 onSubmit={connectApiToken}
               />
             ) : (
@@ -289,13 +281,11 @@ export function CloverSettingsPanel({
 
 function ApiTokenForm({
   pending,
-  error,
   defaults,
   onCancel,
   onSubmit,
 }: {
   pending: boolean;
-  error: string | null;
   defaults: Pick<CloverConnectionPublic, "environment" | "region">;
   onCancel: () => void;
   onSubmit: (input: CloverApiTokenConnectInput) => void;
@@ -398,11 +388,6 @@ function ApiTokenForm({
         own tokens (Dashboard → Ecommerce API Tokens) — leave those blank unless this app
         takes payments on the website.
       </p>
-      {error ? (
-        <p role="alert" className="text-destructive text-xs">
-          {error}
-        </p>
-      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" className="gap-1.5" disabled={pending}>
           <KeyRoundIcon className="size-3.5" />

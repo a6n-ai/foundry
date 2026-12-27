@@ -9,6 +9,7 @@ import { Input } from "../input"
 import { Label } from "../label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select"
 import { useIsomorphicLayoutEffect } from "../use-isomorphic-layout-effect"
+import { showError } from "../toast"
 
 export interface AddressValue {
   country: string
@@ -131,7 +132,6 @@ export function AddressInput({
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [searching, setSearching] = useState(false)
   const [resolving, setResolving] = useState(false)
-  const [lookupError, setLookupError] = useState<string | null>(null)
   const [listOpen, setListOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const searchReqId = useRef(0)
@@ -174,7 +174,6 @@ export function AddressInput({
 
     const reqId = ++searchReqId.current
     setSearching(true)
-    setLookupError(null)
     let cancelled = false
 
     const timer = setTimeout(() => {
@@ -190,7 +189,7 @@ export function AddressInput({
           if (cancelled || reqId !== searchReqId.current) return
           setSuggestions([])
           setListOpen(false)
-          setLookupError("Address lookup unavailable. Enter your address manually.")
+          showError("Address lookup unavailable. Enter your address manually.")
           setManualOpen(true)
         })
         .finally(() => {
@@ -211,7 +210,6 @@ export function AddressInput({
     searchReqId.current += 1
     setSearching(false)
     setQuery(suggestion.label)
-    setLookupError(null)
     setManualOpen(true)
 
     if (provider?.getDetails) {
@@ -221,7 +219,7 @@ export function AddressInput({
         const now = latest.current
         now.commit({ ...now.current, country: now.country, ...suggestion.address, ...details })
       } catch {
-        setLookupError("Address details unavailable. Please complete the fields manually.")
+        showError("Address details unavailable. Please complete the fields manually.")
       } finally {
         setResolving(false)
       }
@@ -354,12 +352,6 @@ export function AddressInput({
             </div>
           ) : null}
 
-          {lookupError ? (
-            <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
-              <AlertCircleIcon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{lookupError}</span>
-            </p>
-          ) : null}
         </div>
       ) : null}
 

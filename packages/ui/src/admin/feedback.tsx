@@ -8,7 +8,7 @@ import { cn } from "../cn"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select"
 import { Textarea } from "../textarea"
-import { FormError } from "./form-error"
+import { showError } from "../toast"
 
 export type FeedbackEmotion = "amazing" | "good" | "poor" | "terrible"
 
@@ -63,7 +63,6 @@ export function Feedback({
   const [topic, setTopic] = useState<string>("")
   const [message, setMessage] = useState("")
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const pendingFocus = useRef<FeedbackEmotion | null>(null)
   const headingId = useId()
@@ -74,7 +73,6 @@ export function Feedback({
     setEmotion(undefined)
     setTopic("")
     setMessage("")
-    setError(null)
   }
 
   function pick(value: FeedbackEmotion) {
@@ -95,7 +93,6 @@ export function Feedback({
     e.preventDefault()
     if (submitting || (!message.trim() && !emotion)) return
     setSubmitting(true)
-    setError(null)
     try {
       if (!dryRun) await onSubmit?.({
         emotion,
@@ -111,7 +108,7 @@ export function Feedback({
         requestAnimationFrame(() => triggerRef.current?.focus())
       }
     } catch {
-      setError("Couldn’t send feedback. Try again.")
+      showError("Couldn’t send feedback. Try again.")
     } finally {
       setSubmitting(false)
     }
@@ -182,7 +179,6 @@ export function Feedback({
         onChange={(e) => setMessage(e.target.value)}
       />
 
-      <FormError error={error} />
 
       <div className="flex items-center justify-end gap-2">
         {type === "inline" ? (

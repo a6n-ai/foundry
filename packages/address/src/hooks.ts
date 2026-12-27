@@ -1,5 +1,6 @@
 "use client";
 
+import { showError } from "@foundry/ui/toast";
 import { useState } from "react";
 import type { AddressInput, SavedAddress } from "./rules";
 
@@ -13,21 +14,19 @@ export type AddressBookActions = {
 const sortBook = (list: SavedAddress[]) =>
   [...list].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || a.label.localeCompare(b.label));
 
-/** Saved-address list with optimistic default switching; server errors roll back and surface in `error`. */
+/** Saved-address list with optimistic default switching; server errors roll back and show as a toast. */
 export function useAddressBook({ initial, actions }: { initial: SavedAddress[]; actions: AddressBookActions }) {
   const [addresses, setAddresses] = useState(() => sortBook(initial));
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function run(work: () => Promise<void>, rollback?: SavedAddress[]): Promise<boolean> {
-    setError(null);
     setPending(true);
     try {
       await work();
       return true;
     } catch (err) {
       if (rollback) setAddresses(rollback);
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      showError(err instanceof Error ? err.message : "Something went wrong");
       return false;
     } finally {
       setPending(false);
@@ -37,7 +36,6 @@ export function useAddressBook({ initial, actions }: { initial: SavedAddress[]; 
   return {
     addresses,
     pending,
-    error,
     create: (input: AddressInput) =>
       run(async () => {
         const saved = await actions.create(input);

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { toast } from "@foundry/ui/toast";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SavedAddress } from "../rules";
@@ -43,7 +44,7 @@ const home: SavedAddress = {
 describe("CustomerAddressesCard", () => {
   afterEach(cleanup);
 
-  it("a refused save keeps the dialog open and shows the reason inside it", async () => {
+  it("a refused save keeps the dialog open and shows the reason as a toast", async () => {
     const actions = {
       create: vi.fn().mockRejectedValue(new Error("You already have an address called Home")),
       update: vi.fn(), setDefault: vi.fn(), archive: vi.fn(),
@@ -52,7 +53,8 @@ describe("CustomerAddressesCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /add address/i }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
-    await waitFor(() => expect(within(dialog).getByText(/You already have an address called/)).toBeTruthy());
+    await waitFor(() => expect(toast.toasts()[0]?.title).toBe("You already have an address called Home"));
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("editing an address keeps its province, which the delivery form does not show", async () => {

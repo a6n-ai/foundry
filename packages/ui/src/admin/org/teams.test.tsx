@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { toast } from "../../toast"
+import { showError, toast } from "../../toast"
 import { type ComponentProps } from "react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
-vi.mock("../../toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock("../../toast", () => ({ showError: vi.fn(), toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { TeamsScreen } from "./teams"
 import type { ActionResult } from "./types"
@@ -78,7 +78,7 @@ describe("TeamsScreen", () => {
   it("a thrown create keeps the dialog, shows errorText and re-enables the button", async () => {
     setup({}, { create: vi.fn(async () => Promise.reject(new Error("net"))) })
     fillCreate("Drivers")
-    expect(await screen.findByRole("alert")).toHaveTextContent("mapped:net")
+    await waitFor(() => expect(showError).toHaveBeenCalledWith("mapped:net"))
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Drivers")
     await waitFor(() => expect(submitButton()).toBeEnabled())
   })

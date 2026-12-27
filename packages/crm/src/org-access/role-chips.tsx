@@ -6,6 +6,7 @@ import { XIcon } from "lucide-react";
 import { Button } from "@foundry/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@foundry/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@foundry/ui/tooltip";
+import { showError } from "@foundry/ui/toast";
 
 export type ChipOp = "add" | "remove";
 
@@ -40,12 +41,10 @@ export type RoleChipsProps = {
 };
 
 export function RoleChips({ roles, options, onAdd, onRemove, disabledReason }: RoleChipsProps) {
-  const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
 
   function run(role: string, op: ChipOp) {
     const fn = op === "add" ? onAdd : onRemove;
-    setError(undefined);
     start(async () => {
       let res: { error?: string };
       try {
@@ -53,7 +52,7 @@ export function RoleChips({ roles, options, onAdd, onRemove, disabledReason }: R
       } catch (err) {
         res = { error: userErrorText(err) };
       }
-      if (res.error) setError(res.error);
+      if (res.error) showError(res.error);
     });
   }
 
@@ -93,7 +92,7 @@ export function RoleChips({ roles, options, onAdd, onRemove, disabledReason }: R
       </ul>
       {addable.length > 0 && (
         <Select value="" onValueChange={(role) => run(role, "add")} disabled={pending}>
-          <SelectTrigger aria-label="Add role" aria-invalid={Boolean(error)} className="w-full sm:w-56">
+          <SelectTrigger aria-label="Add role" className="w-full sm:w-56">
             <SelectValue placeholder="Add role" />
           </SelectTrigger>
           <SelectContent>
@@ -105,11 +104,6 @@ export function RoleChips({ roles, options, onAdd, onRemove, disabledReason }: R
             ))}
           </SelectContent>
         </Select>
-      )}
-      {error && (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
       )}
     </div>
   );

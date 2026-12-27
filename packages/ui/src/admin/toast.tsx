@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Toaster as BaseToaster, toast } from "../toast"
+import { Toaster as BaseToaster, showError, showFieldErrors, toast } from "../toast"
 import { cn } from "../cn"
 
 // The type icon takes the status colour; the shared Toaster stays monochrome for customer screens.
@@ -85,4 +85,4 @@ export function useToasts() {
   )
 }
 
-export { toast }
+export { showError, showFieldErrors, toast }

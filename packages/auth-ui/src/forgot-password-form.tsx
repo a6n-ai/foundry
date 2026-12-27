@@ -14,6 +14,7 @@ import { ResendCode } from "./resend-code";
 import { authErrorMessage, callAction, errorOf } from "./errors";
 import { resolveUi, type AuthUi } from "./ui";
 import { OTP_CODE_REGEX, OTP_LENGTH } from "@foundry/commons/util/otp";
+import { showError, showFieldErrors } from "@foundry/ui/toast";
 
 type Result = { error?: unknown };
 
@@ -44,7 +45,6 @@ export function ForgotPasswordForm(props: ForgotPasswordFormProps) {
 function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
   const [step, setStep] = useState<"request" | "verify">("request");
   const [identifier, setIdentifier] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   const requestForm = useForm<z.infer<typeof requestSchema>>({
     resolver: zodResolver(requestSchema),
@@ -56,7 +56,6 @@ function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
   });
 
   async function onRequest(values: z.infer<typeof requestSchema>) {
-    setError(null);
     const email = values.identifier.trim();
     // Never reveal whether the account exists — advance regardless of result.
     await props.onSendEmailOtp(email);
@@ -65,11 +64,10 @@ function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
   }
 
   async function onVerify(values: z.infer<typeof verifySchema>) {
-    setError(null);
     const { code, newPassword } = values;
     const res = await props.onResetWithEmailOtp({ email: identifier, otp: code, password: newPassword });
     if (res.error) {
-      setError("Invalid or expired code.");
+      showError("Invalid or expired code.");
       return;
     }
     props.onSuccess?.();
@@ -81,7 +79,7 @@ function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
         {/* key forces a remount across the step swap — otherwise React reuses the
             prior step's <form>/<input> DOM nodes, and the reused input's native
             value-tracker can desync from the segmented OTP field's controlled value. */}
-        <form method="post" key="verify" onSubmit={verifyForm.handleSubmit(onVerify)} className="grid gap-4">
+        <form method="post" key="verify" onSubmit={verifyForm.handleSubmit(onVerify, showFieldErrors)} className="grid gap-4">
           <div className="text-center">
             <h1 className="text-2xl font-bold">Enter your code</h1>
             <p className="text-muted-foreground text-sm">We sent a {OTP_LENGTH}-digit code to {identifier}.</p>
@@ -111,7 +109,6 @@ function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
               <FormMessage />
             </FormItem>
           )} />
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <Button type="submit" className="w-full" disabled={verifyForm.formState.isSubmitting}>
             {verifyForm.formState.isSubmitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : "Reset password"}
           </Button>
@@ -123,7 +120,7 @@ function DefaultForgotPasswordForm(props: ForgotPasswordFormProps) {
 
   return (
     <Form {...requestForm}>
-      <form method="post" key="request" onSubmit={requestForm.handleSubmit(onRequest)} className="grid gap-4">
+      <form method="post" key="request" onSubmit={requestForm.handleSubmit(onRequest, showFieldErrors)} className="grid gap-4">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Reset your password</h1>
           <p className="text-muted-foreground text-sm">Enter your email — we'll send a code.</p>
@@ -147,33 +144,30 @@ function SlotForgotPasswordForm(props: ForgotPasswordFormProps & { ui: Partial<A
   const { Button, Field, Code, Notice } = resolveUi(props.ui);
   const [step, setStep] = useState<"request" | "verify">("request");
   const [identifier, setIdentifier] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const requestForm = useForm<z.infer<typeof requestSchema>>({ resolver: zodResolver(requestSchema), defaultValues: { identifier: "" } });
   const verifyForm = useForm<z.infer<typeof verifySchema>>({ resolver: zodResolver(verifySchema), defaultValues: { code: "", newPassword: "" } });
 
   async function onRequest(values: z.infer<typeof requestSchema>) {
-    setError(null);
     const email = values.identifier.trim();
     // Only a rate limit holds the user here; anything else advances, so the
     // screen never reveals whether an account exists.
     const err = errorOf(await callAction(() => props.onSendEmailOtp(email)));
-    if (err?.status === 429) return setError(authErrorMessage(err, "send"));
+    if (err?.status === 429) return showError(authErrorMessage(err, "send"));
     setIdentifier(email);
     setStep("verify");
     props.onStepChange?.("verify");
   }
 
   async function onVerify(values: z.infer<typeof verifySchema>) {
-    setError(null);
     const res = await props.onResetWithEmailOtp({ email: identifier, otp: values.code, password: values.newPassword });
-    if (res.error) return setError(authErrorMessage(res.error, "verify"));
+    if (res.error) return showError(authErrorMessage(res.error, "verify"));
     props.onSuccess?.();
   }
 
   if (step === "verify") {
     const { errors, isSubmitting } = verifyForm.formState;
     return (
-      <form method="post" key="verify" onSubmit={verifyForm.handleSubmit(onVerify)} className={props.compact ? "flex flex-1 flex-col gap-5" : "grid gap-4"}>
+      <form method="post" key="verify" onSubmit={verifyForm.handleSubmit(onVerify, showFieldErrors)} className={props.compact ? "flex flex-1 flex-col gap-5" : "grid gap-4"}>
         {props.compact ? (
           <p className="text-subhead">
             If there&apos;s an account for <span className="font-medium [overflow-wrap:anywhere]">{identifier}</span>, we&apos;ve sent it a {OTP_LENGTH}-digit code.
@@ -199,7 +193,6 @@ function SlotForgotPasswordForm(props: ForgotPasswordFormProps & { ui: Partial<A
           )}
         />
         <Field label="New password" type="password" autoComplete="new-password" error={errors.newPassword?.message} {...verifyForm.register("newPassword")} />
-        {error ? <Notice tone="error">{error}</Notice> : null}
         <div className={props.compact ? "flex flex-col gap-3 pt-1" : "contents"}>
           <Button type="submit" variant="primary" className="w-full" pending={isSubmitting}>Reset password</Button>
           <ResendCode onResend={() => props.onSendEmailOtp(identifier)} />
@@ -210,7 +203,7 @@ function SlotForgotPasswordForm(props: ForgotPasswordFormProps & { ui: Partial<A
 
   const { errors, isSubmitting } = requestForm.formState;
   return (
-    <form method="post" key="request" onSubmit={requestForm.handleSubmit(onRequest)} className={props.compact ? "flex flex-1 flex-col gap-5" : "grid gap-4"}>
+    <form method="post" key="request" onSubmit={requestForm.handleSubmit(onRequest, showFieldErrors)} className={props.compact ? "flex flex-1 flex-col gap-5" : "grid gap-4"}>
       {props.compact ? null : (
         <div className="text-center">
           <h1 className="text-2xl font-bold">Reset your password</h1>
@@ -218,7 +211,6 @@ function SlotForgotPasswordForm(props: ForgotPasswordFormProps & { ui: Partial<A
         </div>
       )}
       <Field label="Email" type="email" autoComplete="username" placeholder="you@example.com" error={errors.identifier?.message} {...requestForm.register("identifier")} />
-      {error ? <Notice tone="error">{error}</Notice> : null}
       <div className={props.compact ? "pt-1" : "contents"}>
         <Button type="submit" variant="primary" className="w-full" pending={isSubmitting}>Send code</Button>
       </div>

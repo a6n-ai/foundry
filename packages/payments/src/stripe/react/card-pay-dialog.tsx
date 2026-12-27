@@ -5,11 +5,12 @@ import { ResponsiveDialog } from "@foundry/design-system";
 import { Button } from "@foundry/ui/button";
 import { cn } from "@foundry/ui/cn";
 import { Skeleton } from "@foundry/ui/skeleton";
+import { showError } from "@foundry/ui/toast";
 import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import type { Appearance, Stripe, StripeElements } from "@stripe/stripe-js";
 // /pure: the main entry injects js.stripe.com on import, so every page would load it with Stripe off.
 import { loadStripe } from "@stripe/stripe-js/pure";
-import { AlertCircle, CreditCard, Loader2, Lock, Wallet } from "lucide-react";
+import { CreditCard, Loader2, Lock, Wallet } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 
@@ -84,7 +85,6 @@ type Card = { stripe: Stripe; elements: StripeElements };
 /** Turns what the customer entered into one charge, once, however often they press. */
 function useCharge({ pay, afterAction, onDone }: Pick<ChargeProps, "pay" | "afterAction" | "onDone">) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
 
   async function charge(stripe: Stripe | null, elements: StripeElements | null, params?: TokenParams): Promise<"paid" | "processing" | { error: string }> {
@@ -106,47 +106,30 @@ function useCharge({ pay, afterAction, onDone }: Pick<ChargeProps, "pay" | "afte
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
-    setError(null);
     try {
       const res = await charge(stripe, elements, params);
       if (typeof res === "string") onDone(res);
-      else setError(res.error);
+      else showError(res.error);
     } catch (e) {
-      setError(sanitizeClientError(e));
+      showError(sanitizeClientError(e));
     } finally {
       inFlight.current = false;
       setBusy(false);
     }
   };
 
-  return { busy, error, setError, run };
-}
-
-function PayError({ message, busy, onRetry }: { message: string; busy: boolean; onRetry?: () => void }) {
-  return (
-    <div role="alert" className="flex items-center gap-2.5 rounded-lg border border-destructive/30 bg-destructive/4 px-3 py-2.5 text-sm">
-      <AlertCircle aria-hidden className="size-4 shrink-0 text-destructive" />
-      <p className="min-w-0 flex-1 text-muted-foreground">{message}</p>
-      {onRetry ? (
-        <Button variant="ghost" disabled={busy} onClick={onRetry}>
-          Retry
-        </Button>
-      ) : null}
-    </div>
-  );
+  return { busy, run };
 }
 
 /** The card popup every client shares: Stripe's card fields and one pay button. The device's wallets sit on the page, in `ExpressPay`. The app supplies the charge behind it. */
 export function CardPayDialog({ open, onOpenChange, publishableKey, prefill, payLabel, pay, afterAction, onDone, children, ...look }: Props) {
   useWarmStripe(publishableKey);
-  const { busy, error, setError, run } = useCharge({ pay, afterAction, onDone });
+  const { busy, run } = useCharge({ pay, afterAction, onDone });
   /** The card fields once they can take a payment. */
   const [card, setCard] = useState<Card | null>(null);
   useEffect(() => {
-    if (open) return;
-    setError(null);
-    setCard(null);
-  }, [open, setError]);
+    if (!open) setCard(null);
+  }, [open]);
 
   const { name, email, phone, address } = prefill;
   // The billing fields are hidden, so Stripe needs them here.
@@ -169,9 +152,8 @@ export function CardPayDialog({ open, onOpenChange, publishableKey, prefill, pay
       }
     >
       {open ? (
-        <CardForm {...look} publishableKey={publishableKey} onCard={setCard} onLoadError={() => setError("The card form could not load. Close it and try again.")}>
+        <CardForm {...look} publishableKey={publishableKey} onCard={setCard}>
           {children}
-          {error ? <PayError message={error} busy={busy} onRetry={payNow} /> : null}
           <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Lock aria-hidden className="size-3.5" />
             Secured by Stripe
@@ -184,16 +166,18 @@ export function CardPayDialog({ open, onOpenChange, publishableKey, prefill, pay
   );
 }
 
-type FormProps = Pick<Props, "publishableKey" | "amountCents" | "currency" | "appearance" | "saveCard" | "children"> & { onCard: (card: Card) => void; onLoadError: () => void };
+type FormProps = Pick<Props, "publishableKey" | "amountCents" | "currency" | "appearance" | "saveCard" | "children"> & { onCard: (card: Card) => void };
 
-function CardForm({ publishableKey, amountCents, currency, saveCard, appearance, onCard, onLoadError, children }: FormProps) {
+const LOAD_ERROR = "The card form could not load. Close it and try again.";
+
+function CardForm({ publishableKey, amountCents, currency, saveCard, appearance, onCard, children }: FormProps) {
   // Held for this opening: Elements refuses a new promise, and a failed load is forgotten so the next opening can retry.
   const [stripe] = useState(() => stripeFor(publishableKey));
   const [failed, setFailed] = useState(false);
   const fail = useRef(() => {});
   fail.current = () => {
     setFailed(true);
-    onLoadError();
+    showError(LOAD_ERROR);
   };
   useEffect(() => {
     let live = true;
@@ -204,7 +188,9 @@ function CardForm({ publishableKey, amountCents, currency, saveCard, appearance,
   }, [stripe]);
   return (
     <div className="flex flex-col gap-4 pt-1">
-      {failed ? null : (
+      {failed ? (
+        <p className="text-sm text-muted-foreground">{LOAD_ERROR}</p>
+      ) : (
         <Elements stripe={stripe} options={{ ...paymentOptions({ amountCents, currency, saveCard }), appearance }}>
           <Fields onCard={onCard} onLoadError={() => fail.current()} />
         </Elements>
@@ -228,7 +214,7 @@ export function ExpressPay({ publishableKey, amountCents, currency, saveCard, ap
 function Wallets({ loading, disabled = false, ...charge }: Pick<ChargeProps, "pay" | "afterAction" | "onDone"> & { disabled?: boolean; loading: Promise<Stripe | null> }) {
   const stripe = useStripe();
   const elements = useElements();
-  const { busy, error, run } = useCharge(charge);
+  const { busy, run } = useCharge(charge);
   const [state, setState] = useState<"loading" | "ready" | "none">("loading");
   useEffect(() => {
     let live = true;
@@ -251,7 +237,6 @@ function Wallets({ loading, disabled = false, ...charge }: Pick<ChargeProps, "pa
           />
         </div>
       </div>
-      {error ? <PayError message={error} busy={busy} /> : null}
     </div>
   );
 }
