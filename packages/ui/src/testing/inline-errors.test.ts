@@ -1,6 +1,11 @@
-import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { findInlineErrors, inlineErrorsIn } from "./inline-errors"
+
+declare global {
+  interface ImportMeta {
+    glob(pattern: string, options: { query: "?raw"; import: "default"; eager: true }): Record<string, string>
+  }
+}
 
 describe("inline errors", () => {
   it("finds an error drawn into the page", () => {
@@ -13,6 +18,6 @@ describe("inline errors", () => {
   })
 
   it("finds none in Foundry", () => {
-    expect(findInlineErrors(fileURLToPath(new URL("../../..", import.meta.url)))).toEqual([])
+    expect(findInlineErrors(import.meta.glob("../../../*/src/**/*.tsx", { query: "?raw", import: "default", eager: true }))).toEqual([])
   })
 })

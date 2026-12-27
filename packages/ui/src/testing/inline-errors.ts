@@ -1,8 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
-
-const SKIP = new Set(["node_modules", "dist", ".output", ".wrangler", ".tanstack", "e2e"])
-
 // An element whose only content is an error variable: <p className="text-destructive">{error}</p>.
 const INLINE = /<(\w+)((?:[^<>]|=>)*)>\s*\{\s*(?:\w*[eE]rror|err)\s*\}\s*<\/\1>/g
 
@@ -18,13 +13,9 @@ export function inlineErrorsIn(source: string): number[] {
 
 /**
  * Finds errors drawn into the page, as `path:line`. Every error is a toast (`showError`); only a field's note, with an id, stays inline.
- * Each app has a test that expects none.
+ * Each app has a test that expects none. It takes sources, not a folder, because some tests run where there is no file system:
+ * `findInlineErrors(import.meta.glob("../src/**\/*.tsx", { query: "?raw", import: "default", eager: true }))`
  */
-export function findInlineErrors(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) return SKIP.has(entry.name) ? [] : findInlineErrors(path)
-    if (!entry.name.endsWith(".tsx") || /\.(test|spec)\./.test(entry.name)) return []
-    return inlineErrorsIn(readFileSync(path, "utf8")).map((line) => `${path}:${line}`)
-  })
+export function findInlineErrors(sources: Record<string, string>): string[] {
+  return Object.entries(sources).flatMap(([path, source]) => (/\.(test|spec)\./.test(path) ? [] : inlineErrorsIn(source).map((line) => `${path}:${line}`)))
 }
