@@ -8,6 +8,9 @@ Dark is the default. Put `<InlineScript html={themeBootScript(key)} />` in the h
 
 ## Record pages
 
+- `ActivityTimeline`: a record's history, newest first, with type filters and optional day groups.
+- `FollowUpPicker` (tomorrow, 3 days, 1 week or a date), `ReasonDialog` (a reason and a note), `StatusTiles` (grouped status choice).
+- `WorkQueue` (the next records to act on), `DeliveryCalendar` and `DeliveryStatusCard` (a plan's days and one day's state), `PaymentClaimCard` (approve or reject a claimed payment).
 - `StatCards`: a framed row of figures (label, value, hint, optional icon and tone).
 - `Panel` with `title` (and `action`): a headed card.
 - `DescriptionList layout="rows"` with `Description action`: a record's details, each with its Edit control.
