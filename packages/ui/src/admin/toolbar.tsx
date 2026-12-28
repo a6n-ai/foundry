@@ -34,7 +34,7 @@ export function SearchInput({ value, onChange, placeholder = "Search" }: { value
     return () => window.removeEventListener("keydown", onKey)
   }, [])
   return (
-    <InputGroup>
+    <InputGroup className="rounded-(--ui-radius-badge)">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
