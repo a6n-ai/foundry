@@ -26,3 +26,23 @@ describe("Description", () => {
     expect(screen.getByRole("button", { name: "About Section Title" })).toBeInTheDocument()
   })
 })
+
+describe("DescriptionList rows", () => {
+  it("puts an action beside the value", () => {
+    render(
+      <DescriptionList layout="rows">
+        <Description title="Start" content="Jan 4" action={<button>Change start date</button>} />
+      </DescriptionList>,
+    )
+    expect(screen.getByRole("definition")).toContainElement(screen.getByRole("button", { name: "Change start date" }))
+  })
+
+  it("marks the list layout", () => {
+    const { container } = render(
+      <DescriptionList layout="rows">
+        <Description title="Plan" content="Veg" />
+      </DescriptionList>,
+    )
+    expect(container.querySelector("dl")).toHaveAttribute("data-layout", "rows")
+  })
+})

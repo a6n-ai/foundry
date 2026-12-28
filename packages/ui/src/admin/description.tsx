@@ -6,14 +6,25 @@ import { createContext, useContext, type ReactNode } from "react"
 import { cn } from "../cn"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip"
 
-const InList = createContext(false)
+const InList = createContext<"stacked" | "rows" | null>(null)
 
 const COLUMNS = { 1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-3" }
 
-export function DescriptionList({ children, columns = 1, className }: { children: ReactNode; columns?: 1 | 2 | 3; className?: string }) {
+// `rows` sets each term beside its value with a hairline between, for a record's details.
+export function DescriptionList({
+  children,
+  columns = 1,
+  layout = "stacked",
+  className,
+}: {
+  children: ReactNode
+  columns?: 1 | 2 | 3
+  layout?: "stacked" | "rows"
+  className?: string
+}) {
   return (
-    <dl data-slot="description-list" className={cn("grid gap-4", COLUMNS[columns], className)}>
-      <InList.Provider value={true}>{children}</InList.Provider>
+    <dl data-slot="description-list" data-layout={layout} className={cn("grid", layout === "stacked" && "gap-4", COLUMNS[columns], className)}>
+      <InList.Provider value={layout}>{children}</InList.Provider>
     </dl>
   )
 }
@@ -25,6 +36,7 @@ export function Description({
   right = false,
   ellipsis = false,
   className,
+  action,
 }: {
   title: string
   content: ReactNode
@@ -32,10 +44,22 @@ export function Description({
   right?: boolean
   ellipsis?: boolean
   className?: string
+  /** A control for this value, such as an Edit button. */
+  action?: ReactNode
 }) {
   const inList = useContext(InList)
+  const rows = inList === "rows"
+  const value = content === null || content === undefined || content === "" ? "—" : content
   const item = (
-    <div data-slot="description" className={cn("min-w-0", right && "text-right", className)}>
+    <div
+      data-slot="description"
+      className={cn(
+        "min-w-0",
+        rows && "grid gap-0.5 border-b py-2.5 first:pt-0 last:border-0 last:pb-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-3",
+        right && "text-right",
+        className,
+      )}
+    >
       <dt className={cn("flex items-center gap-1 text-sm text-muted-foreground", right && "justify-end")}>
         {title}
         {tooltip ? (
@@ -47,8 +71,21 @@ export function Description({
           </Tooltip>
         ) : null}
       </dt>
-      <dd className={cn("mt-1 text-sm", ellipsis ? "truncate" : "wrap-break-word")} title={ellipsis && typeof content === "string" ? content : undefined}>
-        {content === null || content === undefined || content === "" ? "—" : content}
+      <dd
+        className={cn(
+          "min-w-0 text-sm",
+          !rows && "mt-1",
+          action ? "flex flex-wrap items-center justify-between gap-2" : ellipsis ? "truncate" : "wrap-break-word",
+        )}
+        title={ellipsis && typeof content === "string" ? content : undefined}>
+        {action ? (
+          <>
+            <span className={cn("min-w-0", ellipsis ? "truncate" : "wrap-break-word")}>{value}</span>
+            {action}
+          </>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   )
