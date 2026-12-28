@@ -56,7 +56,7 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        "bg-background relative flex h-11 items-center rounded-lg border border-(--control-border,var(--input)) transition-colors sm:h-9",
+        "bg-background relative flex h-11 items-center rounded-lg in-[.admin-ui]:rounded-(--ui-radius-badge) border border-(--control-border,var(--input)) transition-colors sm:h-9",
         focused && "border-ring ring-3 ring-ring",
       )}
     >

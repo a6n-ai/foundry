@@ -18,6 +18,7 @@ export function SearchInput({
   type = "search",
   placeholder = "Search",
   className,
+  wrapperClassName,
   onChange,
   onValueChange,
   onClear,
@@ -36,6 +37,7 @@ export function SearchInput({
       aria-label={props["aria-label"] ?? (typeof placeholder === "string" ? placeholder : "Search")}
       prefix={leading}
       className={cn("[&::-webkit-search-cancel-button]:hidden", className)}
+      wrapperClassName={cn("rounded-(--ui-radius-badge)", wrapperClassName)}
       onChange={(e) => {
         onChange?.(e)
         onValueChange?.(e.target.value)
