@@ -1,7 +1,6 @@
 "use client"
 
-import { zonedDateIso } from "@foundry/commons"
-import { addDaysIso, zonedDayStart } from "@foundry/commons/util/dates"
+import { addDaysIso, isoDateInZone, zonedDayStart } from "@foundry/commons/util/dates"
 
 import { cn } from "../cn"
 import { Button } from "./button"
@@ -23,7 +22,7 @@ const tenAm = (iso: string, timeZone: string) => zonedDayStart(iso, timeZone) + 
 
 /** 10 in the morning, that many days after today in the time zone. */
 export function followUpAt(pick: keyof typeof DAYS, now: number, timeZone: string): number {
-  return tenAm(addDaysIso(zonedDateIso(now, timeZone), DAYS[pick]), timeZone)
+  return tenAm(addDaysIso(isoDateInZone(now, timeZone), DAYS[pick]), timeZone)
 }
 
 export function FollowUpPicker({

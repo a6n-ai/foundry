@@ -1,6 +1,6 @@
 "use client"
 
-import { zonedDateIso } from "@foundry/commons"
+import { isoDateInZone } from "@foundry/commons/util/dates"
 import { ChevronDownIcon, ChevronUpIcon, ScrollTextIcon } from "lucide-react"
 import { useState, type ComponentType, type ReactNode } from "react"
 
@@ -66,13 +66,13 @@ export function ActivityTimeline({
   const days: { key: string; rows: ActivityItem[] }[] = []
   if (grouped)
     for (const row of rows) {
-      const key = zonedDateIso(row.createdAt, timeZone)
+      const key = isoDateInZone(row.createdAt, timeZone)
       const last = days.at(-1)
       if (last?.key === key) last.rows.push(row)
       else days.push({ key, rows: [row] })
     }
-  const today = zonedDateIso(now, timeZone)
-  const yesterday = zonedDateIso(now - 86_400_000, timeZone)
+  const today = isoDateInZone(now, timeZone)
+  const yesterday = isoDateInZone(now - 86_400_000, timeZone)
 
   return (
     <div data-slot="activity-timeline" className={cn("grid gap-4", className)}>
