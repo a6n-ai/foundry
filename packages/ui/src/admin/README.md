@@ -8,6 +8,7 @@ Dark is the default. Put `<InlineScript html={themeBootScript(key)} />` in the h
 
 ## Record pages
 
+- `ActivityTimeline`: a record's history, newest first, with type filters and optional day groups.
 - `StatCards`: a framed row of figures (label, value, hint, optional icon and tone).
 - `Panel` with `title` (and `action`): a headed card.
 - `DescriptionList layout="rows"` with `Description action`: a record's details, each with its Edit control.
