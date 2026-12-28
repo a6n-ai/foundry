@@ -26,3 +26,33 @@ describe("Description", () => {
     expect(screen.getByRole("button", { name: "About Section Title" })).toBeInTheDocument()
   })
 })
+
+describe("DescriptionList rows", () => {
+  it("puts an action beside the value", () => {
+    render(
+      <DescriptionList layout="rows">
+        <Description title="Start" content="Jan 4" action={<button>Change start date</button>} />
+      </DescriptionList>,
+    )
+    expect(screen.getByRole("definition")).toContainElement(screen.getByRole("button", { name: "Change start date" }))
+  })
+
+  it("keeps the action beside a long value", () => {
+    render(
+      <DescriptionList layout="rows">
+        <Description title="Eating days" content="Monday, Tuesday, Wednesday" action={<button>Edit</button>} />
+      </DescriptionList>,
+    )
+    expect(screen.getByRole("definition")).not.toHaveClass("flex-wrap")
+    expect(screen.getByText("Monday, Tuesday, Wednesday")).toHaveClass("flex-1", "min-w-0")
+  })
+
+  it("marks the list layout", () => {
+    const { container } = render(
+      <DescriptionList layout="rows">
+        <Description title="Plan" content="Veg" />
+      </DescriptionList>,
+    )
+    expect(container.querySelector("dl")).toHaveAttribute("data-layout", "rows")
+  })
+})
