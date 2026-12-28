@@ -37,7 +37,7 @@ export function StatCards({ items, className }: { items: StatItem[]; className?:
   if (!items.length) return null
   const { grid, last } = statGrid(items.length)
   return (
-    <div data-slot="stat-cards" className={cn("overflow-hidden rounded-xl border", className)}>
+    <div data-slot="stat-cards" className={cn("overflow-hidden rounded-(--ui-radius-card) border", className)}>
       <div className={cn("grid gap-px bg-border", grid)}>
         {items.map(({ label, value, hint, icon: Icon, tone, dot }, i) => (
           <div key={label} data-slot="stat-card" className={cn("flex h-full min-w-0 flex-col gap-4 bg-card p-4 sm:p-5", i === items.length - 1 && last)}>
