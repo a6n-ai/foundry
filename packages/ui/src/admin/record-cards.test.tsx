@@ -102,6 +102,38 @@ describe("DeliveryCalendar", () => {
   })
 })
 
+describe("DeliveryCalendar with deliveries counted", () => {
+  const days = {
+    "2026-12-30": [{ label: "Delivered", color: "#16a34a", units: 2 }],
+    "2026-12-31": { label: "Scheduled" },
+    "2027-01-04": [{ label: "Paused" }, { label: "Scheduled", units: 1 }],
+  }
+  const unitLabel = (n: number) => `${n} ${n === 1 ? "meal" : "meals"}`
+
+  it("counts what arrives, shows every status on a day, and explains itself", () => {
+    render(<DeliveryCalendar days={days} selected={null} defaultMonth="2026-12" onSelect={() => {}} unitLabel={unitLabel} note="Truck days bring food." />)
+    expect(screen.getByRole("button", { name: "30 Dec, Delivered, 2 meals" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "4 Jan, Paused, Scheduled, 1 meal" })).toBeInTheDocument()
+    expect(screen.getByText("Truck days bring food.")).toBeInTheDocument()
+  })
+
+  it("lists only the days something arrives, grouped by month", () => {
+    render(<DeliveryCalendar days={days} selected={null} defaultMonth="2026-12" onSelect={() => {}} unitLabel={unitLabel} />)
+    fireEvent.click(screen.getByRole("button", { name: "Delivery days" }))
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.getByRole("heading", { name: "January 2027 · 1 delivery" })).toBeInTheDocument()
+  })
+
+  it("can pick a day with nothing on it, and takes a different last day", () => {
+    const onSelect = vi.fn()
+    render(<DeliveryCalendar days={days} selected={null} defaultMonth="2026-12" onSelect={onSelect} anyDay lastDay="2026-12-31" />)
+    fireEvent.click(screen.getByRole("button", { name: "15 Dec" }))
+    expect(onSelect).toHaveBeenLastCalledWith("2026-12-15")
+    fireEvent.click(screen.getByRole("button", { name: "Last delivery" }))
+    expect(onSelect).toHaveBeenLastCalledWith("2026-12-31")
+  })
+})
+
 describe("PaymentClaimCard", () => {
   it("shows the claim and approves it", async () => {
     const onApprove = vi.fn(async () => {})
