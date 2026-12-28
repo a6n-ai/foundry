@@ -127,7 +127,7 @@ export function ConfirmDialog({
         ) : null}
         <AlertDialogFooter>
           <AlertDialogClose render={<Button ref={cancelRef} variant="ghost" disabled={pending} />}>{dismissLabel}</AlertDialogClose>
-          <Button variant={destructive ? "destructive" : "default"} disabled={!ready || pending} onClick={() => void confirm()}>
+          <Button type="button" variant={destructive ? "destructive" : "default"} disabled={!ready || pending} onClick={() => void confirm()}>
             {pending ? `${confirmLabel}…` : confirmLabel}
           </Button>
         </AlertDialogFooter>

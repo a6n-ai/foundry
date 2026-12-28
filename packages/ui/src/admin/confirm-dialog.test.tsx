@@ -27,6 +27,19 @@ afterEach(cleanup)
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Remove member" }))
 
 describe("ConfirmDialog", () => {
+  it("never submits a form it is drawn inside", () => {
+    let submitted = 0
+    render(
+      <form onSubmit={(e) => { e.preventDefault(); submitted++ }}>
+        <ConfirmDialog trigger="Remove member" title="Discard changes?" confirmLabel="Discard changes" dismissLabel="Keep editing" onConfirm={async () => {}} />
+      </form>
+    )
+    open()
+    fireEvent.click(screen.getByRole("button", { name: "Discard changes" }))
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }))
+    expect(submitted).toBe(0)
+  })
+
   it("typed gates the confirm button", () => {
     render(<ConfirmDialog trigger="Remove member" title="Remove?" confirmLabel="Remove" typed="Remove" onConfirm={async () => {}} />)
     open()
