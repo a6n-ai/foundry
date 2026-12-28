@@ -14,15 +14,20 @@ export function SearchTabs({
   param,
   tabs,
   reset = [],
+  replace,
 }: {
   param: string
   tabs: { value: string; label: string; count?: number }[]
   reset?: string[]
+  /** Switch without a new history entry. */
+  replace?: boolean
 }) {
   const { useSearch, usePathname } = useConsoleRouter()
   const search = useSearch()
   const pathname = usePathname()
-  const shown = search[param] == null ? tabs[0]?.value : String(search[param])
+  const asked = search[param] == null ? undefined : String(search[param])
+  // An address naming no tab here (an old link, or a tab this viewer cannot open) shows the first one.
+  const shown = tabs.some((tab) => tab.value === asked) ? asked : tabs[0]?.value
   // The search on screen changes only once the new list has loaded, so the picked tab is marked at the click.
   const [picked, setPicked] = useState<{ from?: string; to: string } | null>(null)
   if (picked && picked.from !== shown) setPicked(null)
@@ -38,6 +43,7 @@ export function SearchTabs({
             key={tab.value}
             to={pathname}
             search={next}
+            replace={replace}
             aria-current={active ? "page" : undefined}
             data-active={active}
             onClick={(e) => {

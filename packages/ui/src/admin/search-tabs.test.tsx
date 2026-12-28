@@ -28,6 +28,11 @@ describe("SearchTabs", () => {
     expect(screen.getByRole("link", { name: "Mine" })).not.toHaveAttribute("aria-current")
   })
 
+  it("marks the first tab when the address names none of them", () => {
+    tabsFor({ view: "nope" })
+    expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "page")
+  })
+
   it("tab link sets param and drops reset keys", () => {
     tabsFor({ view: "mine", page: 3, q: "x" })
     expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("href", "/inquiries?view=all&q=x")

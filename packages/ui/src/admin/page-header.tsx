@@ -2,11 +2,40 @@
 
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../breadcrumb"
 import { SidebarTrigger } from "../sidebar"
+import { cn } from "../cn"
 import { Fragment, useEffect, type ReactNode } from "react"
 import { useConsoleShell } from "./app-shell"
 import { ConsoleLink, type ConsoleSearch } from "./router"
 
 export type Crumb = { label: string; to?: string; search?: ConsoleSearch }
+
+// The title row alone, for an app that keeps its own shell.
+export function PageTitle({
+  title,
+  description,
+  badge,
+  actions,
+  className,
+}: {
+  title: string
+  description?: string
+  badge?: ReactNode
+  actions?: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}>
+      <div className="grid min-w-0 gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 text-3xl font-semibold tracking-tight wrap-break-word">{title}</h1>
+          {badge}
+        </div>
+        {description ? <p className="text-base text-muted-foreground">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  )
+}
 
 export function PageHeader({
   crumbs,
@@ -59,18 +88,7 @@ export function PageHeader({
           </Breadcrumb>
         </div>
       </header>
-      {title ? (
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 px-4 pt-8 pb-6">
-          <div className="grid min-w-0 gap-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <h1 className="truncate text-3xl font-semibold tracking-tight">{title}</h1>
-              {badge}
-            </div>
-            {description ? <p className="text-base text-muted-foreground">{description}</p> : null}
-          </div>
-          {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
-        </div>
-      ) : null}
+      {title ? <PageTitle title={title} badge={badge} actions={actions} description={description} className="px-4 pt-8 pb-6" /> : null}
     </>
   )
 }

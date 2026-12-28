@@ -6,6 +6,13 @@ Framework-neutral console UI: signed-out auth pages, app shell, organization swi
 
 Dark is the default. Put `<InlineScript html={themeBootScript(key)} />` in the head, add `suppressHydrationWarning` on `<html>`, and pass the same `key` to `UserMenu`.
 
+## Record pages
+
+- `StatCards`: a framed row of figures (label, value, hint, optional icon and tone).
+- `Panel` with `title` (and `action`): a headed card.
+- `DescriptionList layout="rows"` with `Description action`: a record's details, each with its Edit control.
+- `PageTitle`: the title row without `AppShell`, for an app that keeps its own shell. `SearchTabs replace` switches tabs without a history entry.
+
 ## Adapter contract
 
 ```ts
