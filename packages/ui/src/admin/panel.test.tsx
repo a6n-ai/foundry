@@ -18,6 +18,14 @@ describe("Panel", () => {
     expect(screen.getByRole("link", { name: "Customer profile" })).toBeInTheDocument()
   })
 
+  // jsdom lays nothing out: without a minmax(0,1fr) column a wide child stretches the card past the screen.
+  it("keeps wide content inside a titled panel", () => {
+    render(<Panel title="Pricing">body</Panel>)
+    const heading = screen.getByRole("heading")
+    expect(heading.closest("section")).toHaveClass("grid-cols-1")
+    expect(heading.parentElement).toHaveClass("grid-cols-1")
+  })
+
   it("adds no heading without a title", () => {
     render(<Panel>body</Panel>)
     expect(screen.queryByRole("heading")).not.toBeInTheDocument()

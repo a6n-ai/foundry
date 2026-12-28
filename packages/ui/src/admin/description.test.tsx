@@ -37,6 +37,16 @@ describe("DescriptionList rows", () => {
     expect(screen.getByRole("definition")).toContainElement(screen.getByRole("button", { name: "Change start date" }))
   })
 
+  it("keeps the action beside a long value", () => {
+    render(
+      <DescriptionList layout="rows">
+        <Description title="Eating days" content="Monday, Tuesday, Wednesday" action={<button>Edit</button>} />
+      </DescriptionList>,
+    )
+    expect(screen.getByRole("definition")).not.toHaveClass("flex-wrap")
+    expect(screen.getByText("Monday, Tuesday, Wednesday")).toHaveClass("flex-1", "min-w-0")
+  })
+
   it("marks the list layout", () => {
     const { container } = render(
       <DescriptionList layout="rows">

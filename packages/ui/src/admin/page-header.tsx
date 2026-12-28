@@ -25,12 +25,12 @@ export function PageTitle({
 }) {
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}>
-      <div className="grid min-w-0 gap-1">
+      <div className="grid min-w-0 grid-cols-1 gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h1 className="min-w-0 text-3xl font-semibold tracking-tight wrap-break-word">{title}</h1>
           {badge}
         </div>
-        {description ? <p className="text-base text-muted-foreground">{description}</p> : null}
+        {description ? <p className="text-base text-muted-foreground wrap-break-word">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

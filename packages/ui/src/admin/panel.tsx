@@ -27,9 +27,9 @@ export function Panel({
     )
   }
   return (
-    <section className={cn("grid min-w-0 content-start gap-3 rounded-xl border bg-card p-4", !flush && "mx-4 mb-4", className)}>
+    <section className={cn("grid min-w-0 grid-cols-1 content-start gap-3 rounded-xl border bg-card p-4", !flush && "mx-4 mb-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid min-w-0 gap-0.5">
+        <div className="grid min-w-0 grid-cols-1 gap-0.5">
           <h2 className="text-sm font-medium wrap-break-word">{title}</h2>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>

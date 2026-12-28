@@ -75,13 +75,13 @@ export function Description({
         className={cn(
           "min-w-0 text-sm",
           !rows && "mt-1",
-          action ? "flex flex-wrap items-center justify-between gap-2" : ellipsis ? "truncate" : "wrap-break-word",
+          action ? "flex items-center justify-between gap-2" : ellipsis ? "truncate" : "wrap-break-word",
         )}
         title={ellipsis && typeof content === "string" ? content : undefined}>
         {action ? (
           <>
-            <span className={cn("min-w-0", ellipsis ? "truncate" : "wrap-break-word")}>{value}</span>
-            {action}
+            <span className={cn("min-w-0 flex-1", ellipsis ? "truncate" : "wrap-break-word")}>{value}</span>
+            <span className="shrink-0">{action}</span>
           </>
         ) : (
           value

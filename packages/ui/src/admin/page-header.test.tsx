@@ -24,6 +24,13 @@ describe("PageHeader", () => {
 })
 
 describe("PageTitle", () => {
+  it("wraps an unbroken description", () => {
+    render(<PageTitle title="Asha" description="a-very-long-address@example.com" />)
+    const text = screen.getByText("a-very-long-address@example.com")
+    expect(text).toHaveClass("wrap-break-word")
+    expect(text.parentElement).toHaveClass("grid-cols-1")
+  })
+
   it("renders the heading and actions with no app shell around it", () => {
     render(<PageTitle title="Asha Rao" actions={<button>Activate</button>} />)
     expect(screen.getByRole("heading", { level: 1, name: "Asha Rao" })).toBeInTheDocument()
