@@ -182,13 +182,13 @@ export function DeliveryCalendar({
                 onClick={() => onSelect(day)}
                 style={tint(first?.color)}
                 className={cn(
-                  "grid min-h-14 content-between gap-1 rounded-(--ui-radius-control) border p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "grid min-h-14 content-between gap-1 rounded-(--ui-radius-control) border p-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   first ? TONE[first.tone ?? "neutral"] : "border-transparent text-muted-foreground hover:bg-muted",
                   day === selected && "border-foreground ring-1 ring-foreground",
                   outside && (first ? "opacity-60" : "opacity-40"),
                 )}
               >
-                <span className="flex items-center justify-between gap-1">
+                <span className="flex flex-wrap items-center justify-between gap-x-1">
                   {number}
                   {units(day) ? (
                     <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground tabular-nums">
@@ -198,7 +198,7 @@ export function DeliveryCalendar({
                   ) : null}
                 </span>
                 {dayMarks.map((mark, i) => (
-                  <span key={i} className="hidden truncate text-xs sm:block">
+                  <span key={i} className="hidden truncate text-[0.6875rem] sm:block">
                     {mark.label}
                   </span>
                 ))}
