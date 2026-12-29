@@ -14,7 +14,7 @@ test("the page's own header shows, and the wait is announced once", () => {
   expect(blocks()).toBe(2 + 4 * 5);
 });
 
-test.each(["list", "form", "detail", "cards"] as const)("%s draws placeholders", (layout) => {
+test.each(["list", "rows", "inbox", "form", "detail", "cards"] as const)("%s draws placeholders", (layout) => {
   render(<PageLoading layout={layout} stats={4} />);
   expect(blocks()).toBeGreaterThan(8);
 });
