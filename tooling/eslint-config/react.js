@@ -1,12 +1,12 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import reactHooks from "eslint-plugin-react-hooks";
+import tseslint from "typescript-eslint";
 
-// Shared flat config for every Next.js app in the Realm monorepo.
-// Consume via: import next from "@foundry/eslint-config/next"; export default next;
+// Shared flat config for every React app in the Realm monorepo.
+// Consume via: import react from "@foundry/eslint-config/react"; export default react;
 export default defineConfig([
-  ...nextVitals,
-  ...nextTs,
+  ...tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended,
   // Both apps already mark deliberately-unused bindings with a leading underscore
   // (stub params kept for a signature, destructured-and-dropped fields). Honour it
   // instead of warning on the convention.
@@ -31,6 +31,5 @@ export default defineConfig([
       "react-hooks/rules-of-hooks": "off",
     },
   },
-  // Override default ignores of eslint-config-next.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores(["dist/**", "out/**", "build/**", ".wrangler/**", "src/routeTree.gen.ts"]),
 ]);

@@ -38,7 +38,6 @@ function DefaultBubble({ message: m, mine }: { message: ChatMessage; mine: boole
           <div className="mt-2 flex flex-wrap gap-2">
             {m.attachments.map((a, i) => (
               <a key={i} href={a.href} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={a.thumbUrl} alt={a.name} className="size-24 rounded-md border object-cover" />
               </a>
             ))}

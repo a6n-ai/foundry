@@ -31,7 +31,6 @@ export function ContinueAs({ user, onContinue, onOther, onForget, getStarted, ui
     <div className="flex flex-col gap-5 pt-2">
       <div className="flex flex-col items-center gap-3 text-center">
         {user.image && !photoFailed ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Google photo or the app's file store, not a static asset
           <img
             src={user.image}
             alt=""

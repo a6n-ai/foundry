@@ -54,8 +54,8 @@ jobs:
           if grep -nE '"(next|@tanstack/react-start)":' packages/*/package.json; then exit 1; fi
       - name: No GPL or paid BlockNote packages
         run: node tooling/check-no-blocknote-xl.mjs
-      - run: pnpm turbo typecheck
-      - run: pnpm turbo test
+      - run: pnpm typecheck
+      - run: pnpm test
         env:
           PORTABLE_PG_URL: postgres://postgres:postgres@localhost:5432/portable
           PORTABLE_MYSQL_URL: mysql://root:mysql@localhost:3306/portable

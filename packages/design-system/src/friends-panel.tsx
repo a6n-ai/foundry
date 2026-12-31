@@ -46,7 +46,6 @@ function Avatar({ p }: { p: FriendPerson }) {
     .slice(0, 2)
     .toUpperCase();
   return p.image ? (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={p.image} alt="" className="size-10 shrink-0 rounded-full object-cover" />
   ) : (
     <span className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
